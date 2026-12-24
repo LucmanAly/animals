@@ -81,6 +81,20 @@ function engine(geo, mat) {
     chimney(v) { return t.cars[0].localToWorld(v.set(0, 3.0, 1.62)); } }; t.set(); return t;
 }
 
+// ---------- a wooden bridge, for a place that a river cuts in two. from, to: the two ends (x, z); half: half as wide as the deck; rise: how much it bends up
+const BRIDGES = { jungle: [{ from: [1.65, 2.2], to: [7.05, 2.2], half: .95, rise: .34 }] };
+function bridge(w, o) {
+  const [ax, az] = o.from, [bx, bz] = o.to, len = hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, y0 = w.H(ax, az) + .05, y1 = w.H(bx, bz) + .05, g = new T.Group(), top = t => lerp(y0, y1, t) + o.rise * sin(PI * t), H = o.half, m4 = new T.Matrix4(), rnd = i => h1(i, 7);
+  const b = { ...o, o: g, len, at(x, z) { const dx = x - ax, dz = z - az; return [dx * ux + dz * uz, dx * -uz + dz * ux]; }, y: d => top(clamp(d / len)) }; // at: how far along it, and how far from its middle line
+  g.position.set(ax, 0, az); g.rotation.y = atan2(-uz, ux); const wood = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .85 }), dark = new T.MeshStandardMaterial({ color: '#7a5234', roughness: .9 }), rope = new T.MeshStandardMaterial({ color: '#e2c48c', roughness: .95 }), put = (geo, m, x, y, z) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
+  const n = Math.round(len / .27), L = []; for (let i = 0; i < n; i++) { const t = (i + .5) / n; L.push({ t, x: t * len, y: top(t) - .045 }); } const pl = new T.InstancedMesh(new T.BoxGeometry(len / n - .035, .09, 1), wood, n), e = new T.Object3D(), c = new T.Color(); L.forEach((q, i) => { e.position.set(q.x, q.y + (rnd(i) - .5) * .012, (rnd(i + 40) - .5) * .06); e.rotation.set(0, (rnd(i + 9) - .5) * .03, Math.atan((top(min(1, q.t + .01)) - top(max(0, q.t - .01))) / (.02 * len))); e.scale.set(1, 1, H * 2 + (rnd(i + 80) - .5) * .12); e.updateMatrix(); pl.setMatrixAt(i, e.matrix); pl.setColorAt(i, c.setHSL(.072 + rnd(i + 3) * .012, .50, .30 + rnd(i + 20) * .09)); }); pl.castShadow = pl.receiveShadow = true; g.add(pl);
+  const line = (k, z, dy, r, m, sag = 0) => { const P = []; for (let i = 0; i <= 36; i++) { const t = i / 36; P.push(V(t * len, top(t) + dy - sag * abs(sin(t * 4 * PI)), z)); } put(new T.TubeGeometry(new T.CatmullRomCurve3(P), 48, r, 8), m, 0, 0, 0); };
+  for (const s of [1, -1]) { line(0, s * H * .72, -.19, .10, dark); line(1, s * H, .74, .032, rope, .10); line(2, s * H, .42, .026, rope, .08); for (let i = 0; i <= 4; i++) { const t = i / 4, x = clamp(t * len, .08, len - .08); put(new T.CylinderGeometry(.065, .075, 1.25, 10), dark, x, top(t) + .24, s * H); put(new T.SphereGeometry(.088, 12, 8), rope, x, top(t) + .88, s * H); } }
+  // nothing grows up through it
+  for (const q of w.scene.children) if (q.isInstancedMesh) { let k = 0; for (let j = 0; j < q.count; j++) { q.getMatrixAt(j, m4); const E = m4.elements, [d, a] = b.at(E[12], E[14]); if (E[13] < 2 && d > -.25 && d < len + .25 && abs(a) < H + .25) continue; if (k !== j) { q.setMatrixAt(k, m4); if (q.instanceColor) { q.getColorAt(j, c); q.setColorAt(k, c); } } k++; } if (k !== q.count) { q.count = k; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } }
+  w.scene.add(g); return b;
+}
+
 // ---------- set a finished world into its spot on the island: i is its number in PLACES
 export function dress(w, i, isl) {
   const sc = w.scene, c = new T.Color(), m4 = new T.Matrix4(); let g = null, big = 0; for (const o of sc.children) if (o.isMesh && !o.isInstancedMesh && o.geometry.attributes.color && !o.material.isShaderMaterial) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > big) { big = o.geometry.boundingSphere.radius; g = o; } }
@@ -92,6 +106,7 @@ export function dress(w, i, isl) {
     if (o.isInstancedMesh) { let n = 0; for (let j = 0; j < o.count; j++) { o.getMatrixAt(j, m4); const x = m4.elements[12], z = m4.elements[14], [X, Z] = toIsland(i, x, z); if (hypot(x * .85, z) > 27 || abs(hypot(X, Z) - TRACK) < 2.5) continue; if (n !== j) { o.setMatrixAt(n, m4); if (o.instanceColor) { o.getColorAt(j, c); o.setColorAt(n, c); } } n++; } o.count = n; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     else if (hypot(o.position.x * .85, o.position.z) > 30) sc.remove(o); }
   for (const q of w.things) if (q.id === 'mountain') { q.at.set(0, 17, -RING); q.r = 9; }
+  w.bridges = (BRIDGES[PLACES[i]] || []).map(o => bridge(w, o));
   isl.root.position.set(0, 0, -RING); isl.root.rotation.y = -angle(i); isl.root.updateMatrixWorld(true); isl.far.forEach((f, j) => { f.visible = j !== i; }); isl.land.visible = false; sc.add(isl.root);
   isl.water.material.uniforms.haze.value.copy(sc.fog.color).convertLinearToSRGB(); isl.water.material.uniforms.far.value.set(sc.fog.near + 20, sc.fog.far + 20);
   const v = w.view; w.view = { ...v, at: V(v.at.x, 3.3, v.at.z + .6), dist: v.dist + 2.5, tall: v.tall + 1, pitch: .19 }; return w;
