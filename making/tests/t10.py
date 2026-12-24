@@ -1,0 +1,2 @@
+from play import *;import sys
+g=Game(sys.argv[1],(640,400));print(g.ev("""()=>{const o=[];app.world.scene.traverse(m=>{if(m.isMesh){const q=m.geometry,n=(q.index?q.index.count:q.attributes.position.count)/3,c=m.isInstancedMesh?m.count:1;o.push([Math.round(n*c/1000),Math.round(n),c,m.castShadow?'S':'']) }});o.sort((a,b)=>b[0]-a[0]);return JSON.stringify(o.slice(0,22))+' total '+o.reduce((a,b)=>a+b[0],0)}"""));g.close()

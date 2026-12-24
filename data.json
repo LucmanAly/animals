@@ -1,0 +1,234 @@
+{
+ "size": {
+  "seal": 384305,
+  "sealpup": 331012,
+  "chick": 238466,
+  "reef": 843817,
+  "hen": 539192,
+  "bear": 474377,
+  "crab": 682237,
+  "zebra": 623790,
+  "hippo": 443702,
+  "walrus": 456943,
+  "whale": 723582,
+  "cow": 483496,
+  "ecalf": 339346,
+  "kid": 328744,
+  "goat": 519725,
+  "seahorse": 792913,
+  "turtle": 956491,
+  "pchick": 244847,
+  "shark": 726246,
+  "wcalf": 305282,
+  "tiger": 639930,
+  "lioness": 452904,
+  "lion": 687857,
+  "parrot": 508195,
+  "octopus": 853972,
+  "monkey": 533951,
+  "penguin": 335852,
+  "elephant": 534201,
+  "snake": 524254,
+  "dolphin": 622196,
+  "horse": 635162,
+  "giraffe": 662276,
+  "sheep": 636130,
+  "calf": 307281,
+  "jelly": 750134,
+  "sloth": 564094,
+  "fox": 508624,
+  "farm": 2291828,
+  "savanna": 930093,
+  "sea": 1094314,
+  "ice": 939344,
+  "jungle": 1479689
+ },
+ "total": {
+  "farm": 7743752,
+  "savanna": 6354059,
+  "sea": 10686288,
+  "ice": 6036052,
+  "jungle": 6292146
+ },
+ "labels": {
+  "berg": "Iceberg",
+  "igloo": "Igloo",
+  "hut": "Science hut",
+  "snowman": "Snowman",
+  "whale": "Whale",
+  "sled": "Sled",
+  "crystals": "Ice",
+  "hole": "Hole in the ice",
+  "arch": "Ice arch",
+  "lights": "Northern lights",
+  "fall": "Waterfall",
+  "tree": "Giant tree",
+  "banana": "Bananas",
+  "frog": "Tree frog",
+  "log": "Mossy log",
+  "shrooms": "Mushrooms",
+  "flower": "Flowers",
+  "vine": "Vine",
+  "river": "River",
+  "palm": "Palm tree",
+  "leaf": "Big leaves",
+  "barn": "Barn",
+  "mill": "Windmill",
+  "tractor": "Tractor",
+  "apple": "Apple tree",
+  "pond": "Pond",
+  "house": "House",
+  "silo": "Silo",
+  "scarecrow": "Scarecrow",
+  "garden": "Vegetables",
+  "coop": "Chicken coop",
+  "hay": "Hay",
+  "sunflower": "Sunflowers",
+  "baobab": "Baobab tree",
+  "acacia": "Acacia tree",
+  "mound": "Termite mound",
+  "water": "Watering hole",
+  "kopje": "Rocks",
+  "mountain": "Mountain",
+  "aloe": "Aloe",
+  "wreck": "Sunken ship",
+  "chest": "Treasure",
+  "clam": "Giant clam",
+  "coral": "Coral",
+  "kelp": "Seaweed",
+  "anem": "Sea anemone",
+  "subm": "Submarine",
+  "fish": "Little fish",
+  "seahorse": "Sea horse",
+  "jelly": "Jellyfish",
+  "crab": "Crab",
+  "reef": "Angelfish"
+ },
+ "worlds": {
+  "farm": {
+   "title": "Farm",
+   "animals": [
+    {
+     "id": "cow",
+     "name": "Cow"
+    },
+    {
+     "id": "horse",
+     "name": "Horse"
+    },
+    {
+     "id": "sheep",
+     "name": "Sheep"
+    },
+    {
+     "id": "hen",
+     "name": "Hen"
+    },
+    {
+     "id": "goat",
+     "name": "Goat"
+    }
+   ]
+  },
+  "savanna": {
+   "title": "Savanna",
+   "animals": [
+    {
+     "id": "lion",
+     "name": "Lion"
+    },
+    {
+     "id": "elephant",
+     "name": "Elephant"
+    },
+    {
+     "id": "giraffe",
+     "name": "Giraffe"
+    },
+    {
+     "id": "zebra",
+     "name": "Zebra"
+    },
+    {
+     "id": "hippo",
+     "name": "Hippo"
+    }
+   ]
+  },
+  "sea": {
+   "title": "Sea",
+   "animals": [
+    {
+     "id": "dolphin",
+     "name": "Dolphin"
+    },
+    {
+     "id": "whale",
+     "name": "Whale"
+    },
+    {
+     "id": "shark",
+     "name": "Shark"
+    },
+    {
+     "id": "octopus",
+     "name": "Octopus"
+    },
+    {
+     "id": "turtle",
+     "name": "Sea turtle"
+    }
+   ]
+  },
+  "ice": {
+   "title": "Ice",
+   "animals": [
+    {
+     "id": "bear",
+     "name": "Polar bear"
+    },
+    {
+     "id": "penguin",
+     "name": "Penguin"
+    },
+    {
+     "id": "seal",
+     "name": "Seal"
+    },
+    {
+     "id": "walrus",
+     "name": "Walrus"
+    },
+    {
+     "id": "fox",
+     "name": "Arctic fox"
+    }
+   ]
+  },
+  "jungle": {
+   "title": "Jungle",
+   "animals": [
+    {
+     "id": "monkey",
+     "name": "Monkey"
+    },
+    {
+     "id": "tiger",
+     "name": "Tiger"
+    },
+    {
+     "id": "parrot",
+     "name": "Parrot"
+    },
+    {
+     "id": "snake",
+     "name": "Snake"
+    },
+    {
+     "id": "sloth",
+     "name": "Sloth"
+    }
+   ]
+  }
+ }
+}

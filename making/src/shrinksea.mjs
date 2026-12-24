@@ -1,0 +1,10 @@
+// sea friends: keep their pictures, halve the mesh. Input [name, glb, colour, detail]
+import fs from 'fs';import {MeshoptSimplifier as S,MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer';import {NodeIO} from '@gltf-transform/core';import {EXTMeshoptCompression,KHRMeshQuantization} from '@gltf-transform/extensions';await S.ready;await MeshoptEncoder.ready;await MeshoptDecoder.ready;
+const io=new NodeIO().registerExtensions([EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
+const T={coralA:1000,coralE:1000,coralB:900,coralC:1100,coralD:1200,anem:1700,kelp:620,ledge0:1100,ledge1:1200,ledge2:1200,seastar:600,shell:520,wreck:15000,ship:9000,subm:14000,chest:7000,chestlid:3000,clam:2600,clamlid:1800};const L=JSON.parse(fs.readFileSync('app/models/sea.json'));
+for(const x of L){const t=T[x[0]];if(!t)continue;const d=await io.readBinary(new Uint8Array(Buffer.from(x[1],'base64')));
+ for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const P=p.getAttribute('POSITION'),N=p.getAttribute('NORMAL'),K=p.getAttribute('COLOR_0'),c=P.getCount(),pos=new Float32Array(c*3),at=new Float32Array(c*6),e=[];for(let i=0;i<c;i++){P.getElement(i,e);pos.set(e.slice(0,3),i*3);N.getElement(i,e);at.set(e.slice(0,3),i*6);K.getElement(i,e);at.set(e.slice(0,3).map(Math.sqrt),i*6+3);}
+  let ix=new Uint32Array(p.getIndices().getArray());if(ix.length<=t*3)continue;ix=S.simplifyWithAttributes(ix,pos,3,at,6,[.2,.2,.2,.7,.7,.7],null,t*3,1,[])[0];const map=new Int32Array(c).fill(-1);let k=0;const keep=[];for(let i=0;i<ix.length;i++){const v=ix[i];if(map[v]<0){map[v]=k++;keep.push(v);}ix[i]=map[v];}
+  for(const s of p.listSemantics()){const a=p.getAttribute(s),z=a.getElementSize(),o=a.getArray(),q=new o.constructor(k*z);keep.forEach((v,i)=>{for(let j=0;j<z;j++)q[i*z+j]=o[v*z+j];});a.setArray(q);}p.getIndices().setArray(k<65536?new Uint16Array(ix):ix);}
+ x[1]=Buffer.from(await io.writeBinary(d)).toString('base64');}
+const s='[\n'+L.map(x=>JSON.stringify(x)).join(',\n')+'\n]';fs.writeFileSync('app/models/sea.json',s);console.log('sea',s.length>>10,'KB');
