@@ -161,6 +161,8 @@ LAND.sealpup = LAND.seal; LAND.wcalf = LAND.walrus;
 LAND.calf = LAND.cow; LAND.kid = LAND.goat; LAND.lioness = LAND.lion; LAND.ecalf = LAND.elephant;
 const LR = [['L', 1], ['R', -1]], packs = {}, _q0 = new T.Quaternion();
 export async function model(id) { return packs[id] ||= (async () => { const [, glb, c, d] = await getJSON(`models/a/${id}.json`, SIZE[id] || 5e5); const [a, b] = await Promise.all([picture(c, true), picture(d, false)]); return { glb, mat: [a, b] }; })(); }
+// the island keeps only one place's animals in memory: this lets go of all of them
+export async function forget(but = []) { for (const k in packs) { if (but.includes(k)) continue; const p = await packs[k].catch(() => 0); delete packs[k]; for (const t of p?.mat || []) { t.dispose(); t.source.data = null; } } }
 export let SIZE = {}; export const sizes = s => { SIZE = s; };
 export class Beast {
   // o: size, head (babies have bigger heads), baby

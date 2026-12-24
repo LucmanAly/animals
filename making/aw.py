@@ -45,7 +45,7 @@ elif cmd=='bake':
         if len(a)<3 or n in a[2].split(','):
             print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085))}).strip().split('\n')[-2],flush=True)
 elif cmd=='scenery':
-    build('env');os.makedirs('rawe',exist_ok=True);s=spec(a[1]);k=s.get('like',{});run(['./env',','.join(n for n in s['scenery'] if n not in k),'rawe']);print(run(['node','src/packEnv.mjs',a[1]]).strip())
+    build('env');os.makedirs('rawe',exist_ok=True);s=spec(a[1]);k=s.get('like',{});run(['./env',','.join(sorted({k.get(n,n) for n in s['scenery']})),'rawe']);print(run(['node','src/packEnv.mjs',a[1]]).strip())
 elif cmd=='sound':
     import numpy as np,soundfile as sf;R=32000;s=spec(a[1]);w=a[1];P={};K=[None];os.makedirs('tts/out',exist_ok=True)
     enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()

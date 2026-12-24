@@ -1,0 +1,98 @@
+// The island: one shape of land for every place on it, the sea, the railway, the train, and light far-away versions of the places.
+// Every place (farm, savanna...) is an ordinary world file from the parent folder. It keeps its own centre and faces the sea (+z); dress() sets it into the island.
+import * as T from 'three';
+import { U, paint, many, seed, r, rr, clamp, lerp, ease, turn } from '../core.js';
+const { sin, cos, PI, min, max, abs, hypot, atan2, exp } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
+export const RING = 52, TRACK = 69, SEA = -1.7; // how far the places and the railway are from the mountain
+export const PLACES = ['farm', 'savanna', 'jungle', 'beach', 'ice'], N = PLACES.length, STEP = PI * 2 / N;
+export const angle = i => i * STEP, mids = PLACES.map((_, i) => (i + .5) * STEP);
+// a spot in a place -> the same spot on the island
+export const toIsland = (i, x, z) => { const a = angle(i), c = cos(a), s = sin(a); z += RING; return [x * c + z * s, -x * s + z * c]; };
+
+// ---------- the shape of the land
+const h1 = (x, z) => { const q = sin(x * 127.1 + z * 311.7) * 43758.5453; return q - Math.floor(q); }, n2 = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let a = x - i, b = z - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return lerp(lerp(h1(i, j), h1(i + 1, j), a), lerp(h1(i, j + 1), h1(i + 1, j + 1), a), b); }, fb = (x, z) => n2(x, z) * .55 + n2(x * 2.1 + 5, z * 2.1) * .3 + n2(x * 4.3, z * 4.3 + 9) * .15;
+const coast = t => 86 + 2.6 * sin(3 * t + 1) + 1.8 * sin(5 * t + .4) + 1.1 * sin(11 * t + 2);
+const spur = (x, z, q) => { let h = 0; for (const m of mids) { const s = sin(m), c = cos(m), al = x * s + z * c, ac = x * c - z * s; if (al < 0) continue; h = max(h, exp(-((ac / 5.4) ** 2)) * ease(14, 30, q) * (1 - ease(73, 83, q)) * (5.2 + 4.5 * n2(x * .22, z * .22))); } return h; };
+export function height(x, z) {
+  const q = hypot(x, z), t = atan2(x, z), n = fb(x * .09 + 20, z * .09 + 20); let y = .05 + (n - .5) * .9;
+  if (q < 30) { const u = clamp(1 - q / 29), rg = abs(sin(t * 4 + 1.3 + q * .05)) * .5 + abs(sin(t * 7 + 2 - q * .08)) * .3 + n2(x * .3, z * .3) * .35; y += 27 * u ** 1.45 * (.74 + .42 * rg) + 1.6 * ease(0, .3, u) * (n2(x * .5, z * .5) - .5); }
+  y += spur(x, z, q) * ease(3.3, 5.6, abs(q - TRACK)); y = lerp(y, .02, 1 - ease(2.6, 5, abs(q - TRACK)));
+  const c = coast(t); return lerp(y, -7, ease(c - 7, c + 11, q));
+}
+const col = a => a.map(c => new T.Color(c)), GR = { farm: col(['#6fae3f', '#97c94f', '#4f9238']), savanna: col(['#d9ab4c', '#ecc966', '#b98f3e']), jungle: col(['#3f8a34', '#6fb23f', '#2f6f30']), beach: col(['#a9cf6a', '#d8cf8a', '#8cc45a']), ice: col(['#f4f8ff', '#ffffff', '#cfe0f2']) };
+const rock = new T.Color('#8f8a86'), rock2 = new T.Color('#6f6a6c'), snow = new T.Color('#fbfdff'), sand = new T.Color('#f0dba4'), wet = new T.Color('#c9b98c'), gravel = new T.Color('#b9a88c'), tmp = new T.Color(), tm2 = new T.Color();
+const lawn = (p, x, z, c) => { const g = GR[PLACES[p]], n = fb(x * .13, z * .13) * 2 - 1; return c.copy(g[0]).lerp(n > 0 ? g[1] : g[2], min(1, abs(n) * 1.8)); };
+export function colour(x, z, c, y = height(x, z)) {
+  const q = hypot(x, z), t = atan2(x, z), f = ((t / STEP) % N + N) % N, a = Math.round(f) % N, u = f - Math.round(f), b = (a + (u > 0 ? 1 : N - 1)) % N, d = (.5 - abs(u)) * STEP * q; // d: how far from the border with the next place
+  lawn(a, x, z, c); if (d < 5) c.lerp(lawn(b, x, z, tmp), .5 * (1 - ease(-1, 5, d)));
+  const cold = a === PLACES.indexOf('ice') ? 1 : 0, st = clamp((spur(x, z, q) > 1.2 ? .55 : 0) + ease(2.5, 6, y) * (q < 30 ? 1 : .35)); tm2.copy(rock).lerp(rock2, n2(x * .6, z * .6)); if (st) c.lerp(tm2, st * (1 - cold * .5)); if (q < 30) c.lerp(snow, ease(12, 15.5, y + 3 * n2(x * .4, z * .4)));
+  if (!cold) { c.lerp(sand, 1 - ease(-.7, .0, y)); c.lerp(wet, 1 - ease(-1.9, -1.2, y)); } if (abs(q - TRACK) < 3) c.lerp(gravel, (1 - ease(1.5, 2.3, abs(q - TRACK))) * .9); return c;
+}
+function earth() { // the whole island, for the view from above
+  const A = 300, B = 120, P = [], C = [], I = [], c = new T.Color(); for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const t = i / A * PI * 2, q = 104 * (j / B) ** .92, x = sin(t) * q, z = cos(t) * q, y = height(x, z); P.push(x, y, z); colour(x, z, c, y).toArray(C, C.length); if (i && j) { const k = j * (A + 1) + i; I.push(k - A - 2, k - 1, k, k - A - 2, k, k - A - 1); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; return m;
+}
+function sea() {
+  const A = 200, rs = []; for (let j = 0; j <= 46; j++) rs.push(76 + j * 1.0); for (const q of [126, 136, 150, 175, 220, 300, 420]) rs.push(q); const P = [], D = [], I = []; rs.forEach((q, j) => { for (let i = 0; i <= A; i++) { const t = i / A * PI * 2, x = sin(t) * q, z = cos(t) * q; P.push(x, 0, z); D.push(q > 124 ? 6 : SEA - height(x, z)); if (i && j) { const k = j * (A + 1) + i; I.push(k - A - 2, k - 1, k, k - A - 2, k, k - A - 1); } } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('dep', new T.Float32BufferAttribute(D, 1)); g.setIndex(I);
+  const m = new T.ShaderMaterial({ transparent: true, uniforms: { t: U.uWind, n: { value: 0 }, far: { value: new T.Vector2(120, 330) }, haze: { value: new T.Color('#cfe4ea') } }, vertexShader: 'attribute float dep;varying float d,z;varying vec3 p,w;void main(){d=dep;p=position;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 v=viewMatrix*q;z=-v.z;gl_Position=projectionMatrix*v;}', fragmentShader: `varying float d,z;varying vec3 p,w;uniform vec2 t,far;uniform float n;uniform vec3 haze;float h1(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n2(p)*.55+n2(p*2.1+3.7)*.3+n2(p*4.3+9.)*.15;}
+  void main(){float a=t.x;vec3 c=mix(vec3(.45,.90,.86),vec3(.10,.60,.80),smoothstep(.0,2.2,d));c=mix(c,vec3(.04,.36,.66),smoothstep(1.8,6.5,d));
+  vec3 e=normalize(cameraPosition-w);vec2 q=p.xz*.55;float x1=fb(q+vec2(a*.35,a*.22)),x2=fb(q+vec2(.35,0.)+vec2(a*.35,a*.22)),x3=fb(q+vec2(0.,.35)+vec2(a*.35,a*.22));vec3 nn=normalize(vec3((x1-x2)*1.1,1.,(x1-x3)*1.1));float fr=pow(1.-max(0.,dot(nn,e)),4.);c=mix(c,vec3(.72,.89,.97),fr*.55);c+=vec3(1.,.97,.85)*pow(max(0.,dot(reflect(-e,nn),normalize(vec3(-.5,.6,.45)))),60.)*.55;c+=(x1-.5)*.16;
+  float s=sin(d*3.6-a*1.25+fb(p.xz*.22)*7.);float foam=smoothstep(.62,.9,s*.5+.5)*(1.-smoothstep(.25,1.7,d))*smoothstep(.35,.6,fb(p.xz*1.7+a*.08));foam=max(foam,(1.-smoothstep(.02,.30,d+.10*sin(a*1.1+p.x*.3+p.z*.2)))*.9);foam=max(foam,smoothstep(.80,.86,fb(p.xz*.55+vec2(a*.12,0.)))*.35);c=mix(c,vec3(1.),foam);
+  c*=mix(vec3(1.),vec3(.16,.24,.44),n);c=mix(c,haze,smoothstep(far.x,far.y,z)*.92);gl_FragColor=vec4(c,mix(.62,.97,smoothstep(-.1,1.5,d))*smoothstep(-.35,.02,d));
+  #include <colorspace_fragment>
+  }` }); m.uniforms.haze.value.convertLinearToSRGB(); const o = new T.Mesh(g, m); o.position.y = SEA; o.frustumCulled = false; return o;
+}
+
+// ---------- everything that is always there. Made once and carried from place to place
+export function island(geo) {
+  const root = new T.Group(), mat = paint(), far = [], sprites = []; root.name = 'island'; const land = earth(), water = sea(); root.add(land, water);
+  const add = (g, n, L, cast = false) => { if (L.length) g.add(many(geo[n], mat, L, cast)); }, spot = (i, x, z, o = {}) => { const [X, Z] = toIsland(i, x, z); return { x: X, z: Z, y: height(X, Z) + (o.dy || 0), a: (o.a ?? r() * 6) + angle(i), s: o.s || 1, c: o.c }; };
+  seed(91); const tint = (a = .82) => new T.Color().setHSL(.2, .25, rr(a, 1));
+  geo.iKapok.computeBoundingBox(); const top = geo.iKapok.boundingBox.max.y, crown = (L, k) => { for (let j = 0; j < 7; j++) { const a = j * 1.05, q = j < 6 ? 3.1 * k.s : 0; (L.iCanopy ||= []).push({ x: k.x + sin(a) * q, z: k.z + cos(a) * q, y: k.y + top * k.s * (j < 6 ? .93 : 1.0), a: a * 2, s: k.s * 1.55, c: k.c }); } }; // leaves for the tall trees
+  // light versions of the places, seen from far away
+  PLACES.forEach((p, i) => { const g = new T.Group(); far.push(g); root.add(g); const L = {}, put = (n, x, z, o) => (L[n] ||= []).push(spot(i, x, z, { c: tint(), ...o })), free = (x, z) => { const [X, Z] = toIsland(i, x, z), q = hypot(X, Z); return abs(q - TRACK) > 3.5 && height(X, Z) < 2.4 && height(X, Z) > -.4; }, strew = (n, k, R0, R1, s0, s1, dy = -.1) => { for (let j = 0; j < k; j++) { const a = r() * 6.28, q = rr(R0, R1), x = cos(a) * q * 1.12, z = sin(a) * q; if (free(x, z)) put(n, x, z, { s: rr(s0, s1), dy }); } };
+    if (p === 'farm') { put('iBarn', -10, -11.4, { a: .42, dy: .1 }); put('iHouse', 12.6, -14.2, { a: -.45, s: 1.05 }); put('iMill', 2.2, -16.5, { a: .15, s: .95 }); strew('iOak', 9, 10, 24, .8, 1.1); }
+    if (p === 'savanna') { put('iBaobab', 14.4, -11.4, { s: 1.28 }); strew('iAcacia', 9, 7, 24, .9, 1.3); strew('iRock', 8, 5, 20, .7, 1.4); }
+    if (p === 'jungle') { strew('iKapok', 6, 6, 21, .75, 1.0); strew('iCanopy', 46, 2, 25, .9, 1.7, 1.2); strew('iPalm', 12, 6, 24, .8, 1.2); strew('iBanana', 12, 4, 22, 1, 1.5); }
+    if (p === 'beach') { strew('iPalm', 24, 3, 25, .8, 1.35); strew('iRock', 10, 6, 24, .8, 1.8); const uC = ['#ff5a5a', '#ffc53a', '#3aa0e8', '#ff8fc0', '#4fc27a']; for (let j = 0; j < 7; j++) { const x = -13 + j * 4.4, z = 9 + 3 * sin(j * 2.1), [X, Z] = toIsland(i, x, z), y = height(X, Z), u = new T.Group(), top = new T.Mesh(new T.ConeGeometry(1.7, .8, 10, 1, true), new T.MeshStandardMaterial({ color: uC[j % 5], side: T.DoubleSide, roughness: .7 })), pole = new T.Mesh(new T.CylinderGeometry(.06, .06, 2.4, 6), new T.MeshStandardMaterial({ color: '#fff6e0' })); top.position.y = 2.5; pole.position.y = 1.2; u.add(top, pole); u.position.set(X, y, Z); u.rotation.z = .12; g.add(u); } }
+    if (p === 'ice') { put('iIgloo', -8, 2, { s: 1.6 }); put('iIgloo', 5, -5, { s: 1.3 }); strew('iSnowrock', 14, 4, 25, 1, 2.6); strew('iBerg0', 4, 14, 24, .5, .8); for (const [x, z, s, n] of [[-14, 44, 1.5, 'iBerg0'], [7, 48, 1.7, 'iBerg1'], [24, 41, 1.1, 'iBerg0'], [-30, 39, 1.2, 'iBerg1']]) { const q = spot(i, x, z, { s }); q.y = SEA - .5; (L[n] ||= []).push(q); } }
+    for (const k of L.iKapok || []) crown(L, k); for (const n in L) add(g, n, L[n]); });
+  // trees and rocks between the places: always there, never on the railway or the steep parts
+  { const L = {}, put = (n, q) => (L[n] ||= []).push(q), K = { farm: ['iOak', 'iPoplar', 'iOak'], savanna: ['iAcacia', 'iAcacia', 'iRock'], jungle: ['iCanopy', 'iPalm', 'iKapok', 'iCanopy'], beach: ['iPalm', 'iPalm', 'iRock'], ice: ['iSnowrock', 'iSnowrock'] }; for (let j = 0; j < 900; j++) { const t = r() * PI * 2, q = rr(27, 84), x = sin(t) * q, z = cos(t) * q, f = ((t / STEP) % N + N) % N, i = Math.round(f) % N, u = (f - Math.round(f)) * STEP, lx = sin(u) * q, lz = cos(u) * q - RING, d = hypot(lx * .85, lz), y = height(x, z), n = K[PLACES[i]][j % K[PLACES[i]].length]; if (d < 27.5 || lz > 8 && abs(lx) < 26 || abs(q - TRACK) < 4.2 || y < -.5 || y > 7.5 && q < 30 || abs(abs(u) - STEP / 2) * q < 9 && abs(q - TRACK) < 9) continue; put(n, { x, z, y: y - .15 + (n === 'iCanopy' ? .9 : 0), a: r() * 6, s: rr(.8, 1.35) * (n === 'iKapok' ? .75 : 1), c: tint(.72) }); } for (const k of L.iKapok || []) crown(L, k); for (const n in L) add(root, n, L[n]); }
+  // ---- railway: two rails, sleepers, a tunnel under each ridge, a station in each place
+  { const steel = new T.MeshStandardMaterial({ color: '#c3cad4', metalness: .75, roughness: .32 }), wood = new T.MeshStandardMaterial({ color: '#7d5a3e', roughness: .9 }); for (const d of [-.62, .62]) { const o = new T.Mesh(new T.TorusGeometry(TRACK + d, .075, 6, 360).rotateX(PI / 2), steel); o.position.y = .34; o.receiveShadow = true; root.add(o); } const L = []; for (let j = 0; j < 400; j++) { const t = j / 400 * PI * 2; L.push({ x: sin(t) * TRACK, z: cos(t) * TRACK, y: .16, a: t, s: 1 }); } const im = many(new T.BoxGeometry(2.1, .16, .36), wood, L, false); root.add(im);
+    for (const m of mids) { const o = new T.Mesh(geo.iTunnel, mat); o.position.set(sin(m) * TRACK, -.05, cos(m) * TRACK); o.rotation.y = m + PI / 2; o.castShadow = o.receiveShadow = true; root.add(o); }
+    PLACES.forEach((_, i) => { const t = angle(i) + STOP, o = new T.Mesh(geo.iStation, mat); o.position.set(sin(t) * (TRACK + 3.0), .02, cos(t) * (TRACK + 3.0)); o.rotation.y = t - PI / 2; o.castShadow = o.receiveShadow = true; root.add(o); }); }
+  const clouds = []; for (let j = 0; j < 16; j++) { const t = j * 2.4, q = rr(70, 150); clouds.push({ x: sin(t) * q, z: cos(t) * q, y: rr(34, 48), s: rr(2.2, 4.4), a: rr(-.4, .4) }); } const sky = new T.Group(); add(sky, 'iCloud', clouds); root.add(sky);
+  const train = engine(geo, mat); root.add(train.root);
+  return { root, far, land, water, sky, train, keep: [mat], tick(dt, t, n) { water.material.uniforms.n.value = n; sky.rotation.y = t * .004; } };
+}
+export const STOP = .20; // where the platform is, a little to the right of the middle of a place (radians)
+
+// ---------- the train. at: angle on the ring, dir: +1 or -1, speed in units a second
+function engine(geo, mat) {
+  const root = new T.Group(), cars = [], W = []; const car = (n, L) => { const o = new T.Group(), m = new T.Mesh(geo[n], mat); m.castShadow = m.receiveShadow = true; o.add(m); for (const [x, z, s] of L) { const w = new T.Mesh(geo.iWheel, mat); w.position.set(x, s, z); w.scale.setScalar(s); w.castShadow = true; o.add(w); W.push([w, s]); } root.add(o); cars.push(o); };
+  car('iEngine', [[.66, -1.25, .50], [-.66, -1.25, .50], [.66, -.05, .50], [-.66, -.05, .50], [.64, 1.36, .36], [-.64, 1.36, .36]]); for (const n of ['iWagon0', 'iWagon1', 'iWagon2']) car(n, [[.62, -.95, .36], [-.62, -.95, .36], [.62, .95, .36], [-.62, .95, .36]]);
+  const lamp = new T.PointLight('#ffe2a0', 0, 16, 1.2); lamp.position.set(0, 2.2, 3.2); cars[0].add(lamp);
+  const t = { root, cars, at: 0, dir: 1, speed: 0, run: 0, puff: 0, lamp, gap: [0, 4.55, 8.35, 12.15],
+    set() { t.cars.forEach((o, i) => { const a = t.at - t.dir * t.gap[i] / TRACK, bob = t.speed > .2 ? sin(t.run * 2.2 + i * 1.7) * .022 : 0; o.position.set(sin(a) * TRACK, .42 + bob, cos(a) * TRACK); o.rotation.set(0, a + PI / 2 * t.dir, bob * .35); }); },
+    go(dt) { t.at += t.dir * t.speed * dt / TRACK; t.run += t.speed * dt; for (const [w, s] of W) w.rotation.x = t.run / s; t.set(); },
+    chimney(v) { return t.cars[0].localToWorld(v.set(0, 3.0, 1.62)); } }; t.set(); return t;
+}
+
+// ---------- set a finished world into its spot on the island: i is its number in PLACES
+export function dress(w, i, isl) {
+  const sc = w.scene, c = new T.Color(), m4 = new T.Matrix4(); let g = null, big = 0; for (const o of sc.children) if (o.isMesh && !o.isInstancedMesh && o.geometry.attributes.color && !o.material.isShaderMaterial) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > big) { big = o.geometry.boundingSphere.radius; g = o; } }
+  const mine = (x, z) => 1 - ease(20.5, 28, hypot(x * .85, z)), own = w.H; // 1 in the middle of the place, 0 outside it
+  const H = w.H = (x, z) => { const [X, Z] = toIsland(i, x, z), q = abs(hypot(X, Z) - TRACK), k = mine(x, z) * ease(2.6, 5, q); return k > 0 ? lerp(height(X, Z), own(x, z), k) : height(X, Z); };
+  { const p = g.geometry.attributes.position, C = g.geometry.attributes.color; for (let j = 0; j < p.count; j++) { const x = p.getX(j), z = p.getZ(j), [X, Z] = toIsland(i, x, z), q = abs(hypot(X, Z) - TRACK), k = mine(x, z) * ease(2.2, 3.4, q); if (k < 1) { const y = height(X, Z); p.setY(j, lerp(y, p.getY(j), mine(x, z) * ease(2.6, 5, q))); colour(X, Z, c, y); C.setXYZ(j, lerp(c.r, C.getX(j), k), lerp(c.g, C.getY(j), k), lerp(c.b, C.getZ(j), k)); } } p.needsUpdate = C.needsUpdate = true; g.geometry.computeVertexNormals(); }
+  // things that stood far away in the old world would now stand in the sea or on the rails
+  for (const o of [...sc.children]) { if (o === g || o.isLight || o.isPoints || o.material?.isShaderMaterial || o === w.peak) { if (o === w.peak) sc.remove(o); continue; }
+    if (o.isInstancedMesh) { let n = 0; for (let j = 0; j < o.count; j++) { o.getMatrixAt(j, m4); const x = m4.elements[12], z = m4.elements[14], [X, Z] = toIsland(i, x, z); if (hypot(x * .85, z) > 27 || abs(hypot(X, Z) - TRACK) < 2.5) continue; if (n !== j) { o.setMatrixAt(n, m4); if (o.instanceColor) { o.getColorAt(j, c); o.setColorAt(n, c); } } n++; } o.count = n; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
+    else if (hypot(o.position.x * .85, o.position.z) > 30) sc.remove(o); }
+  for (const q of w.things) if (q.id === 'mountain') { q.at.set(0, 17, -RING); q.r = 9; }
+  isl.root.position.set(0, 0, -RING); isl.root.rotation.y = -angle(i); isl.root.updateMatrixWorld(true); isl.far.forEach((f, j) => { f.visible = j !== i; }); isl.land.visible = false; sc.add(isl.root);
+  isl.water.material.uniforms.haze.value.copy(sc.fog.color).convertLinearToSRGB(); isl.water.material.uniforms.far.value.set(sc.fog.near + 20, sc.fog.far + 20);
+  const v = w.view; w.view = { ...v, at: V(v.at.x, 3.3, v.at.z + .6), dist: v.dist + 2.5, tall: v.tall + 1, pitch: .19 }; return w;
+}
