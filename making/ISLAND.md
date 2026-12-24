@@ -25,5 +25,12 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `app.gl.info.memory.textures` back on the map is the same as before the trip (8 today). Triangles in the place: at most 1.1 million.
 - The other places and the main game still open without errors.
 
+## Walking (`island/walk.js`)
+In the farm a button with a walking child goes from the view from above to first person, at the height of a child (`EYE`, 1.2 steps, about 90 cm: the animals are built about a third larger than life). Back returns to the view from above. `state` is `walk`; while an animal's four activities are open on foot it is `focus` with `walk.on` true.
+- **What is solid is not listed by hand.** On the first step into a place, `study()` draws every piece of scenery (anything whose shape is in `models/<place>.json`) between .45 and 1.5 steps above the ground into a map of squares of .2 steps. Ponds in `w.waters`, the railway and the edge of the place are added. Animals, things with `obj` (the tractor) and the gate move, so they are checked every moment.
+- **To open another place for walking**, add it to `WALKS` in `walk.js`: `start` (x, z, direction) and, if needed, `soft` (plants to walk through), `gate` (opens by itself), `swing` (doors that move). Then look at the map: `app.walk.map` has `solid` and `ok` (squares a child can reach), 270 x 210 squares from x -27, z -23.
+- A tap finds a way round everything (`plan`). Reaching an animal, by tap or by joystick, opens its activities; `W.spot` picks where the child stands so that nothing is in between. Tapping a thing walks to it and then does what the thing does. Tapping the train walks to it and shows the stops.
+- Check: a long random walk must never enter a `solid` square or an animal; all five animals reachable from the start; all four activities on foot, both ways up; the view from above and the train as before; `app.gl.info.memory.textures` back on the map still 8.
+
 ## Rules
 Change only what the new place needs. Do not change the existing worlds, `core.js` or the main menu. One place per pull request.
