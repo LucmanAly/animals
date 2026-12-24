@@ -1,0 +1,10 @@
+node_modules/
+raw*/
+out/
+tts/
+studio
+view
+env
+package-lock.json
+__pycache__/
+recordings/demo.wav

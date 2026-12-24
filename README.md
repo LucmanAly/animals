@@ -22,7 +22,7 @@ Tap an animal, then one of its four buttons: its sound, its food (drag it to the
 - `models/`, `sound/`, `pic/`: 3D models, recordings and voice, button pictures
 - `lib/`: Three.js (MIT) and the Baloo 2 font (OFL), so the game needs no other website
 - `sw.js`: makes it work offline
-- `making/`: the source of the sculpts, voice lines and sound mixing (start with `HOW.txt`)
+- `making/`: the workshop. `python3 aw.py` sculpts animals and scenery, records the voice, and tests a world. Start with `making/ADD-A-WORLD.md`
 
 ## Changing it
 

@@ -1,0 +1,9 @@
+Lines a new flyer needs outside its world file ("swift" is the worked example).
+
+core.js, inside EYES (eye place on the unscaled sculpt, x is the left eye; r = size; turn = how far it looks sideways; lid = head colour):
+  swift: { at: [.135, 1.185, .620], r: .046, turn: .75, iris: ['#3a2416', '#7a5230', '#120a06'], lid: '#3f7fd0', size: .92 },
+
+swim.js, inside SWIM (b bones, t time, s seconds since a cheer began or -1, o whole-body offset {y, ry}, w speed 0..1):
+  swift(b, t, s, o, w) { const a = pulse(s, 1.3), f = 7 + w * 5 + a * 6, q = sin(t * f), k = .42 + w * .18 + a * .2; o.y += -q * .05; b.body.rotation.set(-.05 + sin(t * .9) * .04, 0, sin(t * 1.1) * .05); for (const [n, g] of LR) { b['f1' + n].rotation.z = g * (.12 + q * k); b['f2' + n].rotation.z = g * (sin(t * f - .9) * k * .8); } b.head.rotation.set(sin(t * .8) * .06, sin(t * .5) * .25, 0); b.jaw.rotation.x = max(0, sin(t * 1.3)) * .1 + a * .3; b.tail.rotation.x = q * .06; },
+swim.js, inside MID (height of the body's middle on the sculpt):
+  swift: 1.0,

@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Workshop for Animal Worlds. Run from making/. W = world name, A = animal name; everything about a new world is in worlds/W.json.
+  setup              install tools, build the sculptors, download the voice (once, about 350 MB)
+  start W            copy the template: ../W.js and worlds/W.json
+  look A[,B]         quick picture of a sculpt                        -> out/look.png
+  bake W [A]         sculpt -> finished animal model (1-2 min each)   -> ../models/a/
+  scenery W          sculpts -> scenery and food                      -> ../models/W.json
+  sound W            voice lines + recordings                         -> ../sound/W.json
+  data W             sizes, names, labels                             -> ../data.json
+  pics W             button pictures                                  -> ../pic/, out/pics.png
+  shot W [A] [s|f|b|x] [seconds] [WIDTHxHEIGHT] [night]               -> out/shot.png
+  cover W A          picture for the first screen                     -> ../pic/W.webp
+  test W [A]         every activity of every animal, every tap        -> out/test.png, prints errors
+  done               syntax check, then rebuild the offline list (sw.js). Always last."""
+import sys,os,json,subprocess,glob,base64,threading,functools,http.server,hashlib
+os.chdir(os.path.dirname(os.path.abspath(__file__)));[os.makedirs(d,exist_ok=True) for d in ('out','worlds','recordings')];a=sys.argv[1:];cmd=a[0] if a else ''
+def run(c,quiet=True,env=None):
+    r=subprocess.run(c,shell=isinstance(c,str),capture_output=quiet,text=True,env={**os.environ,**(env or {})})
+    if r.returncode:sys.exit(f'FAILED: {c}\n'+((r.stdout or '')+(r.stderr or ''))[-1500:])
+    return r.stdout or ''
+spec=lambda w:json.load(open(f'worlds/{w}.json')) if os.path.exists(f'worlds/{w}.json') else sys.exit(f'no worlds/{w}.json yet: python3 aw.py start {w}')
+def build(which='studio view env'):
+    src=dict(studio='beastmain.cpp',view='view.cpp',env='env.cpp');new=max(os.path.getmtime(f) for f in glob.glob('sculpt/*'))
+    for b in which.split():
+        if not os.path.exists(b) or os.path.getmtime(b)<new:run(f'g++ -O3 -march=native -ffast-math -fopenmp -w -o {b} sculpt/{src[b]}')
+KOK='https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/'
+if cmd=='setup':
+    run('npm install --silent --no-audit --no-fund');
+    if subprocess.run([sys.executable,'-m','pip','install','-q','-r','requirements.txt'],capture_output=True).returncode:run([sys.executable,'-m','pip','install','-q','--break-system-packages','-r','requirements.txt'])
+    build();os.makedirs('tts',exist_ok=True)
+    for f in ('kokoro-v1.0.onnx','voices-v1.0.bin'):
+        if not os.path.exists('tts/'+f):run(f'curl -sSfL -o tts/{f}.part {KOK}{f} && mv tts/{f}.part tts/{f}')
+    for t in ('ffmpeg','node','g++'):
+        if subprocess.run(['which',t],capture_output=True).returncode:print('MISSING:',t)
+    print('ready')
+elif cmd=='start':
+    w=a[1]
+    if os.path.exists(f'../{w}.js'):sys.exit(f'../{w}.js already exists')
+    open(f'../{w}.js','w').write(open('template/world.js').read().replace('amb_demo','amb_'+w));open(f'worlds/{w}.json','w').write(open('template/world.json').read().replace('amb_demo','amb_'+w).replace('"Demo"',f'"{w.title()}"').replace('the demo!',f'the {w}!'));print(f'made ../{w}.js and worlds/{w}.json')
+elif cmd=='look':
+    build('view');run(['./view',a[1],'420','out/look.ppm','3']);from PIL import Image;Image.open('out/look.ppm').save('out/look.png');os.remove('out/look.ppm');print('out/look.png: one column per animal; three-quarter, side and front views')
+elif cmd=='bake':
+    build('studio');os.makedirs('rawst',exist_ok=True)
+    for n,o in spec(a[1])['bake'].items():
+        if len(a)<3 or n in a[2].split(','):
+            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085))}).strip().split('\n')[-2],flush=True)
+elif cmd=='scenery':
+    build('env');os.makedirs('rawe',exist_ok=True);s=spec(a[1]);k=s.get('like',{});run(['./env',','.join(n for n in s['scenery'] if n not in k),'rawe']);print(run(['node','src/packEnv.mjs',a[1]]).strip())
+elif cmd=='sound':
+    import numpy as np,soundfile as sf;R=32000;s=spec(a[1]);w=a[1];P={};K=[None];os.makedirs('tts/out',exist_ok=True)
+    enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+    def say(t,sp=.92):
+        p='tts/out/'+hashlib.md5((t+str(sp)).encode()).hexdigest()[:12]+'.mp3'
+        if not os.path.exists(p):
+            if not K[0]:from kokoro_onnx import Kokoro;K[0]=Kokoro('tts/kokoro-v1.0.onnx','tts/voices-v1.0.bin')
+            x,r=K[0].create(t,voice='af_heart',speed=sp,lang='en-us');i=np.flatnonzero(abs(x)>.01);x=x[max(0,i[0]-int(.04*r)):i[-1]+int(.12*r)];sf.write('out/a.wav',x/abs(x).max()*.86,r);run('ffmpeg -y -loglevel error -i out/a.wav -ac 1 -ar 24000 -b:a 56k '+p)
+        return enc(p)
+    for n,c in s['clips'].items(): # name: {file, from, for, loop, rate, low, high}
+        f='recordings/'+c['file'];x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(c.get('from',0)),'-t',str(c.get('for',4)),'-i',f,'-ac','1','-ar',str(R),'-af',f"highpass=f={c.get('low',60)},lowpass=f={c.get('high',12000)}",'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
+        if c.get('rate'):i=np.arange(0,len(x)-1,c['rate']);x=np.interp(i,np.arange(len(x)),x)
+        lo=c.get('loop');x=x-x.mean();q=min((.07 if lo else .17)/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9));x=np.tanh(x*q/.8)*.8;m=int((1.5 if lo else .15)*R)
+        if lo:y=x[:-m].copy();t=np.linspace(0,1,m);y[:m]=y[:m]*np.sqrt(t)+x[-m:]*np.sqrt(1-t);x=y
+        else:x[:640]*=np.linspace(0,1,640);x[-m:]*=np.linspace(1,0,m)
+        sf.write('out/c.wav',x,R);run('ffmpeg -y -loglevel error -i out/c.wav -b:a 56k out/c.mp3');P[n]=enc('out/c.mp3')
+    P[w+'_hi']=say(s['hi'])
+    for q in s['animals']:
+        for k in 'nsfbx':P[q['id']+'_'+k]=say(q[k])
+    for k,t in s['things'].items():P[f't_{w}_{k}']=say(t[1])
+    for k,t in s.get('extra',{}).items():P[k]=say(t)
+    json.dump(P,open(f'../sound/{w}.json','w'),separators=(',\n',':'));print(w,len(P),'sounds',os.path.getsize(f'../sound/{w}.json')>>10,'KB')
+elif cmd=='data':
+    w=a[1];s=spec(w);D=json.load(open('../data.json'));Z=os.path.getsize
+    for f in glob.glob('../models/a/*.json'):D['size'][os.path.basename(f)[:-5]]=Z(f)
+    D['size'][w]=Z(f'../models/{w}.json');D['total'][w]=D['size'][w]+Z(f'../sound/{w}.json')+Z('../sound/common.json')+sum(D['size'][i] for i in s['models']);D['labels'].update({k:t[0] for k,t in s['things'].items()});D['worlds'][w]={'title':s['title'],'animals':[{'id':q['id'],'name':q['name']} for q in s['animals']]};json.dump(D,open('../data.json','w'),indent=1);print(w,D['total'][w]>>10,'KB to load')
+elif cmd=='done':
+    for f in glob.glob('../*.js'):run(['node','--check',f])
+    json.load(open('../data.json'));print(run('cd .. && node make-offline.mjs').strip())
+elif cmd in('pics','shot','cover','test'):
+    from playwright.sync_api import sync_playwright;from PIL import Image
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(s,*q):pass
+    S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{S.server_address[1]}/'
+    G=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required'];w=a[1];err=[]
+    with sync_playwright() as p:
+        b=None
+        for o in ({},{'channel':'chrome'}):
+            try:b=p.chromium.launch(args=G,**o);break
+            except Exception:pass
+        if not b:run([sys.executable,'-m','playwright','install','chromium']);b=p.chromium.launch(args=G)
+        def page(vw,vh,url,ready):
+            g=b.new_page(viewport={'width':vw,'height':vh});g.on('pageerror',lambda e:err.append(str(e)[:300]));g.on('console',lambda m:err.append(m.text[:300]) if m.type=='error' else 0);g.on('response',lambda r:err.append(f'{r.status} {r.url[len(U):]}') if r.status>=400 and 'favicon' not in r.url else 0);g.goto(U+url);g.wait_for_function(ready,timeout=60000);return g
+        def game(vw,vh):
+            g=page(vw,vh,'index.html?test=1',"document.title=='ready'");g.evaluate(f"()=>app.open('{w}')")
+            for n in range(480):
+                if g.evaluate("()=>app.state")=='world':return g
+                bad=[e for e in err if not e.startswith('404 pic/') and 'Failed to load resource' not in e]
+                if bad and n>20:break
+                g.wait_for_timeout(500)
+            sys.exit('The world did not open. Errors: '+' | '.join(err[:6]))
+        def live(g,s):
+            for i in range(int(s*20)):g.evaluate("()=>app.step(.05)");g.wait_for_timeout(48)
+        def snap(g,f):g.evaluate("()=>app.draw()");g.screenshot(path=f)
+        meet=lambda g,i:g.evaluate(f"()=>{{app.meet('{i}')}}");learn=lambda g,k:g.evaluate(f"()=>{{app.learn('{k}')}}")
+        if cmd=='shot':
+            z=a[2:];vp=next((q for q in z if 'x' in q and q[0].isdigit()),'1000x640');vw,vh=map(int,vp.split('x'));g=game(vw,vh);ids=g.evaluate("()=>Object.keys(app.world.animals)");i=next((q for q in z if q in ids),None);k=next((q for q in z if q in 'sfbx'),None);t=next((float(q) for q in z if q.replace('.','').isdigit()),3)
+            if 'night' in z:g.evaluate("()=>document.getElementById('moon').onclick()");live(g,4)
+            if i:meet(g,i);live(g,4)
+            if k:learn(g,k)
+            live(g,t);snap(g,'out/shot.png');print('out/shot.png','triangles',g.evaluate("()=>app.gl.info.render.triangles"),'errors',err)
+        elif cmd=='cover':
+            g=game(1100,1100);g.evaluate(f"()=>{{app.world.animals['{a[2]}'].side=1;app.meet('{a[2]}');app.who.zoom=1.45;for(const i of ['top','row','name','acts'])document.getElementById(i).style.visibility='hidden'}}");live(g,6);g.evaluate("()=>{const q=app.who.beast.gz;q.bl=5;q.shut=0}");live(g,.3);snap(g,'out/cover.png');Image.open('out/cover.png').convert('RGB').save(f'../pic/{w}.webp',quality=84);print('out/cover.png')
+        elif cmd=='pics':
+            s=spec(w);open('../_thumb.html','w').write(open('src/_thumb.html').read())
+            try:
+                g=page(600,600,'_thumb.html',"document.title=='ready'");sv=lambda n,d:open(f'../pic/{n}.webp','wb').write(base64.b64decode(d.split(',')[1]));o=Image.new('RGB',(150*len(s['animals']),450),'#fffdf7')
+                for x,q in enumerate(s['animals']):
+                    i=q['id'];c=s['pics'][i];sv('a-'+i,g.evaluate("([i,o])=>thumb(i,o)",[i,c['face']]));sv('b-'+i,g.evaluate("([i,o])=>thumb(i,o)",c['baby']));sv('f-'+i,g.evaluate("([w,n])=>foodpic(w,n)",[w,c['food']]))
+                    for y,k in enumerate('abf'):m=Image.open(f'../pic/{k}-{i}.webp').convert('RGBA').resize((150,150));o.paste(m,(x*150,y*150),m)
+                o.save('out/pics.png');print('out/pics.png: rows are face, baby, food','errors',err)
+            finally:os.remove('../_thumb.html')
+        else:
+            g=game(560,560);ids=a[2].split(',') if len(a)>2 else g.evaluate("()=>Object.keys(app.world.animals)");I=[]
+            def s_():snap(g,'out/_.png');I.append(Image.open('out/_.png').convert('RGB').resize((250,250)))
+            for i in ids:
+                meet(g,i);live(g,3.5);s_();learn(g,'s');live(g,8);learn(g,'f');live(g,2);s_();g.evaluate("()=>{if(app.feed)app.feed.auto=true}");live(g,8);learn(g,'b');live(g,6);s_();live(g,7);learn(g,'x');live(g,2.6);s_();live(g,2);s_()
+                for n in range(30):
+                    if len(g.evaluate(f"()=>[...(app.done['{i}']||[])]"))>3:break
+                    live(g,.5)
+                d=g.evaluate(f"()=>[...(app.done['{i}']||[])]");print(i,'OK' if len(d)==4 else 'INCOMPLETE, finished only '+str(d),flush=True);g.evaluate("()=>app.leave()");live(g,.5)
+            n=g.evaluate("()=>{let k=0;for(const t of app.world.things){t.act?.();k++}return k}");live(g,3);miss=g.evaluate("(l)=>[...new Set(app.world.things.map(t=>t.id))].filter(i=>!l.includes(i))",list(spec(w)['things']));o=Image.new('RGB',(1250,250*len(ids)))
+            for k,m in enumerate(I):o.paste(m,(k%5*250,k//5*250))
+            o.save('out/test.png');os.remove('out/_.png');print(n,'taps fired; without a spoken line:',miss,'\nout/test.png: hello, food, baby, special, special\nERRORS:',err or 'none')
+        b.close()
+else:print(__doc__)

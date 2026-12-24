@@ -1,0 +1,11 @@
+# keeps heavy files out of ripgrep searches
+models/
+sound/
+pic/
+lib/
+icons/
+sw.js
+data.json
+making/old/
+making/sculpt/creatures.cpp
+making/sculpt/cast*.cpp

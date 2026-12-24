@@ -1,0 +1,41 @@
+# How to add a world to Animal Worlds
+
+3D game (Three.js, plain JS, no build step) for a child too young to read. Pushing to `main` puts it live at https://lucmanaly.github.io/animals/ within minutes, so work on a branch and open a pull request. The owner merges.
+
+## Read only this
+For a new world, these files are enough:
+1. this file
+2. `making/template/world.js`: a complete small world with a walker and a flyer
+3. `making/template/world.json`: everything about a world that is data (lines, scenery, sounds, pictures)
+4. `making/sculpt/beasts3.h` and `env3.h`: how to sculpt, with worked examples
+5. `making/template/fly.txt`: wing beat and eye entries for a flyer
+
+There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes of base64, or history). `core.js`, `main.js` and the finished worlds have very long lines, so search them with a limit instead of reading them whole: `rg -n -M 200 --max-columns-preview "word" core.js`. For a finished world to imitate, `ice.js` is the clearest. For an animal in the house style, read one function in `making/sculpt/beasts2.h`, for example `penguin`.
+
+## The tool
+`cd making && python3 aw.py` lists the commands (Linux or WSL; needs g++, node, ffmpeg, and Chrome or Playwright Chromium). Run `python3 aw.py setup` once. Its printed output is short on purpose; look at the pictures it saves in `making/out/`.
+
+## Steps for a world called W
+1. `aw.py start W`. Write all of `worlds/W.json` first: five animals, lines, foods, 6 to 10 things to tap.
+2. **Scenery first**, it matters most to the owner. Sculpt in `env3.h`, `aw.py scenery W`, build `../W.js`, `aw.py shot W`. Look and improve before making any animal. (Until the sounds exist, the world will not open; run `aw.py sound W` early with any clip, then replace it.)
+3. Animals in `beasts3.h`: `aw.py look A` until it looks right from three sides, then `aw.py bake W A`. Add its line to `EYES` in `core.js`, then `LAND` (`core.js`) and `LOOK` (`land.js`) for a walker, or `SWIM` and `MID` (`swim.js`) for a flyer.
+4. `aw.py sound W`, `data W`, `pics W`, `cover W A`.
+5. In `index.html`: a `data-w="W"` button after the others, the `#home` grid for the new number of worlds (portrait and landscape), its `background-position`, the worlds named in the description, and a credit `<li>` for each recording. Add the world to `README.md`.
+6. `aw.py test W` until every animal says OK and ERRORS says none. Then `shot W 393x852` (phone), `shot W night`, and `shot jungle` to see that an old world still opens.
+7. `aw.py done`, always last, or phones keep the old version.
+
+## Rules
+- Every animal needs `food`, `special`, a baby, and the lines n s f b x. The child must see something clearly happen for each.
+- Realistic, bright, friendly 3D. Soft shapes with colour variation. No outlines, no cartoon eyebrows. Nothing scary, no hunting shown.
+- Lines: one or two short sentences, simple words, true facts. Say "one of the" unless a record is certain.
+- Sounds: real recordings with a free licence (CC0, CC BY, public domain), put in `making/recordings/`. Open each sound's own page first: one "polar bear" was a man talking and a "tiger roar" was AI. If no real one exists, say so in the credits.
+- Weight: under 1.1 million triangles in `aw.py shot`, under 7 MB to load. Use `many()` for copies and `like` for lighter far copies.
+- Leave the finished worlds alone. Shared files (`core.js`, `land.js`, `swim.js`, `main.js`) get small additions only.
+- No family names or personal details anywhere: the repo is public.
+
+## Known traps
+- A flyer's height in `pics` and `look` is measured from its `MID`, not from the ground.
+- Animals that sit, ride or fly need `still = true`, or the code that keeps animals apart pushes them away.
+- A long thin body tears when it bends: bake it with `"cell": 0.0185` and `"tris"` just under the count `./studio mesh` prints.
+- Anything between the camera and an animal hides it. Push `{ o: mesh, r: radius }` to `w.hide`, or move it.
+- `x` lines and moves run together, so a special should last 4 to 7 seconds.
