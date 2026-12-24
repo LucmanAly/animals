@@ -1,0 +1,22 @@
+{
+ "title": "Air",
+ "hi": "Up, up, above the clouds! What can you see?",
+ "animals": [],
+ "things": {
+  "airTree": ["Tree", "This old tree holds on to the mountain with its roots."],
+  "airNest": ["Nest", "A little nest! Birds weave twigs and grass together."],
+  "airBalloon": ["Hot air balloon", "Warm air lifts the balloon up high!"],
+  "airKite": ["Kite", "The wind helps the kite fly. Look at its long tail!"],
+  "airRainbow": ["Rainbow", "Sunlight shines through drops of water and makes a rainbow."],
+  "airMoon": ["Moon", "The moon shines because it reflects light from the sun."],
+  "airCloud": ["Cloud", "A cloud is made of tiny drops of water or bits of ice."],
+  "airFlowers": ["Flowers", "Even high on a mountain, flowers can grow!"]
+ },
+ "extra": {},
+ "models": [],
+ "bake": {},
+ "scenery": { "airCloud0": 3900, "airCloud1": 3900, "airCrown": 4800, "airTrunk": 14000, "airMist": 1200 },
+ "like": { "airMist": "airCloud0" },
+ "clips": {},
+ "pics": {}
+}
