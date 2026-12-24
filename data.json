@@ -41,14 +41,16 @@
   "savanna": 930093,
   "sea": 1094314,
   "ice": 939344,
-  "jungle": 1479689
+  "jungle": 1479689,
+  "air": 357532
  },
  "total": {
   "farm": 7743752,
   "savanna": 6354059,
   "sea": 10686288,
   "ice": 6036052,
-  "jungle": 6292146
+  "jungle": 6292146,
+  "air": 1122447
  },
  "labels": {
   "berg": "Iceberg",
@@ -102,7 +104,15 @@
   "seahorse": "Sea horse",
   "jelly": "Jellyfish",
   "crab": "Crab",
-  "reef": "Angelfish"
+  "reef": "Angelfish",
+  "airTree": "Tree",
+  "airNest": "Nest",
+  "airBalloon": "Hot air balloon",
+  "airKite": "Kite",
+  "airRainbow": "Rainbow",
+  "airCloud": "Cloud",
+  "airFlowers": "Flowers",
+  "airMoon": "Moon"
  },
  "worlds": {
   "farm": {
@@ -229,6 +239,10 @@
      "name": "Sloth"
     }
    ]
+  },
+  "air": {
+   "title": "Air",
+   "animals": []
   }
  }
 }

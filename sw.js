@@ -1,7 +1,8 @@
 // Made by make-offline.mjs. Do not edit by hand.
 const CACHE = 'animal-worlds', FILES = {
+ "air.js": "f2d550c2f4",
  "core.js": "68e204d8ca",
- "data.json": "b595250da3",
+ "data.json": "0ef3f07e78",
  "farm.js": "8563d8c39c",
  "ice.js": "f2e4258385",
  "icons/animal-worlds-180.png": "607ae637e0",
@@ -57,6 +58,7 @@ const CACHE = 'animal-worlds', FILES = {
  "models/a/wcalf.json": "58597bc946",
  "models/a/whale.json": "d390e6c126",
  "models/a/zebra.json": "c3a9ea8b3f",
+ "models/air.json": "1741edf0e0",
  "models/farm.json": "abd829c1d9",
  "models/ice.json": "72f6f962f6",
  "models/jungle.json": "9aa6da8477",
@@ -87,6 +89,7 @@ const CACHE = 'animal-worlds', FILES = {
  "pic/a-walrus.webp": "b0b0b98feb",
  "pic/a-whale.webp": "9e5fe511b6",
  "pic/a-zebra.webp": "8c49df8c12",
+ "pic/air.webp": "818d8c947b",
  "pic/b-bear.webp": "3a7bb50386",
  "pic/b-cow.webp": "5a2fb89010",
  "pic/b-dolphin.webp": "8c9847f859",
@@ -144,6 +147,7 @@ const CACHE = 'animal-worlds', FILES = {
  "pic/sea.webp": "5227dd6fd6",
  "savanna.js": "f0dfc1d5b6",
  "sea.js": "466ce600a0",
+ "sound/air.json": "3094f6205c",
  "sound/common.json": "5bb9cca83d",
  "sound/farm.json": "035d78cd3e",
  "sound/ice.json": "9f0a86eef5",
