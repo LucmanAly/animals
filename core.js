@@ -109,6 +109,14 @@ export async function ambience(id, vol = 1) { snd.amb?.stop(.8); snd.amb = null;
 
 // ---------- eyes that look about and blink
 const EYES = {
+  eagle: { at: [.193, 1.25, .902], r: .079, turn: .69, iris: ['#876018', '#ffbb32', '#371903'], lid: '#fff9e9', size: .9 },
+  eaglet: { at: [.223, 1.425, .471], r: .113, turn: .38, iris: ['#633d23', '#94623e', '#24101a'], lid: '#959399', size: .9 },
+  owl: { at: [.219, 1.391, .504], r: .155, turn: .13, iris: ['#c3720a', '#ffcb33', '#42190b'], lid: '#703923', size: .92 },
+  bat: { at: [.177, 1.16, .6], r: .091, turn: .41, iris: ['#593342', '#a56742', '#281827'], lid: '#80504a', size: .95 },
+  butterfly: { at: [.103, 1.091, .49], r: .071, turn: .72, iris: ['#2f4457', '#5ca1c7', '#1d1933'], lid: '#362655', size: .92 },
+  bee: { at: [.171, 1.1, .686], r: .096, turn: .47, iris: ['#593022', '#90564a', '#1c0d16'], lid: '#ffb127', size: .98 },
+  caterpillar: { at: [.137, 1.232, .733], r: .076, turn: .48, iris: ['#632d20', '#a36923', '#231816'], lid: '#94cd33', size: .96 },
+  larva: { at: [.137, 1.232, .733], r: .076, turn: .48, iris: ['#632d20', '#a36923', '#231816'], lid: '#ffe3a5', size: .96 },
   cow: { at: [.158, 1.628, 1.232], r: .062, turn: .62, iris: ['#4a2a18', '#8a5a34', '#1a0c06'], lid: '#2b2628', size: .86 }, calf: { like: 'cow' },
   horse: { at: [.142, 2.142, 1.215], r: .060, turn: .66, iris: ['#4a2a18', '#8a5a34', '#1a0c06'], lid: '#6d3a1e', size: .88 },
   zebra: { at: [.142, 1.982, 1.175], r: .060, turn: .66, iris: ['#3a2216', '#7a5236', '#140a06'], lid: '#241c1c', size: .88 },

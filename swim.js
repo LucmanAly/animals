@@ -5,8 +5,54 @@ const ease = (a, b, x) => { x = Math.min(1, max(0, (x - a) / (b - a))); return x
 const wave = (b, t, f, A, names, key = 'y') => names.forEach((n, i) => { b[n].rotation[key] = sin(t * f - .75 * (i + 1)) * A * (.55 + .45 * i); });
 const brow = (b, k) => { b.brow.position.y = b.brow.userData.y + k; };
 const lift = (bone, A, g, up, side) => { bone.quaternion.setFromAxisAngle(ax.set(-cos(A), 0, sin(A) * g), up); if (side) bone.rotateY(side); };
-export const MID = { shark: 1.02, whale: 1.05, seahorse: .95, turtle: .95, jelly: 1.0, dolphin: 1.0, reef: 1.0 };
+// Air uses the same free flight rig, with the wing roots at f1 and tips at f2.
+function wings(b, a, tip = 0) {
+  for (const [n, sign] of LR) {
+    b['f1' + n].rotation.z = sign * a;
+    b['f2' + n].rotation.z = sign * tip;
+  }
+}
+function downy(b, t, s, o) {
+  const peep = pulse(s, 1.1);
+  b.head.rotation.set(.07 * sin(2 * t), .22 * sin(1.2 * t), .1 * sin(t));
+  wings(b, .08 * sin(t * 2) + peep * (.53 + .25 * sin(t * 15)));
+  o.y += .012 * sin(3 * t);
+}
+function wriggle(b, t, s, o) {
+  b.head.rotation.z = sin(t * 3) * .14;
+  b.tail.rotation.x = .23 * cos(t * 4);
+  o.y += .03 * sin(t * 4);
+}
+export const MID = {
+  eagle: 1, eaglet: 1, owl: 1, bat: 1, butterfly: 1, bee: 1, caterpillar: 1, larva: 1,
+  shark: 1.02, whale: 1.05, seahorse: .95, turtle: .95, jelly: 1.0, dolphin: 1.0, reef: 1.0 };
 export const SWIM = {
+  owl: downy, eaglet: downy, caterpillar: wriggle, larva: wriggle,
+  eagle(b, t, s, o, w) {
+    const a = .13 + .4 * w + .18 * pulse(s, 1), f = t * 5;
+    wings(b, .1 + a * sin(f), .5 * a * sin(f - .9));
+    b.head.rotation.y = .24 * sin(t * 1.1);
+    b.tail.rotation.x = .09 * sin(f);
+    o.y -= .07 * sin(f);
+  },
+  bat(b, t, s, o) {
+    const hang = b.body.userData.hang || 0;
+    wings(b, .08 + .65 * sin(t * 12) * (1 - hang) - hang * 1.19, -.27 * hang);
+    b.body.rotation.x = hang * 1.57;
+    b.head.rotation.x = -1.03 * hang;
+    b.head.rotation.y = .2 * sin(t * 2);
+    o.y += .055 * sin(t * 12) * (1 - hang);
+  },
+  butterfly(b, t, s, o) {
+    wings(b, .53 + .58 * sin(6.3 * t));
+    b.body.rotation.x = .34;
+    o.y -= .043 * sin(6.3 * t);
+  },
+  bee(b, t, s, o) {
+    wings(b, .24 + .48 * sin(t * 37));
+    b.head.rotation.z = .1 * cos(3 * t);
+    o.y += .047 * sin(6 * t);
+  },
   shark(b, t, s, o, w) { const a = pulse(s, 1.5), f = 2.6 + w * 3.4, A = .11 + w * .12; b.body.rotation.set(sin(t * .9) * .03 - a * .12, sin(t * f) * .05, sin(t * 1.1) * .03 + a * sin(s * 9) * .06); wave(b, t, f, A, ['t1', 't2', 'tail']); b.jaw.rotation.x = .02 + max(0, sin(t * 1.3)) * .05 + a * (.10 + .12 * abs(sin(s * 11))); for (const [n, g] of LR) b['fin' + n].rotation.set(0, 0, g * (sin(t * 1.7) * .12 + a * .25 * sin(s * 12))); brow(b, a * .02 + max(0, sin(t * .5)) * .008); },
   whale(b, t, s, o, w) { const a = pulse(s, 2.2), f = 1.15 + w * 1.1, A = .10 + w * .10; b.body.rotation.set(sin(t * f) * .035 - a * .10, 0, sin(t * .5) * .03); wave(b, t, f, A, ['t1', 't2', 'tail'], 'x'); for (const [n, g] of LR) b['fin' + n].rotation.set(sin(t * f * .8) * .1, 0, g * (sin(t * f * .8) * .20 + a * .3)); brow(b, a * .03 + max(0, sin(t * .4)) * .012); },
   dolphin(b, t, s, o, w) { const a = pulse(s, 1.3), f = 3.4 + w * 4, A = .10 + w * .13; b.body.rotation.set(sin(t * f) * .06, 0, sin(t * 1.1) * .05); wave(b, t, f, A, ['t1', 't2', 'tail'], 'x'); b.jaw.rotation.x = a * (.10 + .14 * abs(sin(s * 16))); for (const [n, g] of LR) b['fin' + n].rotation.set(0, 0, g * (sin(t * 2) * .12 + a * .3 * sin(s * 14))); brow(b, a * .016 + max(0, sin(t * .6)) * .006); },

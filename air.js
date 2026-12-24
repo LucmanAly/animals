@@ -1,7 +1,7 @@
 // A high meadow above a sea of clouds.
 import * as T from 'three';
-import { paint, many, seed, rr, play, ease } from './core.js';
-import { outdoors } from './land.js';
+import { paint, many, seed, rr, play, ease, Beast, turn, wait, pulse } from './core.js';
+import { outdoors, fetcher } from './land.js';
 
 const { sin, cos, PI, pow, hypot } = Math, TAU = 2 * PI;
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -92,11 +92,11 @@ function summit(scene) {
 function oak(scene, geo) {
   const mat = paint();
   mesh(scene, geo.airTrunk, mat, -4, 0, -.5);
-  const knot = group(scene, -4.22, 2.13, .17);
-  knot.scale.x = .72;
+  const knot = group(scene, -4.22, 2.35, .26);
+  knot.scale.set(1.08, 1.29, 1);
   knot.rotation.z = -.25;
   mesh(knot, new T.TorusGeometry(.35, .085, 9, 28), standard('#995228'));
-  mesh(knot, new T.CircleGeometry(.35, 28), standard('#64371f'));
+  mesh(knot, new T.CircleGeometry(.35, 28), standard('#40221a'));
   const crowns = [
     [-6.42, 5.9, -.9, 1.09], [-5.5, 6.6, .4, 1], [-4.9, 7.6, -1.3, 1.35],
     [-3.4, 8.15, -.6, 1.26], [-2.3, 6.9, -.4, 1.07], [-1.1, 6.75, .1, .72],
@@ -180,12 +180,17 @@ function horizon(scene, geo) {
   for (let i = 0; i < 28; i++) {
     wisps.push({ x: (i % 2 ? 1 : -1) * rr(22, 66), y: rr(7, 22), z: rr(-65, -26), s: rr(1.2, 4), a: rr(-.38, .38) });
   }
-  scene.add(many(geo.airMist, cloudMat, banks, false), many(geo.airCloud1, cloudMat, wisps, false));
+
   const near = [[-13, 1.6, -3, 2.3], [13, 2.3, -7, 2.3], [8.3, -1.7, 1, 1.86], [-10.6, -2, 3, 1.96], [-5, -8, 6, 2.6], [6, -6.3, 6, 2.3], [1, -12, 7, 3.2]];
-  scene.add(many(geo.airCloud0, cloudMat, near.map(([x, y, z, s]) => ({ x, y, z, s })), false));
+  for (const [geometry, list] of [[geo.airMist, banks], [geo.airCloud1, wisps],
+    [geo.airCloud0, near.map(([x, y, z, s]) => ({ x, y, z, s }))]]) {
+    const clouds = many(geometry, cloudMat, list, false);
+    clouds.receiveShadow = false;
+    scene.add(clouds);
+  }
   const puff = mesh(scene, geo.airCloud1, cloudMat, 5.2, 1.2, -3);
   puff.scale.setScalar(1.28);
-  puff.castShadow = false;
+  puff.castShadow = puff.receiveShadow = false;
   const peaks = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true });
   for (let i = 0; i < 22; i++) {
     const h = rr(12, 18), s = rr(7, 13), a = i * TAU / 22, d = rr(27, 54);
@@ -202,7 +207,12 @@ function horizon(scene, geo) {
   const palette = ['#a472ff', '#4b88ff', '#42dbed', '#76ef88', '#ffeb56', '#ff963b', '#ff525e'];
   palette.forEach((color, i) => {
     const mat = new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false });
-    mesh(rainbow, new T.RingGeometry(12 + i * .43, 12.44 + i * .43, 96, 1, 0, PI), mat).castShadow = false;
+    const arc = new T.RingGeometry(12 + i * .43, 12.44 + i * .43, 96, 1, 0, PI);
+    const pos = arc.attributes.position, rgba = [];
+    for (let j = 0; j < pos.count; j++) rgba.push(1, 1, 1, ease(1, 8, pos.getY(j)));
+    arc.setAttribute('color', new T.Float32BufferAttribute(rgba, 4));
+    mat.vertexColors = true;
+    mesh(rainbow, arc, mat).castShadow = false;
   });
   const moon = mesh(scene, new T.SphereGeometry(4.2, 36, 24), new T.MeshBasicMaterial({ color: '#fff4c1', fog: false }), -.65, 20.8, -70);
   moon.castShadow = false;
@@ -231,6 +241,144 @@ function horizon(scene, geo) {
   return { puff, rainbow, moon, lights, cloudMat };
 }
 
+// Keep the roosts in the tree and bring selected animals out to clear air.
+async function families(ctx, w) {
+  const { scene } = w, food = fetcher(ctx, w), crew = [], animals = {};
+  async function place(id, size, path, baby = false) {
+    const b = await Beast.make(id, { size, head: baby ? 1.11 : 1, baby });
+    scene.add(b.root);
+    Object.assign(b, path(0), { path, home: 0, still: true, flow: 0 });
+    crew.push(b);
+    return b;
+  }
+  async function family(id, size, radius, path, spot, young, scale, home, meal, portion) {
+    const b = await place(id, size, path);
+    const k = await place(young, scale, () => home, true);
+    b.spot = spot;
+    const a = animals[id] = { id, beast: b, kids: [k], size, sea: true, look: [0, radius], food: food(meal, portion) };
+    // Visit the young where they live. Only the bat pup comes to its parent.
+    a.side = -1;
+    b.destination = () => a.with && a.visit ? a.visit : spot;
+    a.kidCome = async q => {
+      if (id === 'bat') q.goal = spot.clone().add(V(-1.67, -.15, .44));
+      q.face = .79;
+      await wait(1650);
+    };
+    return a;
+  }
+  const eagle = await family('eagle', 1.08, 2.06,
+    t => V(3.1 + .52 * sin(.73 * t), 3.44 + .38 * cos(.95 * t), 3.6 + .68 * sin(t)),
+    V(1.7, 4.45, 5), 'eaglet', .76, V(-.55, 5.01, .32), 'f_airFish', 1.27);
+  eagle.visit = V(2.03, 5.33, 1.19);
+  const perch = V(-3.22, 2.13, .96);
+  const owl = await family('owl', 1.12, 1.12, () => perch,
+    perch, 'owl', .58, V(-4.91, 1.65, .98), 'f_beetle', .92);
+  owl.look[0] = .11;
+  const roost = V(-5.91, 3.93, -.35);
+  const bat = await family('bat', .86, 1.49,
+    t => roost.clone().lerp(V(-3.75 + 2.5 * sin(t * 1.08), 3.98 + .57 * sin(2.16 * t), 3.6 + cos(1.08 * t)), w.n),
+    V(-1.49, 3.69, 5.65), 'bat', .43, V(-4.96, 3.68, -.27), 'f_moth', .86);
+  const butterfly = await family('butterfly', .84, 1.38,
+    t => V(-.31 + .74 * sin(1.33 * t), 1.88 + .43 * cos(1.91 * t), 2.2 + .55 * sin(t)),
+    V(-.6, 2.03, 4), 'caterpillar', .65, V(-1.62, .706, 2.72), 'f_blossom', .84);
+  const bee = await family('bee', .88, 1.12,
+    t => V(3.3 + .56 * sin(1.72 * t), 1.31 + .26 * cos(2.3 * t), 1.72 + .61 * sin(1.3 * t)),
+    V(2.8, 1.97, 4.6), 'larva', .52, V(2.43, .59, 2.1), 'f_blossom', .87);
+
+  butterfly.visit = V(-.21, 1.45, 2.99);
+  bee.visit = V(3.55, 1.32, 2.56);
+
+  // Landing places for the owls and the two larvae.
+  cord(scene, [V(-5.12, 1.13, .98), V(-4.18, 1.13, 1), V(-2.72, 1.35, .84)], .16, standard('#95542d'));
+  const leaf = mesh(scene, new T.SphereGeometry(1, 18, 10), standard('#64ad2b'), -1.62, .49, 2.72);
+  leaf.scale.set(.43, .078, .77);
+  mesh(scene, new T.CylinderGeometry(.1, .16, .64, 8), standard('#498839'), -1.62, .17, 2.72);
+  mesh(scene, new T.CylinderGeometry(.6, .68, .55, 12), standard('#b77528'), 2.43, .02, 2.1);
+  for (let i = 0; i < 7; i++) {
+    const a = i * PI / 3, d = i ? .446 : 0;
+    const x = 2.43 + d * cos(a), z = 2.1 + d * sin(a);
+    mesh(scene, new T.CylinderGeometry(.26, .24, .25, 6), standard('#ffbb32'), x, .36, z);
+    mesh(scene, new T.CylinderGeometry(.191, .191, .015, 6), standard('#c57915'), x, .49, z);
+  }
+
+  eagle.wide = 1.28;
+  eagle.special = b => b.do('glide', 5.4, (q, s, bones) => {
+    const glide = pulse(s, 5.4), bank = sin(s * 1.75) * glide;
+    for (const side of ['L', 'R']) {
+      bones['f1' + side].rotation.z *= 1 - glide;
+      bones['f2' + side].rotation.z *= 1 - glide;
+    }
+    q.roll = .42 * bank;
+    q.spin = .65 * bank;
+    q.lift = .56 * sin(s * 2.34) * glide;
+  });
+  owl.special = b => b.do('turn', 5.2, (q, s, bones) => {
+    bones.head.rotation.y = 2.98 * (ease(.1, 1.4, s) - ease(2.2, 3.5, s)) - .88 * sin(PI * ease(3.5, 5.2, s));
+  });
+  const echoes = [0, 1, 2].map(() => {
+    const ring = mesh(scene, new T.TorusGeometry(1, .035, 6, 48),
+      new T.MeshBasicMaterial({ color: '#7cffff', transparent: true, depthWrite: false }));
+    ring.visible = ring.castShadow = false;
+    return ring;
+  });
+  bat.special = async b => {
+    await b.do('echo', 5, (q, s) => {
+      echoes.forEach((ring, i) => {
+        const u = Math.max(0, sin((s - .15 * i) * PI / 2.25));
+        const d = .68 + 1.56 * u;
+        ring.visible = u > 0;
+        ring.position.copy(q.pos).add(V(sin(q.yaw) * d, .06, cos(q.yaw) * d));
+        ring.rotation.y = q.yaw;
+        ring.scale.setScalar(.15 + .53 * u);
+        ring.material.opacity = .9 * pulse(s, 5);
+      });
+    });
+    for (const ring of echoes) ring.visible = false;
+  };
+  butterfly.special = b => b.do('fold', 5.4, (q, s, bones) => {
+    const a = 1.29 * (1 - cos(PI * s / 1.35)) / 2;
+    bones.f1L.rotation.z = a;
+    bones.f1R.rotation.z = -a;
+    q.pitch = .82 * pulse(s, 5.4);
+    q.spin = .85 * sin(1.2 * s);
+  });
+  bee.wide = 1.65;
+  bee.special = async b => {
+    const center = b.spot.clone();
+    await b.do('dance', 5.6, (q, s) => {
+      const a = s * TAU / 2.8, v = pulse(s, 5.6);
+      b.spot.set(center.x + 1.19 * sin(a) * v, center.y + .53 * sin(2 * a) * v, center.z);
+      q.roll = .36 * sin(24 * s) * v;
+    });
+    b.spot.copy(center);
+  };
+
+  w.animals = animals;
+  return (dt, t) => {
+    for (const b of crew) {
+      if (!b.held) b.goal = null;
+      const target = b.held && b.destination ? b.destination() : b.goal || b.path(t);
+      const k = 1 - Math.exp(-dt * (b.held ? 4.5 : 2.35));
+      b.x += (target.x - b.x) * k;
+      b.y += (target.y - b.y) * k;
+      b.z += (target.z - b.z) * k;
+      if (!b.held) {
+        const yaw = b === eagle.beast ? -.71 + .47 * cos(.53 * t)
+          : b === bat.beast ? w.n * .86 * cos(1.08 * t)
+          : b === owl.beast ? .25 : b.o.baby ? .35 : -.28 + .3 * sin(t * 1.3);
+        b.yaw += turn(b.yaw, yaw) * k;
+      }
+      if (b.id === 'bat') {
+        const pose = b.b.body.userData;
+        const hang = b.held ? 0 : b.o.baby ? 1 : 1 - w.n;
+        pose.hang ??= hang;
+        pose.hang += (hang - pose.hang) * k;
+      }
+      b.flow = b.held ? .25 : 1;
+    }
+  };
+}
+
 export async function build(ctx) {
   seed(37);
   const w = outdoors(ctx, {
@@ -243,6 +391,8 @@ export async function build(ctx) {
   summit(scene);
   const nest = oak(scene, ctx.geo), kite = diamond(scene);
   const { balloon, fabric } = hotAir(scene);
+  w.hide.push({ o: kite, only: 'eagle' });
+  const fly = await families(ctx, w);
   const taps = {};
   let time = 0;
   function tap(id, at, r, col, sound, obj) {
@@ -266,8 +416,10 @@ export async function build(ctx) {
   const skyIndex = things.push(bow) - 1;
   const lift = id => sin(PI * Math.min(1, (time - (taps[id] ?? -10)) / 2));
   w.tick = (dt, t) => {
+    fly(dt, t);
     time = t;
     const n = w.n;
+    balloon.position.x = ctx.cam.aspect < 1 ? 4.73 : 5.95;
     balloon.position.y = 7 + .32 * sin(.76 * t) + lift('airBalloon');
     balloon.rotation.z = .065 * sin(.62 * t);
     fabric.emissive.setRGB(.36 * n, .09 * n, .016 * n);
@@ -286,7 +438,7 @@ export async function build(ctx) {
     lights.material.opacity = n * (.84 + .15 * sin(3 * t));
   };
   return Object.assign(w, {
-    animals: {}, H, morning: 'star1',
+    H, morning: 'star1', amb: 'amb_air', ambNight: 'amb_air',
     view: { at: V(0, 3.5, 0), dist: 24.6, tall: 38, pitch: .12, x: [-7, 7], z: [-4, 3] }
   });
 }

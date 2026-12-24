@@ -59,9 +59,38 @@ static M airTrunk(V p){
  V c=FULL?mix(hex(0x60332a),hex(0xbd7541),ss(-.65f,.65f,n+.23f*vn(grain*4))):hex(0x995633);
  m.add((d+.048f*n)*.85f,c,.91f,0,.05f);return m;
 }
+// Air food, facing the camera. The two pollinators share a nectar blossom.
+static M airFood(V p){
+ M m;
+ V q{fabsf(p.x),p.y,p.z}, gold=hex(0xffbc26), dark=hex(0x37233b);
+ if(VAR==0){
+  m.add(ell(p,{0,0,0},{.33f,.16f,.13f}),mix(hex(0x377bc1),hex(0xc3fff3),ss(-.04f,.1f,-p.y)),.45f,0,.01f);
+  m.add(cap(p,{-.25f,0,0},{-.4f,fabsf(p.y)>.06f?.11f:0,0},.05f,.08f),hex(0x31909f),.7f,0,.04f);
+  m.add(sph(p,{.2f,.035f,.103f},.032f),dark,.3f,0,.003f);
+ }else if(VAR==1){
+  m.add(ell(p,{0,0,0},{.2f,.235f,.13f}),q.x<.013f?dark:hex(0x358777),.28f,0,.01f);
+  m.add(sph(p,{0,.204f,0},.103f),dark,.4f,0,.02f);
+  for(int i=-1;i<=1;i++)m.add(cap(q,{.11f,i*.11f,0},{.246f,i*.175f,-.04f},.024f,.018f),dark,.6f,0,.02f);
+ }else if(VAR==2){
+  m.add(ell(p,{0,0,0},{.068f,.26f,.08f}),gold,.7f,0,.01f);
+  m.add(ell(q,{.15f,.04f,0},{.17f,.16f,.047f}),q.x>.23f?hex(0xc89763):hex(0xffe8bf),.7f,0,.02f);
+  m.add(ell(q,{.13f,-.097f,0},{.12f,.11f,.042f}),hex(0xecc289),.7f,0,.01f);
+ }else{
+  for(int i=0;i<7;i++){
+   float a=i*.8976f;
+   m.add(ell(p,{.18f*sinf(a),.18f*cosf(a),0},{.123f,.12f,.056f}),hex(i%2?0xff749e:0xff4882),.7f,0,.022f);
+  }
+  m.add(sph(p,{0,0,.05f},.134f),gold,.52f,0,.03f);
+ }
+ return m;
+}
 // name, function, box low corner, box high corner, detail size (smaller = finer), smoothing, VAR
 #define ENV3 {"cloud0",cloud,{-2.4f,-.45f,-1.1f},{2.4f,1.25f,1.1f},.035f,3,0},{"cloud1",cloud,{-2.4f,-.45f,-1.1f},{2.4f,1.25f,1.1f},.035f,3,1}, \
  {"airCloud0",airCloud,{-2.6f,-.6f,-1.4f},{2.6f,1.9f,1.4f},.04f,3,0}, \
  {"airCloud1",airCloud,{-2.6f,-.6f,-1.4f},{2.6f,1.9f,1.4f},.04f,3,1}, \
  {"airCrown",airCrown,{-2.3f,-1.5f,-2.3f},{2.3f,1.7f,2.3f},.048f,3,0}, \
- {"airTrunk",airTrunk,{-4,-1.8f,-2.4f},{5.4f,8,2.4f},.055f,3,0},
+ {"airTrunk",airTrunk,{-4,-1.8f,-2.4f},{5.4f,8,2.4f},.055f,3,0}, \
+ {"f_airFish",airFood,{-.52f,-.39f,-.26f},{.52f,.39f,.26f},.009f,2,0}, \
+ {"f_beetle",airFood,{-.52f,-.39f,-.26f},{.52f,.39f,.26f},.009f,2,1}, \
+ {"f_moth",airFood,{-.52f,-.39f,-.26f},{.52f,.39f,.26f},.009f,2,2}, \
+ {"f_blossom",airFood,{-.52f,-.39f,-.26f},{.52f,.39f,.26f},.009f,2,3},
