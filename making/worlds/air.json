@@ -1,7 +1,13 @@
 {
  "title": "Air",
- "hi": "Up, up, above the clouds! What can you see?",
- "animals": [],
+ "hi": "Up above the clouds! Tap an animal to meet it.",
+ "animals": [
+  {"id": "eagle", "name": "Eagle", "n": "A bald eagle! Look at that white head.", "s": "Listen to the eagle call!", "f": "Eagles eat fish. Can you feed this eagle?", "b": "A baby eagle is an eaglet. Look at its soft feathers!", "x": "Eagles spread their wide wings and glide on the wind."},
+  {"id": "owl", "name": "Owl", "n": "An owl! Look at those big eyes.", "s": "Can you hoot like this owl?", "f": "Some owls eat beetles. Can you give it one?", "b": "A baby owl is an owlet.", "x": "An owl can turn its head to look behind it!"},
+  {"id": "bat", "name": "Bat", "n": "A bat! Bats can sleep upside down.", "s": "Listen to these bat calls slowed down.", "f": "This bat eats insects. Can you feed it a moth?", "b": "A baby bat is a pup. It drinks milk from its mother.", "x": "Bats use echoes to find their way. Watch the sound bounce back!"},
+  {"id": "butterfly", "name": "Butterfly", "n": "A butterfly! Look at the colors on its wings.", "s": "Butterflies fly so quietly. Can you hear anything?", "f": "Butterflies sip nectar from flowers. Can you bring a flower?", "b": "A baby butterfly is a caterpillar. It loves to munch on leaves!", "x": "A butterfly can fold its wings together, then open them wide."},
+  {"id": "bee", "name": "Bee", "n": "A honey bee! See the stripes?", "s": "Can you buzz like a bee?", "f": "Bees drink nectar. Can you give the bee a flower?", "b": "A baby bee is a larva. It grows in a tiny room made of wax.", "x": "Honey bees dance to show other bees where to find flowers!"}
+ ],
  "things": {
   "airTree": ["Tree", "This old tree holds on to the mountain with its roots."],
   "airNest": ["Nest", "A little nest! Birds weave twigs and grass together."],
@@ -13,10 +19,41 @@
   "airFlowers": ["Flowers", "Even high on a mountain, flowers can grow!"]
  },
  "extra": {},
- "models": [],
- "bake": {},
- "scenery": { "airCloud0": 3900, "airCloud1": 3900, "airCrown": 4800, "airTrunk": 14000, "airMist": 1200 },
- "like": { "airMist": "airCloud0" },
- "clips": {},
- "pics": {}
+ "models": ["eagle", "eaglet", "owl", "bat", "butterfly", "caterpillar", "bee", "larva"],
+ "bake": {
+  "eagle": {"size": 1024, "tris": 17500, "head": 1.17, "cell": 0.012},
+  "eaglet": {"size": 640, "tris": 8500, "head": 1.16, "cell": 0.012},
+  "owl": {"size": 896, "tris": 13500, "head": 1.16, "cell": 0.012},
+  "bat": {"size": 896, "tris": 14500, "head": 1.14, "cell": 0.011},
+  "butterfly": {"size": 1024, "tris": 14200, "head": 1.06, "cell": 0.009},
+  "caterpillar": {"size": 640, "tris": 8600, "head": 1.1, "cell": 0.011},
+  "bee": {"size": 896, "tris": 12500, "head": 1.05, "cell": 0.01},
+  "larva": {"size": 512, "tris": 6200, "head": 1.1, "cell": 0.012}
+ },
+ "scenery": {
+  "airCloud0": 3900,
+  "airCloud1": 3900,
+  "airCrown": 4800,
+  "airTrunk": 14000,
+  "airMist": 1200,
+  "f_airFish": 3800,
+  "f_beetle": 3200,
+  "f_moth": 3200,
+  "f_blossom": 3600
+ },
+ "like": {"airMist": "airCloud0"},
+ "clips": {
+  "amb_air": {"file": "air-wind.flac", "for": 16, "low": 170, "high": 6200, "loop": true},
+  "eagle": {"file": "air-eagle.mp3", "from": 2.1, "for": 3.05, "low": 420},
+  "owl": {"file": "air-owl.mp3", "from": 2.23, "for": 3.08},
+  "bat": {"file": "air-bat.flac", "from": 0.3, "for": 2.2, "rate": 0.78},
+  "bee": {"file": "air-bee.flac", "from": 0.12, "for": 2.75}
+ },
+ "pics": {
+  "eagle": {"face": {"c": [0, 0.18, 0.65], "R": 0.59, "yaw": -0.43}, "baby": ["eaglet", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_airFish"},
+  "owl": {"face": {"c": [0, 0.24, 0.18], "R": 0.81, "yaw": -0.43}, "baby": ["owl", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_beetle"},
+  "bat": {"face": {"c": [0, 0.17, 0.41], "R": 0.6, "yaw": -0.43}, "baby": ["bat", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_moth"},
+  "butterfly": {"face": {"c": [0, 0.17, 0], "R": 1.16, "yaw": -0.35, "pitch": 0.38}, "baby": ["caterpillar", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_blossom"},
+  "bee": {"face": {"c": [0, 0.03, 0.2], "R": 0.74, "yaw": -0.43}, "baby": ["larva", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_blossom"}
+ }
 }

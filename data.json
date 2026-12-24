@@ -42,7 +42,15 @@
   "sea": 1094314,
   "ice": 939344,
   "jungle": 1479689,
-  "air": 357532
+  "air": 537944,
+  "caterpillar": 211200,
+  "eaglet": 194259,
+  "bat": 390308,
+  "butterfly": 458726,
+  "bee": 341432,
+  "owl": 324372,
+  "eagle": 432514,
+  "larva": 122262
  },
  "total": {
   "farm": 7743752,
@@ -50,7 +58,7 @@
   "sea": 10686288,
   "ice": 6036052,
   "jungle": 6292146,
-  "air": 1122447
+  "air": 4688128
  },
  "labels": {
   "berg": "Iceberg",
@@ -242,7 +250,28 @@
   },
   "air": {
    "title": "Air",
-   "animals": []
+   "animals": [
+    {
+     "id": "eagle",
+     "name": "Eagle"
+    },
+    {
+     "id": "owl",
+     "name": "Owl"
+    },
+    {
+     "id": "bat",
+     "name": "Bat"
+    },
+    {
+     "id": "butterfly",
+     "name": "Butterfly"
+    },
+    {
+     "id": "bee",
+     "name": "Bee"
+    }
+   ]
   }
  }
 }

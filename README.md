@@ -11,13 +11,14 @@ A bright 3D game that teaches small children about animals, world by world. Ever
 | Sea | dolphin, whale, shark, octopus, sea turtle |
 | Ice | polar bear, penguin, seal, walrus, arctic fox |
 | Jungle | monkey, tiger, parrot, snake, sloth |
+| Air | eagle, owl, bat, butterfly, bee |
 
 Tap an animal, then one of its four buttons: its sound, its food (drag it to the mouth, or tap), its baby, and what makes it special. Many other things answer a tap too, and every world but the sea has a night.
 
 ## Files
 
 - `index.html`, `main.js`: the page, camera, touch and the four activities
-- `farm.js`, `savanna.js`, `sea.js`, `ice.js`, `jungle.js`: one file per world
+- `farm.js`, `savanna.js`, `sea.js`, `ice.js`, `jungle.js`, `air.js`: one file per world
 - `core.js`, `land.js`, `swim.js`: loading, light, materials, sound and how animals move
 - `models/`, `sound/`, `pic/`: 3D models, recordings and voice, button pictures
 - `lib/`: Three.js (MIT) and the Baloo 2 font (OFL), so the game needs no other website
