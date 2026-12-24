@@ -4,6 +4,7 @@
   start W            copy the template: ../W.js and worlds/W.json
   look A[,B]         quick picture of a sculpt                        -> out/look.png
   bake W [A]         sculpt -> finished animal model (1-2 min each)   -> ../models/a/
+  mouths W | A,B     every mouth shut, half and wide open               -> out/mouths.png
   scenery W          sculpts -> scenery and food                      -> ../models/W.json
   sound W            voice lines + recordings                         -> ../sound/W.json
   data W             sizes, names, labels                             -> ../data.json
@@ -75,7 +76,7 @@ elif cmd=='data':
 elif cmd=='done':
     for f in glob.glob('../*.js'):run(['node','--check',f])
     json.load(open('../data.json'));print(run('cd .. && node make-offline.mjs').strip())
-elif cmd in('pics','shot','cover','test'):
+elif cmd in('pics','shot','cover','test','mouths'):
     from playwright.sync_api import sync_playwright;from PIL import Image
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(s,*q):pass
@@ -101,7 +102,16 @@ elif cmd in('pics','shot','cover','test'):
             for i in range(int(s*20)):g.evaluate("()=>app.step(.05)");g.wait_for_timeout(48)
         def snap(g,f):g.evaluate("()=>app.draw()");g.screenshot(path=f)
         meet=lambda g,i:g.evaluate(f"()=>{{app.meet('{i}')}}");learn=lambda g,k:g.evaluate(f"()=>{{app.learn('{k}')}}")
-        if cmd=='shot':
+        if cmd=='mouths':
+            import re,io;has={os.path.basename(f)[:-5] for f in glob.glob('../models/a/*.json')};src=open(f'../{w}.js').read() if os.path.exists(f'../{w}.js') else '';ids=[i for i in dict.fromkeys(re.findall(r"'(\w+)'",src)) if i in has] if src else w.split(',')
+            open('../_mouth.html','w').write(open('src/_mouth.html').read());V=[(0,.75),(.45,.75),(.9,.75),(0,1.57),(.9,1.57),(.9,0)];q=260
+            try:
+                g=page(q,q,'_mouth.html',"document.title=='ready'");o=Image.new('RGB',(q*len(V),q*len(ids)))
+                for y,i in enumerate(ids):
+                    for x,(j,t) in enumerate(V):o.paste(Image.open(io.BytesIO(base64.b64decode(g.evaluate("([i,j,t,q])=>shot(i,j,t,q)",[i,j,t,q]).split(',')[1]))),(x*q,y*q))
+                o.save('out/mouths.png');print('out/mouths.png, one row each:',', '.join(ids),'errors',err)
+            finally:os.remove('../_mouth.html')
+        elif cmd=='shot':
             z=a[2:];vp=next((q for q in z if 'x' in q and q[0].isdigit()),'1000x640');vw,vh=map(int,vp.split('x'));g=game(vw,vh);ids=g.evaluate("()=>Object.keys(app.world.animals)");i=next((q for q in z if q in ids),None);k=next((q for q in z if q in 'sfbx'),None);t=next((float(q) for q in z if q.replace('.','').isdigit()),3)
             if 'night' in z:g.evaluate("()=>document.getElementById('moon').onclick()");live(g,4)
             if i:meet(g,i);live(g,4)

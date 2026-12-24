@@ -28,7 +28,7 @@ static thread_local bool FULL=false; static thread_local int SIDE=1;
 static thread_local bool DET=false; static thread_local float KS=0,KH=0; static V SKINC{-9,0,0}; static bool AUTO=false;
 static inline float smin(float a,float b,float k){if(a>1e6f)return b;float h=cl(.5f+.5f*(a-b)/k);return mix(a,b,h)-k*h*(1-h);}
 static inline float smax(float a,float b,float k){return -smin(-a,-b,k);}
-struct M{float d=1e9f;V c{0,0,0};float a=.7f;float w[NB]={0};float sk=0,sh=0;
+struct M{float d=1e9f;V c{0,0,0};float a=.7f;float w[NB]={0};float sk=0,sh=0,io=0,iv=1; // io: inside a mouth, iv: the light there
  // join a shape. k: how softly it melts in, kc: colour edge, kw: how far the bone influence spreads
  void add(float e,V col,float ro,int b,float k=.02f,float kc=-1,float kw=-1){
   float ks=KS;if(AUTO)ks=len(col-SKINC)<.03f?1.f:0.f;if(d>1e8f){d=e;c=col;a=ro;sk=ks;sh=KH;if(FULL){memset(w,0,sizeof w);w[b]=1;}return;}

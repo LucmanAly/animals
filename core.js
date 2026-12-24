@@ -175,7 +175,8 @@ export class Beast {
   // walk or run to a spot; answers when there
   go(x, z, sp = 1) { this.stopGo?.(); return new Promise(f => { this.to = { x, z, sp, f }; this.stopGo = () => { this.to = null; f(); this.stopGo = null; }; }); }
   do(name, d, fn) { return new Promise(f => { this.act?.f(); this.act = { name, d, fn, s: 0, f }; }); }
-  mouth(v) { return (this.b.jaw || this.b.head || this.b.body).getWorldPosition(v); }
+  // between the lips (animals sculpted with mouth.h know where that is), or the jaw
+  mouth(v) { const j = this.b.jaw, l = j?.userData.lip; if (l) { this.b.head.updateWorldMatrix(true, false); return this.b.head.localToWorld(v.set(...l)); } return (j || this.b.head || this.b.body).getWorldPosition(v); }
   cheer() { return this.do('cheer', 1.1, (b, s) => { b.lift += abs(sin(s * 8.6)) * .16 * (1 - ease(.8, 1.1, s)); }); }
   update(dt, t) {
     const b = this, K = b.k || {}, B = b.b, Q = b.q, P = b.p, g = b.gz; dt = min(dt, .05); b.lift = 0; b.pitch = 0; b.roll = 0; b.spin = 0;
@@ -191,7 +192,7 @@ export class Beast {
     if (b.act) { b.act.s += dt; if (b.act.s >= b.act.d) { const f = b.act.f; b.act = null; f(); } }
     // ---- eyes
     g.t -= dt; if (g.t < 0) { g.t = .8 + random() * 2.4; const m = random() < .5; g.tx = m ? 0 : (random() - .5) * .6; g.ty = m ? 0 : (random() - .5) * .3; } const e = 1 - exp(-dt * 20); g.x += (g.tx - g.x) * e; g.y += (g.ty - g.y) * e; g.bl -= dt; if (g.bl < -.16) g.bl = 1.8 + random() * 3.6; const bl = max(g.sleep, g.bl < 0 ? 1 - abs(g.bl + .08) / .08 : 0); g.shut += (bl - g.shut) * min(1, dt * 40); for (const y of b.eyes) { y.ball.rotation.set(-g.y, g.x, 0); y.lid.rotation.x = -.62 + g.shut * 1.72; y.lid.visible = g.shut > .04; }
-    b.sea ? b.swim(dt, t, B) : K.kind ? b.crawl(dt, t, B, K, Q) : b.walk(dt, t, B, K, Q);
+    b.sea ? b.swim(dt, t, B) : K.kind ? b.crawl(dt, t, B, K, Q) : b.walk(dt, t, B, K, Q); if (B.jaw?.userData.open) B.jaw.rotation.x *= B.jaw.userData.open;
     const a = b.act; if (a?.fn) a.fn(b, a.s, B, t);
     const y = b.sea ? b.y : b.H(b.x, b.z); b.root.position.set(b.x, y, b.z); b.root.rotation.set(0, b.yaw + b.spin, 0); b.show = lerp(b.show ?? 1, b.away ? 0 : 1, 1 - exp(-dt * 9)); b.root.visible = b.show > .03; b.root.scale.setScalar(b.scale * max(.03, b.show)); b.body.position.y = b.lift / b.scale * (b.sea ? 1 : 1); b.body.rotation.set(b.pitch, 0, b.roll); b.pos.set(b.x, y, b.z);
     // a little one that rides on its mother. ride: { m, at: from her middle bone, turn }
