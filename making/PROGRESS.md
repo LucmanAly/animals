@@ -252,11 +252,12 @@ Not checked: a real iPhone.
 
 **Measured** (at 390x844 and 844x390)
 - Whole story from start to end: each of the four animals from above and on foot, both ways up, by day and by night (8 rounds, not every mix), no errors. Textures on the map 8 before and 8 after.
-- Most triangles with a guest: farm 1,017,909, savanna 1,008,008, desert 870,199, ice 678,568, sideways, looking round and on the balloon and submarine. In the whole story with the train ride home the most was 1,043,062 (tiger, desert to jungle), and 803,165 for the camel on the ice.
-- A guest adds to what is loaded: farm 348 KB, savanna 424, ice 443, desert 471. With it, not compressed and without the island itself (which already holds the common sounds): desert 6.88 MB, savanna 6.3, ice 6.0, farm 7.6. The farm was over 7 MB before this step too (7.25 in the same way of counting).
-- Picture memory: reckoned, not counted: about 3 MB more while a guest is there (1.6 in the savanna, which had 114 MB).
+- Most triangles with a guest: farm 1,017,909, savanna 1,008,008, desert 870,199, ice 678,568, sideways, looking round and on the balloon and submarine. In the whole story with the train ride home the most was 1,083,538 (tiger, desert to jungle, sideways), and 803,165 for the camel on the ice.
+- To load, not compressed, with the guest and all its lines, without the common sounds that come once with the island: farm 6.57 MB (was 7.61), desert 5.99 (was 6.88), savanna 6.31, ice 6.00. In the main game, common sounds included and no guest: farm 6.75 MB (was 7.80), desert 6.05 (was 6.94). Only if the common sounds are counted a second time for the island is the farm at 7.11.
+- How: the shapes of the farm and the desert and of their animals are packed better (`lighten.mjs scenery` and the new `pack`). Every triangle was compared with before: none differs. Pictures of the farm before and after: at most 6 of 1,316,640 pixels differ by more than 2 of 255. Desert: at most 302, where two surfaces touch, not to be seen. No sound was touched.
+- Picture memory, now counted from what the page really asks of the graphics card (390x844): savanna with its guest 144.9 MB in all, before 151.2. On the scale used in the older entries, which leaves out the picture for the shadows (33.6 MB), that is 111 MB, before 118. Farm with its guest 98 MB on that scale. How: a helper picture of 6.3 MB, needed once at the start to make the light, is now let go (`island/main.js`). This helps every place on the island. The light in the picture is the same.
 - Stopping while it asks, on the way and at the happy moment, visiting another animal on the way, leaving with the train without it, coming back: all fine. With the joystick never inside anything solid.
-- `feedtest.py` again in all seven places, one view each: no errors. All six worlds of the main game open.
+- `feedtest.py` again in all seven places, one view each: no errors. After the packing again on the farm and in the desert, and one whole story with each of the four animals. All six worlds of the main game open.
 
 **Not finished or not checked**
 - A real iPhone. Whether a small child understands the two pictures is a guess.
@@ -264,5 +265,7 @@ Not checked: a real iPhone.
 - Sideways and from above, the guest on the farm and in the desert stands partly behind the round buttons at the bottom. Its own button on the right is always free.
 
 **For later steps**
+- A new world can be packed the same way before its size is counted: `node src/lighten.mjs scenery WORLD` and `pack NAME...`, about a fifth smaller, nothing changes. Savanna, ice, jungle and air are not packed yet.
+- Idea: the shadow has a second picture of 16.8 MB that nothing reads. The main game also keeps the helper picture of the light (6.3 MB).
 - Step L2: do not start bedtime while `app.lost.phase` is anything but empty or `here`, or finish the story first.
 - Every step that adds a place on the ring may add a guest: see `ISLAND.md`.

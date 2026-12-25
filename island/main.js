@@ -16,7 +16,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, exp, tan } = Math, $ = i => d
 const DATA = await (await fetch('data.json')).json(), low = (navigator.deviceMemory || 8) < 4;
 sizes(DATA.size);
 const gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('test') }); gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = .98; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
-const cam = new T.PerspectiveCamera(42, 1, .3, 1100), env = new T.PMREMGenerator(gl).fromScene(new RoomEnvironment(), .04).texture;
+const cam = new T.PerspectiveCamera(42, 1, .3, 1100), pm = new T.PMREMGenerator(gl), env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); // or its helper picture, 6 MB, stays for good
 let ratio = min(devicePixelRatio || 1, 2), W = 1, HH = 1, world = null, wname = '', who = null, state = 'home', geoCache = {}, last = 0, slow = 0, frames = 0, job = 0, busy = null;
 const size = () => { W = innerWidth; HH = innerHeight; gl.setPixelRatio(ratio); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.fov = lens(); cam.updateProjectionMatrix(); }; const lens = () => walk?.on ? W < HH ? LENS.tall : LENS.wide : W < HH ? 50 : 40; let walk = null; addEventListener('resize', size); size();
 
