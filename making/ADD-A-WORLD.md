@@ -7,7 +7,7 @@ For a new world, these files are enough:
 1. this file
 2. `making/template/world.js`: a complete small world with a walker and a flyer
 3. `making/template/world.json`: everything about a world that is data (lines, scenery, sounds, pictures)
-4. `making/sculpt/beasts3.h` and `env3.h`: how to sculpt, with worked examples
+4. `making/sculpt/beasts3.h`, `beasts4.h` (desert) and `env3.h`: how to sculpt, with worked examples
 5. `making/template/fly.txt`: wing beat and eye entries for a flyer
 
 There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes of base64, or history). `core.js`, `main.js` and the finished worlds have very long lines, so search them with a limit instead of reading them whole: `rg -n -M 200 --max-columns-preview "word" core.js`. For a finished world to imitate, `ice.js` is the clearest. For an animal in the house style, read one function in `making/sculpt/beasts2.h`, for example `penguin`.
@@ -41,7 +41,7 @@ There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes
 - Check: `cd making && python3 feedtest.py W` (then `W game 844x390`, and on the island `W above` and `W foot`, both ways up). It feeds everybody with real taps and drags and must end with `ERRORS none`.
 
 ## Mouths
-Every animal with lips gets its mouth from `making/sculpt/mouth.h` (beaks need nothing: an upper and a lower beak on two bones). The comment at the top of that file explains each number; `cow` (muzzle), `monkey` (flat face) and `feline` (teeth) in the beast files are the examples. In short:
+Every animal with lips gets its mouth from `making/sculpt/mouth.h` (a thin beak needs nothing: an upper and a lower beak on two bones; a wide flat one, as `ostrich` in `beasts4.h`, is sculpted in one piece and gets `mouth()`, or the grid glues the two halves together). The comment at the top of that file explains each number; `cow` (muzzle), `monkey` (flat face) and `feline` (teeth) in the beast files are the examples. In short:
 - Sculpt the head whole and shut, with a real lower jaw under the mouth line, then call `mouth(m,p,{...})` once, after the head and before teeth, tusks, whiskers and beard.
 - The hinge `H` must be the same point as the jaw bone in the bone list.
 - Teeth: `tooth(...)`. Whiskers: `whisk(...)`, at least .0034 thick at the tip, or they fall to crumbs. Tusks: cut room for them first, as in `walrus`. Nothing may reach across the slit.

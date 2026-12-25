@@ -9,8 +9,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | B | Feed parent, baby or both | done, check point 1 |
 | 1 | Bigger island: a sixth place, the desert, between farm and savanna | done |
 | 2 | Desert scenery | done |
-| 3 | Desert animals and babies | next |
-| 4 | Desert sounds, food, activities | |
+| 3 | Desert animals and babies | done |
+| 4 | Desert sounds, food, activities | next |
 | 5 | Desert: train, walking, night, full check | check point 2 |
 | 7 | Air on the mountain top | |
 | 8 | Sea as a stop | |
@@ -108,3 +108,28 @@ Not checked: a real iPhone.
 - Step 3: `SPOTS` in `desert.js` keeps five places free: camel by the water, fennec at the foot of the dune, meerkats and tortoise in front, ostrich on the open sand on the right. Nothing is strewn there. Give walkers a `free` that keeps them out of the pool, tent, fire and well.
 - Step 4: `sound/desert.json` is made again by `aw.py sound desert`; add a splash to `clips`, and say in the credits that the wind is also used in the desert.
 - Step 5: for walking, this worked in the test: `desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'] }` in `WALKS`.
+
+## Step 3, desert animals and babies (24 December 2026, game commit GAMEHASH)
+**Done**
+- `making/sculpt/beasts4.h`: camel and calf, fennec fox and kit, meerkat and pup, ostrich and chick, tortoise and hatchling. All ten have a mouth from `mouth.h`.
+- They stand on their five places in `desert.js`, walk, run and graze. The camel moves both legs of one side together, the ostrich's heel folds backwards, the meerkats stand upright and run on four legs. Two more meerkats belong to the group (`w.extras`).
+- `core.js` (`LAND`, `EYES`, and three new numbers for a walker: `hock`, `x1`, `pace`) and `land.js` (`LOOK`).
+
+**Measured** (on the island, most triangles in the views tried, animals and scenery together)
+- 390x844: 755,482 from above, 735,792 on foot. 844x390: 832,660 from above, 816,903 on foot.
+- Picture memory: about 105 MB on the scale used for the other places (this count gives 116 MB, and gave 11 MB too much for the other four).
+- To load, not compressed: 6.1 MB. Pictures made and looked at for all ten: three sides, mouth shut, half and wide open, walking, running, grazing, day and night, both ways up.
+- 6,000 moments of roaming: nobody in the pool, tent, fire, well or at the train.
+- Textures on the map after leaving the desert: 8, as before.
+- Farm, savanna, ice and jungle on the island and air and sea in the main game still open, no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Feeding is not tested in the desert: there is no food yet (step 4).
+- The animals have no names, lines, sounds, food, special move or button pictures yet, so a tap on one gives an error until step 4 fills `animals` in `desert.json`. The desert is still on no menu.
+
+**For later steps**
+- Step 4: fill `animals` in `making/worlds/desert.json`, then `aw.py data desert`. About 0.9 MB is left to load for sounds, foods and the burrow, and about 265,000 triangles when the phone is sideways.
+- Step 4, tortoise into its shell (tried, it works), in `b.pose`: neck bone z -.40, head z -.10 and a touch lower, whole body down by .24 times its size, the four legs scaled to .62 with x times .72, y +.06, z times .80.
+- Step 4, meerkats: one on guard stays upright, the others in `w.extras` can go into the burrow. The burrow itself is still to be made.
+- Step 5: run `feedtest.py desert` in all views once more after walking is switched on.
