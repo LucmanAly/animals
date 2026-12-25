@@ -689,7 +689,7 @@ Not checked: a real iPhone.
 - S3 ideas: the crab walks sideways and snaps (`b.snap`), the flamingo stands on one leg, the pelican fills its pouch, the sea lion barks, the hermit crab moves into a larger shell (move `b.shell`).
 - S4: the `WALKS` line of S1 needs `reach: { flamingo: 5 }`.
 
-## Step S3, beach sounds, food, activities (25 December 2026, game commit GAMEHASH)
+## Step S3, beach sounds, food, activities (25 December 2026, game commit ee6f938)
 **Done**
 - 26 new spoken lines, foods (fish, shrimp, seaweed, papaya: sculpts that were already there), 15 button pictures.
 - Special moves: the sea lion swims a round in the bay and jumps three times; the flamingos stand on one leg and the chick tries it; the pelican scoops water, lets it run out and swallows the fish; the crab runs sideways and snaps; the hermit crab moves into a larger empty shell that lies behind it (it can be done again and again, the shells change places).
