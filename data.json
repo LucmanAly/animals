@@ -50,7 +50,8 @@
   "bee": 341432,
   "owl": 324372,
   "eagle": 432514,
-  "larva": 122262
+  "larva": 122262,
+  "desert": 944795
  },
  "total": {
   "farm": 7798218,
@@ -58,7 +59,8 @@
   "sea": 10723678,
   "ice": 6089310,
   "jungle": 6396224,
-  "air": 4725518
+  "air": 4725518,
+  "desert": 1956303
  },
  "labels": {
   "berg": "Iceberg",
@@ -120,7 +122,17 @@
   "airRainbow": "Rainbow",
   "airCloud": "Cloud",
   "airFlowers": "Flowers",
-  "airMoon": "Moon"
+  "airMoon": "Moon",
+  "oasis": "Oasis",
+  "datePalm": "Date palm",
+  "rockArch": "Rock arch",
+  "tent": "Tent",
+  "well": "Well",
+  "swirl": "Dust swirl",
+  "desertFlowers": "Desert flowers",
+  "footprints": "Footprints",
+  "campfire": "Campfire",
+  "dune": "Sand dune"
  },
  "worlds": {
   "farm": {
@@ -272,6 +284,10 @@
      "name": "Bee"
     }
    ]
+  },
+  "desert": {
+   "title": "Desert",
+   "animals": []
   }
  }
 }
