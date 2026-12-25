@@ -11,10 +11,12 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, exp, sqrt, floor, round, ceil
 export const EYE = 1.2, BODY = .42, SHY = .85, SPEED = 3.1, LENS = { tall: 66, wide: 54 };
 // BODY: how close to a wall. SHY: how close to a big animal or the tractor, or all one would see is a wall of cow
 // The places that can be walked. start: x, z and which way to look. soft: plants to walk through.
-// holes: x, z and size of a hole in the ground. reach: from how far an animal can be met that a child cannot get close to (it stands in water)
+// holes: x, z and size of a hole in the ground. reach: from how far an animal can be met that a child cannot get close to (it stands in water),
+//   or that is so broad that the child would only push it along with the joystick (the crabs)
 // front: an animal in a tree is only met from this side (0 = from the sea side), where nothing hides it
 // sight: spots that should be in view too while the activities are open (the ostrich runs a round there, and palms stand near)
-// stand: where to stand for a thing that is only nice from one side (the tent is open in front)
+// stand: where to stand for a thing that is only nice from one side (the tent is open in front). A third number: how far to look up from there (the lighthouse is high)
+// side: the picture of its activities is taken from about this side (the pelican goes to the water, and from elsewhere the jetty is in the way)
 // swim: the child does not walk but swims, this far above the ground. speed: other than walking
 // gate: opens by itself. swing: doors that move, and the angles they pass; the child stays clear of all of them
 export const WALKS = {
@@ -22,6 +24,7 @@ export const WALKS = {
   desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'], sight: { ostrich: [[12.4, -4.6], [10.9, -7.6], [13.9, -7.6], [12.4, -10.6]] }, stand: { tent: [-8.9, 3.0] } },
   savanna: { start: [-2.5, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1'], reach: { hippo: 5 } },
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
+  beach: { start: [-.4, 12.2, PI + .1], soft: ['sGrass0', 'sGrass1', 'sVine', 'sShell0', 'sStar0', 'sStar1'], reach: { flamingo: 5, redcrab: 2.7, hermit: 2.5 }, side: { pelican: 0 }, stand: { lighthouse: [6.6, .4, .34] } },
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] },
   air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
   sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } },
@@ -120,7 +123,7 @@ export function walker(api) {
   const blend = C => { from = { ...C }; glide = 0; };
   // how close opens the four activities, and the place to stand while they are open: near where the child came from, with nothing in between
   const reach = a => WALKS[name].reach?.[a.id] ?? clamp(api.distance(a) * .66, 1.25, 4.2);
-  W.spot = (a, d) => { const b = d && a.visit || a.beast.spot || a.beast; d ??= api.distance(a); const f = front(a), see = WALKS[name].sight?.[a.id] || []; let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0) + .9 * see.filter(q => !W.clear(x, z, ...q)).length; if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
+  W.spot = (a, d) => { const b = d && a.visit || a.beast.spot || a.beast; d ??= api.distance(a); const f = front(a), see = WALKS[name].sight?.[a.id] || []; let y0 = atan2(me.x - b.x, me.z - b.z); const e = WALKS[name].side?.[a.id]; if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); else if (e != null) y0 = e + clamp(turn(e, y0), -.3, .3); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0) + .9 * see.filter(q => !W.clear(x, z, ...q)).length; if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
   // how far to look up: only for the ones in a tree
   const tilt = a => { const b = a.beast; return up(b) ? clamp(atan2(b.pos.y + a.look[0] * b.scale - me.y - EYE, hypot(b.x - me.x, b.z - me.z)), -.05, .6) : -.05; };
   // after the activities the child stands where the picture was taken from
@@ -144,7 +147,7 @@ export function walker(api) {
       if (g.kind === 'animal') { if (there || g.stuck > 2) { want = 0; W.stop(); if (hypot(g.x - me.x, g.z - me.z) < reach(g.a) * 1.7) return api.meet(g.a); } }
       else if (there || close || g.stuck > 2) { if (g.kind === 'spot' || g.stuck > 2) W.stop(); else { const face = atan2(g.x - me.x, g.z - me.z); want = 0; if (abs(turn(me.yaw, face)) < .25) { W.stop(); g.kind === 'thing' ? api.fire(g.thing) : api.train(); } else me.yaw += clamp(turn(me.yaw, face), -2.4 * dt, 2.4 * dt); } }
     }
-    me.v += (want - me.v) * (1 - exp(-dt * 7)); if (!push && !goal && abs(me.v) < .05) me.v = 0; if (vx || vz) { me.dx = vx; me.dz = vz; } me.x += (me.dx || 0) * me.v * dt; me.z += (me.dz || 0) * me.v * dt; collide(dt); if (!now || now - hand > 2.2) me.pitch += ((goal?.kind === 'animal' ? tilt(goal.a) : -.05) - me.pitch) * (abs(me.v) > .4 ? 1 - exp(-dt * 1.6) : 0);
+    me.v += (want - me.v) * (1 - exp(-dt * 7)); if (!push && !goal && abs(me.v) < .05) me.v = 0; if (vx || vz) { me.dx = vx; me.dz = vz; } me.x += (me.dx || 0) * me.v * dt; me.z += (me.dz || 0) * me.v * dt; collide(dt); const high = goal && path && stand(goal)?.[2]; if (high && length() < 1.5) me.pitch += (high - me.pitch) * (1 - exp(-dt * 3)); else if (!now || now - hand > 2.2) me.pitch += ((goal?.kind === 'animal' ? tilt(goal.a) : -.05) - me.pitch) * (abs(me.v) > .4 ? 1 - exp(-dt * 1.6) : 0);
     me.step += abs(me.v) * dt; me.y += (W.floor(me.x, me.z) - me.y) * (1 - exp(-dt * 10)); if (ring.visible) { ring.children[0].scale.setScalar(1 + .16 * sin(now * 6)); }
     greet(push);
   };

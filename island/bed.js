@@ -23,12 +23,13 @@ const REST = {
   horse: UP, zebra: UP, elephant: { neck: .16, nod: .16 }, giraffe: { neck: .22, nod: .30 },
   hen: { sink: .5, neck: .2, nod: .5 }, chick: { sink: .2, neck: .1, nod: .3 }, ostrich: { sink: 1, neck: .5, nod: .2 }, ochick: { sink: .4, neck: .3, nod: .3 },
   monkey: { sit: 1, neck: .12, nod: .16 }, penguin: { neck: .3, nod: .55 }, pchick: { neck: .3, nod: .45 }, parrot: { neck: .1, nod: .5 }, sloth: { nod: .35 }, seal: { neck: .34, nod: .1 }, walrus: { neck: .34, nod: .1 },
-  meerkat: { sit: .4, neck: .2, nod: .4 }, snake: { open: true }, hippo: { sit: .45, neck: .1, nod: .1 }, tortoise: { tuck: .7 }
+  meerkat: { sit: .4, neck: .2, nod: .4 }, snake: { open: true }, hippo: { sit: .45, neck: .1, nod: .1 }, tortoise: { tuck: .7 },
+  sealion: { neck: .34, nod: .1 }, flamingo: { perch: true, neck: .1, nod: .3 }, fchick: { neck: .2, nod: .4 }, pelican: { neck: .2, nod: .3 }, redcrab: {}, hermit: {}
 };
-for (const [a, b] of [['mpup', 'meerkat'], ['sealpup', 'seal'], ['wcalf', 'walrus'], ['hatchling', 'tortoise']]) REST[a] = REST[b];
+for (const [a, b] of [['mpup', 'meerkat'], ['sealpup', 'seal'], ['wcalf', 'walrus'], ['hatchling', 'tortoise'], ['slpup', 'sealion'], ['pechick', 'pelican'], ['ycrab', 'redcrab'], ['yhermit', 'hermit']]) REST[a] = REST[b];
 export function doze(b) {
   const R = REST[b.id] && !(b.o.baby && [UP, REST.elephant, REST.giraffe].includes(REST[b.id])) ? REST[b.id] : b.sea ? {} : LIE; b.dozing = true;
-  if (R.sit) b.p.sit = R.sit; b.p.neck = R.neck || 0; b.p.nod = R.nod || 0; if (R.tuck) b.tuck = R.tuck;
+  if (R.sit) b.p.sit = R.sit; b.p.neck = R.neck || 0; b.p.nod = R.nod || 0; if (R.tuck) b.tuck = R.tuck; if (R.perch) b.perch = 1; /* on one leg: see beach.js */
   b.do('sleep', 1e9, (q, s, B) => { // no more looking about
     const k = ease(0, 2.6, s); q.shutEyes = R.open ? 0 : k; if (B.head) { B.head.rotation.y *= 1 - k; B.head.rotation.z *= 1 - .6 * k; } if (B.neck) B.neck.rotation.y *= 1 - k;
     if (R.sink) q.lift -= R.sink * k * q.scale; if (q.id === 'snake') q.rear = -.31 * k; 
