@@ -48,7 +48,7 @@ function glasses(L, col, from) { // two rings, a bridge and the sides
 }
 
 // hats, in the space of the head: 0 chin, .5 top of the skull
-const lathe = (P, m, n = 32) => new T.Mesh(new T.LatheGeometry(P.map(p => new T.Vector2(...p)), n), m), HATS = {
+const lathe = (P, m, n = 32) => new T.Mesh(new T.LatheGeometry(P.map(p => new T.Vector2(...p)), n), m); export const HATS = {
   helmet() { const g = new T.Group(), red = plain('#e2392f', { roughness: .28, side: T.DoubleSide }), light = plain('#f6d24a', { roughness: .35 }), o = lathe([[.250, .375], [.254, .40], [.250, .47], [.226, .555], [.170, .615], [.090, .648], [0, .656]], red); o.scale.z = 1.12; o.position.z = -.03; g.add(o);
     const brim = lathe([[.246, .400], [.262, .388], [.300, .366], [.312, .356], [.308, .350], [.262, .370], [.246, .378]], red); { const p = brim.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), r = hypot(p.getX(i), z); if (z < 0) { const k = (r - .246) / .066 * (-z / r); p.setZ(i, z - k * .055); p.setY(i, p.getY(i) - k * .030); } } brim.geometry.computeVertexNormals(); } brim.scale.z = 1.10; brim.position.z = -.03; g.add(brim);
     const band = lathe([[.2535, .405], [.258, .408], [.257, .432], [.2525, .434]], light); band.scale.z = 1.12; band.position.z = -.03; g.add(band); const ridge = new T.Mesh(new T.TorusGeometry(.262, .013, 8, 28, PI), red); ridge.rotation.y = PI / 2; ridge.position.set(0, .392, -.03); ridge.scale.set(1.09, 1, 1); g.add(ridge); return g; },
@@ -56,7 +56,8 @@ const lathe = (P, m, n = 32) => new T.Mesh(new T.LatheGeometry(P.map(p => new T.
     const s = new T.PlaneGeometry(1, 1, 24, 5), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + .5, v = p.getY(i) + .5, a = lerp(-1.02, 1.02, u), r = .222 + v * .098 * sin(PI * u) ** .6; p.setXYZ(i, sin(a) * r, .426 - (r - .222) * .55 - sin(a) ** 2 * .030, cos(a) * r * 1.12 - .03); } s.computeVertexNormals(); g.add(new T.Mesh(s, dark)); return g; } };
 
 // hair under a hat lies flat on the skull: the points of the head without and with a hat
-function flatten(head) { const g = head.geometry; if (g.attributes.position.isInterleavedBufferAttribute) g.setAttribute('position', g.attributes.position.clone()); const p = g.attributes.position, c = g.attributes.color, k = head.skeleton.boneInverses[0].elements[0], a = p.array.slice(); for (let i = 0; i < p.count; i++) { if (c.getZ(i) < .4) continue; const x = p.getX(i) * k / .735, y = (p.getY(i) * k - 1.612) / .735, z = (p.getZ(i) * k - .014) / .735; if (y < .37) continue; const dy = y - .302, dz = z + .026, d = hypot(x / .186, dy / .206, dz / .214); if (d <= 1) continue; const q = lerp(1, 1 / d, ease(.37, .43, y)); p.setXYZ(i, x * q * .735 / k, ((.302 + dy * q) * .735 + 1.612) / k, ((dz * q - .026) * .735 + .014) / k); } const b = p.array.slice(); return [a, b]; }
+const SKULL = { boy: [1.012, .010, .680], girl: [1.012, .010, .680], baby: [.612, .008, .620] }, skull = kind => SKULL[kind] || [1.612, .014, .735]; // where the head of the sculpt sits, and how large it is
+function flatten(head, [hy, hz, hs]) { const g = head.geometry; if (g.attributes.position.isInterleavedBufferAttribute) g.setAttribute('position', g.attributes.position.clone()); const p = g.attributes.position, c = g.attributes.color, k = head.skeleton.boneInverses[0].elements[0], a = p.array.slice(); for (let i = 0; i < p.count; i++) { if (c.getZ(i) < .4) continue; const x = p.getX(i) * k / hs, y = (p.getY(i) * k - hy) / hs, z = (p.getZ(i) * k - hz) / hs; if (y < .37) continue; const dy = y - .302, dz = z + .026, d = hypot(x / .186, dy / .206, dz / .214); if (d <= 1) continue; const q = lerp(1, 1 / d, ease(.37, .43, y)); p.setXYZ(i, x * q * hs / k, ((.302 + dy * q) * hs + hy) / k, ((dz * q - .026) * hs + hz) / k); } const b = p.array.slice(); return [a, b]; }
 
 // ---------- small tools for bones that all look straight ahead when they rest
 const X = V(), Y = V(), Z = V(), m0 = new T.Matrix4(), m1 = new T.Matrix4(), qa = new T.Quaternion(), va = V(), vb = V(), vc = V(), vd = V(), up = V(0, 1, 0); // up
@@ -83,7 +84,7 @@ export class Person {
     bs.updateMatrixWorld(true); const J = b.J = {}; for (const n in b.b) { J[n] = b.b[n].getWorldPosition(V()); b.b[n].userData.at = b.b[n].position.clone(); }
     const lid = skin.clone().multiply(new T.Color('#ecbfa4')); b.eyes = eyes(K.eye, K.iris, lid); b.eyes.forEach((e, i) => { const s = i ? -1 : 1; e.position.set(K.eye.at[0] * s, K.eye.at[1], K.eye.at[2]).sub(J.head); b.b.head.add(e); });
     if (K.glasses) b.b.head.add(glasses(K.eye, K.glasses, J.head));
-    if (K.hat) { b.hat = HATS[K.hat](); b.hat.position.set(0, 1.612, .014).sub(J.head); b.hat.scale.setScalar(.735); b.hat.traverse(m => { m.frustumCulled = false; m.castShadow = true; }); b.b.head.add(b.hat); b.flat = flatten(head); b.wear(true); }
+    if (K.hat) b.crown(K.hat);
     b.L = { up: J.armL.distanceTo(J.foreL), low: J.foreL.distanceTo(J.handL), leg: J.legL.distanceTo(J.shinL), shin: J.shinL.distanceTo(J.footL), hip: J.hips.y, foot: J.footL.y }; b.L.reach = b.L.up + b.L.low; b.L.tall = b.L.leg + b.L.shin;
     { const p = body.geometry.attributes.position, u = body.skeleton.boneInverses[0].elements[0]; let a = 0, z = 0; for (let i = 0; i < p.count; i++) if (p.getY(i) * u < .02 && p.getX(i) > 0) { const d = p.getZ(i) * u - J.footL.z; a = max(a, d); z = max(z, -d); } b.sole = { toe: a - .022, heel: z - .014 }; } // the foot rolls over these two points of its own shoe
     { const g = body.geometry, I = g.index.array, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, N = body.skeleton.bones.map(n => /thumb/.test(n.name) ? 1 : /fing|tip/.test(n.name) ? 2 : 0), main = i => { let q = 0, w = 0; for (let j = 0; j < 4; j++) if (sw.getComponent(i, j) > w) { w = sw.getComponent(i, j); q = si.getComponent(i, j); } return N[q]; }, keep = []; for (let i = 0; i < I.length; i += 3) { const m = main(I[i]) | main(I[i + 1]) | main(I[i + 2]); if (m !== 3) keep.push(I[i], I[i + 1], I[i + 2]); } if (keep.length < I.length) g.setIndex(keep); } // no skin between a thumb and a finger tip
@@ -185,8 +186,10 @@ export class Person {
   }
   palm(n, s) { this.ax ||= {}; return this.ax[n] ||= (() => { const d = this.J['hand' + n].clone().sub(this.J['fore' + n]).normalize(), th = V(-.10 * s, 0, 1); th.addScaledVector(d, -th.dot(d)).normalize(); return th.multiplyScalar(-s); })(); }
   step(f, T0) { f.u = 0; f.x0 = f.x; f.z0 = f.z; f.yaw0 = f.yaw; f.p0 = f.pitch; f.T = T0; }
+  // puts a hat on somebody who came without one. crown(null) takes it away again
+  crown(name) { const J = this.J, [y, z, s] = skull(this.kind); if (this.hat) { this.wear(false); this.hat.removeFromParent(); this.hat.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); this.hat = this.flat = null; } if (!name) return; this.hat = HATS[name](); this.hat.position.set(0, y, z).sub(J.head); this.hat.scale.setScalar(s); this.hat.traverse(m => { m.frustumCulled = false; m.castShadow = true; }); this.b.head.add(this.hat); this.flat = flatten(this.meshes[1], skull(this.kind)); this.wear(true); }
   wear(on) { if (!this.hat) return; this.hat.visible = on; const p = this.meshes[1].geometry.attributes.position; p.array.set(on ? this.flat[1] : this.flat[0]); p.needsUpdate = true; }
   eyeAt(v) { return this.b.head.getWorldPosition(v).addScaledVector(up, .09 * this.scale); }
   mouth(v) { return this.b.jaw.getWorldPosition(v); }
-  dispose() { for (const m of this.meshes) { m.geometry.dispose(); m.material.dispose(); m.skeleton.dispose(); } }
+  dispose() { this.crown(null); for (const m of this.meshes) { m.geometry.dispose(); m.material.dispose(); m.skeleton.dispose(); } }
 }

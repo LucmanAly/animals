@@ -152,7 +152,7 @@ function firetruck() {
   const i = m.i; i.box(2.1, .10, 2.42, 0, F - .10, 1.82, FLOOR, inner); i.box(2.1, 1.98, .06, 0, F, .68, IN, inner); i.box(2.0, .44, .32, 0, 1.06, 2.80, '#4b535e', { bev: .08, lamp: L.inside }); i.box(2.0, .5, .06, 0, F, 2.90, '#4b535e', inner); hump(m, zf, .61, 1.12, F); for (const x of [.54, -.54]) seat(i, x, 1.06, 1.96, .60, '#3f4854', { floor: F, head: true, h: .56 }); seat(i, 0, 1.06, 1.02, 1.9, '#3f4854', { floor: F, h: .60 });
   // the ladder: it lies on the roof and turns up at its back end
   const l = new Kit(), len = 3.5; for (const x of [-.27, .27]) { l.box(.06, .11, len, x, 0, len / 2, SIL, { bev: .02, kind: CHROME }); l.box(.045, .08, len * .94, x * .80, .10, len / 2 + .08, '#dfe5ea', { bev: .015, kind: CHROME }); } for (let j = 0; j < 12; j++) l.bar([-.27, .055, .14 + j * .293], [.27, .055, .14 + j * .293], .019, STEEL, 6, { kind: CHROME }); m.k.box(.74, .12, .4, .30, 2.36, -2.62, '#8d959e', { bev: .03 }); m.k.box(.74, .10, .10, .30, 2.36, .30, '#8d959e', { bev: .02 });
-  return { m, R, tyre: .32, zf, zr, track: .94, long: 6.30, top: 2.88, eye: 2.0, helm: [.54, 1.56, 2.56, -.60, .22], seats: { driver: [.54, 1.06, 1.94, F], front: [-.54, 1.06, 1.94, F], back: [.62, 1.06, 1.02, F], back2: [-.62, 1.06, 1.02, F] }, ladder: { geo: l.geometry(), at: [.30, 2.48, -2.66] }, beam: 1.3, inside: [0, 2.2, 1.6], face: '#d23a30' };
+  return { m, R, tyre: .32, zf, zr, track: .94, long: 6.30, top: 2.88, eye: 2.0, helm: [.54, 1.56, 2.56, -.60, .22], seats: { driver: [.54, 1.06, 1.94, F], front: [-.54, 1.06, 1.94, F], back: [.42, 1.06, 1.02, F], back2: [-.42, 1.06, 1.02, F] }, ladder: { geo: l.geometry(), at: [.30, 2.48, -2.66] }, beam: 1.3, inside: [0, 2.2, 1.6], face: '#d23a30' };
 }
 
 const MAKE = { car, bus, schoolbus, ambulance, firetruck, van: () => ambulance(true) }, made = {};
@@ -217,8 +217,9 @@ export const LINE = 3.1 + .17 + .35; // the front of a car stands this far from 
 const HOLD = S0 + 2.2, WAIT = S1 - 8.0, AT = S0 - 13, YIELD = S0 - 1.5; // the front of a car stops here: before the pavement on the way out, before it on the way back, further off while another one comes back, and on the loop while one turns in
 export class Traffic {
   // asks: how long somebody has been waiting there. After 14 seconds no other vehicle goes first
+  // keep: the outer lane stands before this spot as long as it is set (the fire truck wants to come out of its hall)
   // people: how many are on the pavement where the side road crosses it. Set it every moment; they look at gate and do not step onto it while gate is set
-  constructor(w) { this.w = w; this.cars = []; this.people = 0; this.asks = 0; this.gate = null; this.queue = []; }
+  constructor(w) { this.w = w; this.cars = []; this.people = 0; this.asks = 0; this.gate = null; this.queue = []; this.keep = null; }
   add(...L) { this.cars.push(...L); return this; }
   remove(c) { this.cars = this.cars.filter(q => q !== c); }
   // out of the tunnel again, as soon as the side road is free
@@ -240,6 +241,7 @@ export class Traffic {
     let r = 1e9; const nose = this.nose(c), g0 = this.gate, off = c.way === OUT && c.s - this.tail(c) > S0 + 5, inside = c.way === IN && c.s < S1 - 5; const stop = at => { if (c.s + nose < at + .3) r = min(r, max(0, at - c.s - nose)); };
     if (c.way === OUT && c.s + nose < HOLD + .3 && (g0 !== c || this.people)) stop(g0 && g0 !== c && c.s + nose < AT + .3 ? AT : HOLD);
     if (c.way === IN && !c.turned) { const clear = !this.people && !this.cars.some(o => o !== c && o.dir > 0 && o.s > S0 - 14 && o.s - this.tail(o) < S1 + 4 && o.way !== IN && !(o.way === OUT && o.s + this.nose(o) < AT + .5 /* it stands there and waits for c */)); if (clear && c.s + nose > WAIT - 6) c.turned = true; else stop(WAIT); c.waitsHere = !c.turned && c.s + nose > WAIT - .6; /* it looks for a gap between the others: meanwhile people may walk by before it */ } else c.waitsHere = false;
+    if (this.keep !== null && c.dir > 0 && !c.way) { const g = c.ahead(this.keep) - nose; if (g > -.05 && g < 40) r = min(r, max(0, g)); }
     if (c.dir > 0 && !c.way && g0?.way === IN && g0.turned && c.s < S0 + 3) stop(YIELD);
     if (!off) for (const o of this.cars) if (o !== c && o.dir === c.dir) { if (o.way === OUT && o.s - this.tail(o) > S0 + 7 || o.way === IN && !o.turned || o.way === OUT && c.way === IN) continue; if (inside && o.s < S1) continue; if (o.way === IN && c.s < S0) continue; const g = c.ahead(o.s) - this.tail(o) - nose; r = min(r, max(0, g - 1.0)); }
     const q = this.w.traffic, line = wrap(-c.dir * LINE), g = c.ahead(line) - nose; if (!off && q && q.cars !== 'go' && g > -.05 && g < 40) { const need = c.v * c.v / (2 * 2.0); if (q.cars === 'stop' || g > need) r = min(r, max(0, g)); } return r;

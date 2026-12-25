@@ -61,7 +61,7 @@ elif cmd=='scenery':
 elif cmd=='sound':
     import numpy as np,soundfile as sf;R=32000;s=spec(a[1]);w=a[1];P={};K=[None];os.makedirs('tts/out',exist_ok=True)
     enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()
-    kb=s.get('voice','56k') # a lower number (40k) makes the voice lines smaller
+    kb=s.get('voice','56k') # a lower number (40k, 32k) makes the voice lines smaller
     def say(t,sp=.92):
         p='tts/out/'+hashlib.md5((t+str(sp)+(kb if kb!='56k' else '')).encode()).hexdigest()[:12]+'.mp3'
         if not os.path.exists(p):
@@ -75,7 +75,7 @@ elif cmd=='sound':
         lo=c.get('loop');x=x-x.mean();q=min((.07 if lo else .17)/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9));x=np.tanh(x*q/.8)*.8;m=int((1.5 if lo else .15)*R)
         if lo:y=x[:-m].copy();t=np.linspace(0,1,m);y[:m]=y[:m]*np.sqrt(t)+x[-m:]*np.sqrt(1-t);x=y
         else:x[:640]*=np.linspace(0,1,640);x[-m:]*=np.linspace(1,0,m)
-        sf.write('out/c.wav',x,R);run('ffmpeg -y -loglevel error -i out/c.wav -b:a 56k out/c.mp3');P[n]=enc('out/c.mp3')
+        sf.write('out/c.wav',x,R);run(f"ffmpeg -y -loglevel error -i out/c.wav -b:a {c.get('kb','56k')} out/c.mp3");P[n]=enc('out/c.mp3') # kb: a lower number for a soft sound in the background
     if s.get('keep'):old=json.load(open(f'../sound/{w}.json'));P.update({k:old[k] for k in s['keep']}) # recordings that are only in the pack, not in recordings/
     P[w+'_hi']=say(s['hi'])
     for q in s['animals']:

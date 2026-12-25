@@ -179,8 +179,7 @@
   "ambulance": "Ambulance",
   "firetruck": "Fire truck",
   "guide": "Hello!",
-  "van": "Delivery van",
-  "doorSoon": "Opening soon!"
+  "van": "Delivery van"
  },
  "worlds": {
   "farm": {

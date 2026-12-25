@@ -205,7 +205,7 @@ function tap(x, y) {
   if (best && bd < .75) return meet(best.a); let th = null, td = 1.05; for (const q of world.things) { if (q.gone?.()) continue; const at = q.obj ? q.obj.position.clone().setY(q.obj.position.y + q.at.y) : q.at; const d = hit(x, y, at, q.r); if (d < td) { td = d; th = q; } } if (best && (!th || bd < td)) return meet(best.a); if (th) fire(th);
 }
 const carriers = () => wname === 'sea' ? [[sub.root.position, .3, 1.9]] : wname === 'air' ? [[gas.root.position, .8, 1.5], [gas.root.position, 7.2, 3.3]] : isl.train.cars.map(o => [o.getWorldPosition(V(0, 0, 0)), 1.4, 1.55]); // the train, on the mountain the balloon, in the sea the submarine
-function fire(th) { const me = ++job; th.act?.(); say('t_' + wname + '_' + th.id).then(ok => { if (ok && th.soon && state === 'walk' && me === job) say('t_town_doorSoon'); }); tell(DATA.labels[th.id] || '', 3600); }
+function fire(th) { job++; th.act?.(); say('t_' + wname + '_' + th.id); tell(DATA.labels[th.id] || '', 3600); }
 
 // ---------- walking at the height of a child: see walk.js
 let geoNow = null, joy = false, told = false; try { joy = localStorage.getItem('island-joystick') === '1'; } catch {}

@@ -1,6 +1,6 @@
 {
  "title": "Town",
- "voice": "40k",
+ "voice": "32k",
  "hi": "Welcome to the town! This is where people live.",
  "animals": [],
  "things": {
@@ -127,10 +127,6 @@
   "guide": [
    "Hello!",
    "Hello! Do you want to come along? Tap a picture down there!"
-  ],
-  "doorSoon": [
-   "Opening soon!",
-   "Knock, knock! Opening soon!"
   ]
  },
  "extra": {
@@ -165,7 +161,7 @@
  },
  "like": {},
  "clips": {
-  "amb_town": { "file": "town-street.mp3", "from": 1.5, "for": 24, "low": 380, "high": 9000, "loop": true },
+  "amb_town": { "file": "town-street.mp3", "kb": "40k", "from": 1.5, "for": 24, "low": 380, "high": 9000, "loop": true },
   "motor": {
    "file": "town-engine.mp3",
    "from": 1,
