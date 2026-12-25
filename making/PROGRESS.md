@@ -134,7 +134,7 @@ Not checked: a real iPhone.
 - Step 4, meerkats: one on guard stays upright, the others in `w.extras` can go into the burrow. The burrow itself is still to be made.
 - Step 5: run `feedtest.py desert` in all views once more after walking is switched on.
 
-## Step 4, desert sounds, food, activities (24 December 2026, game commit GAMECOMMIT)
+## Step 4, desert sounds, food, activities (24 December 2026, game commit 13139b7)
 **Done**
 - 25 new spoken lines, five foods (thorny twig, dates, beetle, grass with seeds, leaves with a flower), 15 button pictures.
 - Special moves: the camel walks to the water and drinks; the fennec fans its ears, warm air floats up and a round picture shows the small-eared arctic fox; one meerkat calls and the others pop into a burrow (new, behind them); the ostrich runs two rounds; the tortoise and hatchling pull into their shells.
