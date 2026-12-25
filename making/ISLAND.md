@@ -1,6 +1,6 @@
 # The island (`island/`)
 
-One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. A seventh place is on top of the mountain, and a hot-air balloon goes there. An eighth is the bottom of the sea, and a submarine goes there. A ninth, the town, is being built on an island of its own. Page: `/island/`. It is **not** linked from the main menu yet.
+One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. A seventh place is on top of the mountain, and a hot-air balloon goes there. An eighth is the bottom of the sea, and a submarine goes there. A ninth, the town, stands on an island of its own, and the train goes there over a bridge. Page: `/island/`. It is **not** linked from the main menu yet.
 
 Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to read `core.js` or the worlds.
 
@@ -30,7 +30,7 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `making/src/lighten.mjs` makes finished models lighter without sculpting them again: `node src/lighten.mjs NAME PIXELS [TRIANGLES]` for an animal, `scenery WORLD` for scenery. `take` in a world's file copies a shape from another world's scenery (the submarine is copied into the island like this). `keep` lists recordings that stay as they are when the voice is made again.
 
 ## The town (`island/town.js`, `houses.js`, `street.js`, `kit.js`, `townfar.js`)
-- The place is called `town` and is not in `PLACES`: its number is -3 (`spotOf` in `main.js`). It is **not in `READY` yet**.
+- The place is called `town` and is not in `PLACES`: its number is -3 (`spotOf` in `main.js`). It is in `READY` since Step T8: on the map, at the train stops and in the bedtime.
 - It stands on its own small island. Its railway is a circle as large as the ring (`TRACK`), at the same spot in front of the place as everywhere, so the train and its cameras work without change. `w.line` holds that railway: the train of the island moves into it and goes back in `close()`. The big island in the background is only a light shape (`faraway`).
 - The plan is at the top of `town.js`: `LOOP` (the road), `CROSS`, `PLOTS`, `BUS`, `PARK`. `lane(s, d)` turns steps along the road into a spot and a direction. The road lies at .025, the pavement at `KERB`.
 - `kit.js` builds shapes from boxes, round shapes and roofs. Each point carries what it is made of (`BRICK`, `TILES`, `GLASS`...) and which lamp lights it (`LAMP`); one material draws all of it, without any picture. A new building is a function in `houses.js` that returns `whole(kit, mat, doors, out)`.
@@ -64,8 +64,9 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `paths.js`: a map of small squares read once from the finished town (`Paths`), and a `Walker` for each person: round walls and each other, over the road only at the crossing on green, over the side road only when no vehicle has it (`cars.gate`). A child at the hand counts as part of the grown-up. If you move a house, a bench or a lamp, run `daytest.py` again.
 - `tunnel.js`: the side road at the back on the left, into a hill. Vehicles leave and come back there: `v.leaving = true`, then `v.away`; back with `cars.back(v)`. One at a time.
 - Doors open with `w.ajar[house] = 1`. `w.lit[house] = 0` makes a house dark at night. The windows of a home go dark when all are in bed; hospital and fire station stay lit.
-- When something else changes `w.night` (bedtime), the clock of the town rests until the button is pressed.
+- When something else changes `w.night` (bedtime), the clock of the town rests until the button is pressed. `day.sleeps`: nobody begins a new round. `day.light.NAME`: the light of a house, whatever the clock says. `day.cam`: the camera, for whoever must know what is in the picture.
 - People and vehicles answer a tap through `w.things` (`obj`, and `gone()` when they are inside something).
+- A quiet street is heard behind it all (`amb_town` in `sound/town.json`).
 - One engine is heard, that of the nearest vehicle that drives. There is no siren yet.
 - Check: `python3 daytest.py 30` (about 25 seconds). Also `hurry` (the button pressed at random), `from 2` (begins in the evening), `seed 7` (other chances). Four at the same time are fine. It reads the walls again by itself and does not believe the map of `paths.js`.
 
@@ -88,6 +89,14 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `python3 shoptest.py [school]`: goes shopping (or to school) again and again, stops half-way, and counts what is left in memory.
 - Check: `python3 playtest.py cross|ride|shop|school [844x390] [night] [alone] [real] [pic]`, and `python3 daytest.py 20 games` (games begun, tapped and stopped at random; also with `hurry` and `from 3 seed 8`; `only school`: always that game).
 
+## On foot in the town (`island/foot.js`)
+- The child on foot is the child of the two friends (`plays.pair`); the grown-up waits near the crossing. `walk.js` asks `w.foot` for the ground: `grid()` is the same map of squares that the people use (`Paths`), with the edge of the map shut.
+- **Never alone on the road.** A tap or the joystick towards the other side ends at the kerb. Then `cross()`: the grown-up comes, both look to both sides, the light turns green for them, they go over by the hand, and only then the child walks on alone. `foot.held` (and `walk.held`) is true meanwhile. Stopping half-way (back button) puts both on a safe spot.
+- Fields of a thing: `stand` (where the child stands to look at it), `soon` (a house that cannot be visited yet: "Opening soon!" at its door), `far` (answers from where the child stands, it is too far for a walk), `cross` (the crossing itself: go over).
+- When a house opens (T10 to T12), take away its `soon` and its `doorSoon` thing in `town.js`.
+- Two rules in `foot.js` that must stay: nothing goes on before the grown-up is on the child's side, behind the kerb (`behind`), and the crossing begins only from the kerb (`close`). Whatever was still going on when a walk ended must not come later (`run`, `able`).
+- Check: `python3 daytest.py 20 foot` (about 30 seconds) and `20 foot road` (the hard one), also with `games` and `hurry`, with several `seed`s: some faults showed only once in ten runs. The child walks at random, by tap and joystick, stops at any moment. It must never be on the road without the hand and the green light, never in a wall, a person or a vehicle.
+
 ## Who is lost? (`island/lost.js`)
 - In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
 - Each animal is lost once until the page is opened again, and there is no guest in the place where one has just come home. Leaving at any moment is fine: before the ride the animal stands in its old spot at the next visit, after the ride it counts as home.
@@ -105,6 +114,9 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `yawn(b)` and `doze(b)` work for every animal: the jaw opens as wide as in `WIDE`, the sleeping pose is in `REST`. Without a line there it lies down (four legs) or just shuts its eyes (sea). An animal without a jaw stretches, shuts its eyes and lets bubbles go. Owl and bat wake up instead (`AWAKE`). Flyers land beside their little one (`LAND`).
 - The lines are in `sound/bed.json` and `sound/bed-PLACE.json` (`making/src/bed.py`), loaded only when it is time.
 - **A new place joins** with its animals in `src/bed.py`, a line in `REST` for any animal that looks wrong lying down, and `python3 bedtest.py PLACE above pics`, `... foot`, `... map`, `... focus`, `... feed` at `390x844` and `844x390`. Look at the sheet in `making/out/`.
+
+- **The town has its own good night**, `island/nighttown.js`, because it has no animals: two friends yawn on the platform, the shop turns its lights off, fire station and hospital stay awake, the friends yawn at the door of a home, go in, and its window goes dark. It gets its tools from `bed.js` (`see`, `pause`, `both`, `darker`, and `each`, work for every moment). A view made by hand has a distance `d`. Lines: `sound/bed-town.json`. A game that runs is not cut off: bedtime waits for its end. Check: `python3 bedtest.py town above pics`, `... foot`, `... map`.
+- `src/bed.py` writes the files of all places again. Keep only those you changed (`git checkout` the others).
 
 ## Add a place
 1. Build and test it as a normal world with `ADD-A-WORLD.md`, up to and including its tests, but **do not** add it to the main menu in `index.html` unless asked. `app.open('name')` with `?test=1` opens it without a menu button. Keep everything that matters within 20 steps of the centre, and leave z > 13 free: the train is there.

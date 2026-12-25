@@ -1,7 +1,8 @@
 # The running day of the town, without drawing: does anybody walk through a car, a wall or somebody else, does a car stand for long, does everybody do their round? Run from making/:
-#   python3 daytest.py [minutes, 30] [hurry] [games] [foot] [only school] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
+#   python3 daytest.py [minutes, 30] [hurry] [games] [foot [road]] [only school] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
 # games: the games of plays.js are begun, tapped, left alone and stopped half-way at random. only NAME: always this game
 # foot: the child is on foot. It walks to things and spots at random, by finger and by joystick, goes over the road by the hand, and stops at any moment
+# foot road: the hard one. It goes to the crossing again and again, stops half-way and begins again at once
 # The walls are read here again from the finished shapes, finer than the game does it: the check does not believe the map that the people use.
 import sys,os,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
@@ -10,7 +11,7 @@ SEED=int(z[z.index('seed')+1]) if 'seed' in z else 1
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start()
-WATCH="""async([start,hurry,games,only,foot])=>{const K=await import('/island/town.js'),T=app.T,w=app.world,d=w.day,Q=.05,X0=-37,Z0=-23,NX=1480,NZ=800,wall=new Uint8Array(NX*NZ),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),m=new T.Matrix4(),e=new T.Vector3();for(let i=0;i<start;i++)d.next();
+WATCH="""async([start,hurry,games,only,foot,road])=>{const K=await import('/island/town.js'),T=app.T,w=app.world,d=w.day,Q=.05,X0=-37,Z0=-23,NX=1480,NZ=800,wall=new Uint8Array(NX*NZ),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),m=new T.Matrix4(),e=new T.Vector3();for(let i=0;i<start;i++)d.next();
   // everything between knee and shoulder that stands still. Doors, swings, people and vehicles are looked at on their own
   const moving=new Set([...d.folk.map(p=>p.root),...Object.values(d.cars).filter(v=>!v.parked||v.kind=='firetruck').map(v=>v.root),w.line]);w.scene.updateMatrixWorld(true);
   const far=o=>{if(!o.geometry)return false;o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.radius>45};
@@ -28,9 +29,9 @@ WATCH="""async([start,hurry,games,only,foot])=>{const K=await import('/island/to
       if(f.held){if(!was3)G.over++;was3=true;ht+=dt;G.held=Math.max(G.held,+ht.toFixed(1));if(ht>70)W(G.late,'by the hand for more than 70 s',-ht)}else{was3=false;ht=0}
       wait-=dt;t+=dt;if(act==='thing'&&!k.goal&&!f.held){const g=goal,s=g.stand,p=s?{x:s[0],z:s[1]}:g.at,d=Math.hypot(p.x-me.x,p.z-me.z);if(!g.gone?.()&&d>(s?1.6:g.r+3.6))W(G.lost,name,-d);else G.things[g.id]=(G.things[g.id]||0)+1;act='';wait=R()*5}else if(act==='thing'&&t>130&&!f.held){W(G.late,name,-t);act=''}
       if(wait<0&&(act!=='thing'||R()<dt/60)){k.stick.x=k.stick.y=0;t=0;const q=R();
-        if(q<.09||f.held&&q<.3){if(f.held)G.midway++;G.stops++;A.stopWalk();act='';wait=R()*R()*40;return}
+        if(q<.09||f.held&&q<.3){if(f.held)G.midway++;G.stops++;A.stopWalk();act='';wait=R()*R()*(road&&R()<.5?1:40);return}
         if(f.held){wait=2+R()*20;return}
-        if(q<.55){goal=T[R()*T.length|0];name=goal.id;act='thing';k.toThing(goal);if(!k.goal){G.far=(G.far||0)+1;act='';wait=1}else wait=5}
+        if(road&&R()<.75){act='spot';name='kerb';G.spots++;k.to((R()-.5)*3,me.z>8?0+R()*3:13+R()*2);wait=4+R()*8;return}if(q<.55){goal=T[R()*T.length|0];name=goal.id;act='thing';k.toThing(goal);if(!k.goal||goal.far){G.far=(G.far||0)+1;act='';wait=1}else wait=5}
         else if(q<.8){act='spot';name='';G.spots++;const a=R()*6.283,d=2+R()*14;k.to(me.x+Math.sin(a)*d,me.z+Math.cos(a)*d);wait=2+R()*10}
         else{act='joystick';name='';G.joystick++;if(Math.abs(me.x)<6&&R()<.6)me.yaw=me.z>8?Math.PI:0;k.stick.y=-1+R()*.4;k.stick.x=(R()-.5)*(R()<.5?.2:1.4);wait=1+R()*9}}
       k.tick(dt);G.walked+=Math.min(1,Math.hypot(me.x-x,me.z-z));x=me.x;z=me.z;
@@ -59,7 +60,7 @@ with sync_playwright() as p:
             if js(q):return
             js("()=>{if(app.world)for(let i=0;i<4&&app.world;i++)app.step(.05)}");g.wait_for_timeout(15)
         sys.exit('waited in vain for '+q+' '+str(err[:3]))
-    until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");print('squares with a wall',js(WATCH,[START,hurry,'games' in z,z[z.index('only')+1] if 'only' in z else None,'foot' in z]));t=time.time();mem=lambda:js("()=>{gc();return [Math.round(performance.memory.usedJSHeapSize/1048576),app.gl.info.memory.geometries,app.gl.info.memory.textures,app.world.scene.children.length]}");m0=mem()
+    until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");print('squares with a wall',js(WATCH,[START,hurry,'games' in z,z[z.index('only')+1] if 'only' in z else None,'foot' in z,'road' in z]));t=time.time();mem=lambda:js("()=>{gc();return [Math.round(performance.memory.usedJSHeapSize/1048576),app.gl.info.memory.geometries,app.gl.info.memory.textures,app.world.scene.children.length]}");m0=mem()
     for i in range(int(MIN*4)):
         js("async()=>{await GO(450)}")
         if err:break

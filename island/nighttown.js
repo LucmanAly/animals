@@ -27,10 +27,10 @@ export async function town({ w, tall, see, pause, both, darker, each }) {
   if (there) { guide.face = .28; kid.face = .12; see({ x: 1.42, y: tall() ? 1.02 : 1.12, z: 14.3, d: tall() ? 4.3 : 4.5, yaw: .35, p: .05 }); } else see('above');
   darker(.10, 6); const first = both('b_people', 7.4); await pause(2.6); if (there) { yawn(guide); await pause(1.3); yawn(kid); } day.folk.forEach((p, i) => { if (p !== guide && p !== kid && p.root.visible) pause((i * 1.37) % 4).then(() => yawn(p)); }); light.shop = 1; await first;
   // ---- the shop closes
-  front('shop', 3.0, 13, 17); darker(.16, 6); await pause(2.8); const shut = both('b_shop', 4.6); await pause(1.7); light.shop = 0; day.tone('button', { root: w.houses.shop }, .3); await shut;
+  front('shop', 3.0, 13, 17); darker(.13, 6); await pause(2.8); const shut = both('b_shop', 4.6); await pause(1.7); light.shop = 0; day.tone('button', { root: w.houses.shop }, .3); await shut;
   // ---- two houses never sleep
-  front('fire', 3.8, 16, 21, { x: -1, turn: tall() ? .16 : 0 }); darker(.24, 7); await pause(2.6); await both('b_fire', 5);
-  front('hospital', 3.8, 16, 22); darker(.32, 7); await pause(2.4); await both('b_hospital', 5);
+  front('fire', 3.8, 16, 21, { x: -1, turn: tall() ? .16 : 0 }); darker(.17, 7); await pause(2.6); await both('b_fire', 5);
+  front('hospital', 3.8, 16, 22); darker(.21, 7); await pause(2.4); await both('b_hospital', 5);
 
   // ---- bed. Nobody looks at the platform now: the two are brought home, to the house where nobody stands before the door
   const quiet = n => { const [x, z] = at(n, ...w.houses[n].userData.out); return !day.doors[n].busy && !day.folk.some(p => p.m.out && !p.ride && p !== guide && p !== kid && hypot(p.x - x, p.z - z) < 3.2); };
@@ -39,8 +39,8 @@ export async function town({ w, tall, see, pause, both, darker, each }) {
   { const v = new Vector3(); each.add(() => { for (const p of day.folk) if (p !== guide && p !== kid && p.root.visible && !p.ride) { v.set(p.x, p.y + 1, p.z).project(day.cam); if (abs(v.x) > 1.35 || abs(v.y) > 1.6 || v.z > 1 || hypot(p.x - out[0], p.z - out[1]) < 1.6) p.root.visible = false; } }); }
   guide.place(...at(n, ox + .52, oz + .42), yaw - .1); kid.place(...at(n, ox - .36, oz + .62), yaw + .12); guide.face = yaw - .1; kid.face = yaw + .12;
   { const [x, z] = at(n, ox + .1, oz + .4); fly({ x, y: guide.y + 1.05, z, d: tall() ? 5.6 : 4.6, yaw: yaw + .16, p: .04 }); }
-  darker(.58, 16); await pause(3.6); const last = say('b_home'); await pause(.6); yawn(guide); await pause(1.5); yawn(kid); await Promise.all([last, pause(4.4)]); yawn(kid); await pause(.9); yawn(guide); await pause(3.4);
+  darker(.42, 17); await pause(3.6); const last = say('b_home'); await pause(.6); yawn(guide); await pause(1.5); yawn(kid); await Promise.all([last, pause(4.4)]); yawn(kid); await pause(.9); yawn(guide); await pause(3.4);
   // in they go, and the light goes out
-  w.ajar[n] = 1; day.tone('door', guide, .25); darker(.78, 8); await pause(.5); const go = async (p, wait) => { await pause(wait); p.face = null; p.inDoor = n; const arrived = p.m.straight(...at(n, ox, .5), 1).then(() => p.m.straight(...at(n, ox, -.62), 1)); await Promise.race([arrived, pause(5)]); p.root.visible = false; p.m.out = false; };
+  w.ajar[n] = 1; day.tone('door', guide, .25); darker(.68, 8); await pause(.5); const go = async (p, wait) => { await pause(wait); p.face = null; p.inDoor = n; const arrived = p.m.straight(...at(n, ox, .5), 1).then(() => p.m.straight(...at(n, ox, -.62), 1)); await Promise.race([arrived, pause(5)]); p.root.visible = false; p.m.out = false; };
   const inside = Promise.all([go(kid, 0), go(guide, 2.4)]).then(async () => { w.ajar[n] = 0; await pause(.8); light[n] = 0; await pause(.9); darker(1, 6); }); await pause(3.2); await both('b_end', 5); await inside;
 }

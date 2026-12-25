@@ -114,7 +114,7 @@ export function walker(api) {
   W.ready = (world, n, geo, isl) => { if (w === world) return; name = n; study(world, geo, isl); const s = WALKS[n].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
   const home = () => { const s = WALKS[name].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
   W.put = (x, z, yaw) => { const c = closest(x, z); Object.assign(me, { x: cx(c), z: cz(c), yaw }); };
-  W.start = (world, n, geo, isl, C, anew) => { /* anew: from the first spot */ W.ready(world, n, geo, isl); W.on = true; if (w.foot) { if (anew || ok[closest(me.x, me.z)] !== 1) home(); w.foot.start(W); } goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
+  W.start = (world, n, geo, isl, C, anew) => { /* anew: from the first spot */ W.ready(world, n, geo, isl); W.on = true; if (w.foot) { if (anew || w.foot.onCrossing(me.x, me.z) || w.road?.(me.x, me.z) /* it stopped half-way over: never begin on the road */ || ok[closest(me.x, me.z)] !== 1) home(); w.foot.start(W); } goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
   W.end = () => { if (W.on) w?.foot?.end(); W.stop(); W.on = false; stick.x = stick.y = 0; if (gate) gate.want = 0; };
   W.drop = () => { W.on = false; w = goal = path = null; ring = gate = D = ok = solid = null; meshes = []; movers = []; stick.x = stick.y = 0; };
   const blend = C => { from = { ...C }; glide = 0; };
@@ -140,7 +140,7 @@ export function walker(api) {
       const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && !stand(g) && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g); if (close) g.way = atan2(g.x - me.x, g.z - me.z); // near enough: turn to it, not along the way round it
       if (now - hand > 1.4 || !hand) me.yaw += clamp(turn(me.yaw, g.way) * (1 - exp(-dt * 4)), -2.6 * dt, 2.6 * dt);
       const there = hypot(e[0] - me.x, e[1] - me.z) < .22;
-      if (g.over) { if (there || g.stuck > 3) return cross(g.over); } else
+      if (g.over) { if (there || g.stuck > 3 && w.foot.close(me.x, me.z, g.over)) return cross(g.over); /* somebody stands in the way, but the kerb is reached */ if (g.stuck > 14) W.stop(); } else
       if (g.kind === 'animal') { if (there || g.stuck > 2) { want = 0; W.stop(); if (hypot(g.x - me.x, g.z - me.z) < reach(g.a) * 1.7) return api.meet(g.a); } }
       else if (there || close || g.stuck > 2) { if (g.kind === 'spot' || g.stuck > 2) W.stop(); else { const face = atan2(g.x - me.x, g.z - me.z); want = 0; if (abs(turn(me.yaw, face)) < .25) { W.stop(); g.kind === 'thing' ? api.fire(g.thing) : api.train(); } else me.yaw += clamp(turn(me.yaw, face), -2.4 * dt, 2.4 * dt); } }
     }

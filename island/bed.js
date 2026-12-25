@@ -67,7 +67,7 @@ export function bed(api, minutes = PLAY) {
 
   function tick(dt, real = dt) {
     if (phase === 'asleep') return; const s = api.state(), w = api.world(); T_ += real; played += real; if (snd.voice !== voice) { voice = snd.voice; voiceAt = T_; } const talks = voice && T_ - voiceAt < voice.d + .3;
-    if (s !== was || api.job() !== job) { was = s; job = api.job(); idle = rest = 0; } rest = talks ? 0 : rest + real; idle = talks || api.fingers() || api.walk.on && (api.walk.goal || api.walk.held || hypot(api.walk.stick.x, api.walk.stick.y) > .1 || abs(api.walk.me.v) > .2) ? 0 : idle + real;
+    if (s !== was || api.job() !== job) { was = s; job = api.job(); idle = rest = 0; } rest = talks ? 0 : rest + real; idle = talks || api.fingers() || s === 'walk' /* while an animal is open the last speed stays, but nobody walks */ && (api.walk.goal || api.walk.held || hypot(api.walk.stick.x, api.walk.stick.y) > .1 || abs(api.walk.me.v) > .2) ? 0 : idle + real;
     if (s === 'world') last = api.name(); if (s === 'focus') dear = api.who();
     if (!phase && played > minutes * 60) { phase = 'dusk'; u = api.night(); getJSON('sound/bed.json').then(keep).catch(() => {}); api.ui(); }
     if (phase === 'dusk') { u = min(1, u + real / FALL); api.night(u); if (u > .08 && !hinted && u < .8 && idle > 3 && calm(s)) { hinted = true; say('b_soon'); } if (u >= 1) { phase = 'due'; since = 0; } }

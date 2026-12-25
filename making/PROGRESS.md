@@ -22,8 +22,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T4 | Town: the running day | done |
 | T5 | Town: crossing the road, bus ride | done |
 | T6 | Town: shop | done |
-| T7 | Town: school and school bus | |
-| T8 | Town: train, walking, night, full check | check point 3 |
+| T7 | Town: school and school bus | done |
+| T8 | Town: train, walking, night, full check | done, check point 3 |
 | T10 | Town: home | |
 | T11 | Town: hospital and ambulance | |
 | T12 | Town: fire station, fire truck, full check | check point 4 |
@@ -505,3 +505,38 @@ Not checked: a real iPhone.
 **For later steps**
 - T8: bedtime in the town stops with an error in `bed.js` (it looks for animals, and `sound/bed-town.json` is missing). It was so before this step.
 - T10, T11, T12: begin the rooms with `shell()` from `room.js`. There are four round buttons now, upright they fit; two or three more will need a second row or smaller buttons.
+
+## Step T8, the town opens: train, walking, night, full check (25 December 2026, game commit GAMECOMMIT, check point 3)
+**Done**
+- The town is open: on the map with a picture of its own, at the train stops, and in the bedtime. The first look at the map and the start picture show it.
+- Walking (`island/foot.js`): the child walks alone on the pavements and in the park. Over the road only by the hand of the grown-up and on green; cars stand meanwhile.
+- The doors of the home, the hospital and the fire station say "Opening soon!".
+- Bedtime in the town (`island/nighttown.js`). Before, it stopped there with an error.
+- A quiet street to hear: a real recording (CC0, credited). New spoken lines for the town's name, walking and bedtime.
+- New checks: `daytest.py foot`, `daytest.py foot road` (the hard one: to the crossing again and again, stopped half-way), and `bedtest.py` knows the town.
+- Faults that these checks found in the first version, all mended: the child waited at the kerb for ever after a stop half-way; the child was led over to a grown-up who was still on the other side; once it was led over the back road, because somebody blocked its way near a house; the child was called to the grown-up on the road when the walk ended half-way.
+- Mended, from Step L2 and also on the live page: on foot, with the activities of an animal open and the phone put down, bedtime sometimes never came (`bed.js` believed the child was still walking).
+
+**Measured**
+- At most 698,000 triangles in the town. To load: about 6.1 MB. Pictures in memory give back everything: 7 on the map before and after.
+- After the last change at the road: 20 random runs, 6.4 simulated hours, calm, hurried and with games. In 15 of them the child was on foot, 3 of these with the hard check. The child was never on the road without the hand and the green light, no errors.
+- Real touches at 390x844 and 844x390: pin on the map, crossing, a game begun on foot, joystick at the road, back button half-way over, the train to the farm.
+- Bedtime in the town from above, on foot and from the map, both ways up, day and night, and while a game runs (it waits for the end): asleep, no errors.
+- The four games run from start to end. Leaving gives the memory back.
+- All seven older places on foot: every animal and every thing reached, no errors (most triangles: jungle, 1,029,000 on foot, 1,021,000 at bedtime). "Who is lost?" twice to the end, bedtime in farm, desert and jungle, feeding in the ice, all six worlds of the main game: no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the new lines and the street.
+- Whoever plays all four games in one visit loads about 7.6 MB in all. Each game alone stays under 7.
+- By the hand at the road: usually up to about 30 seconds until they are over, at most 37 in these runs.
+- Other people sometimes brush against the child for up to a second, when it stands at the kerb or before a door where they want to go (2 of the 15 runs, both in the hard check). Once the child touched the standing ambulance by 2 centimetres.
+- When the child goes to and fro over the crossing without a pause, the cars wait for a long time, up to 2 minutes. They go on afterwards.
+- Seen once each in hurried runs with games, before the last change, and not again in 12 more: a grown-up on the crossing while a vehicle near it still rolled; a walker who waited 62 seconds at the side road.
+- The delivery van is still missing in about 1 of 12 shop games.
+- Walking very near to a person fills the picture with them for a moment, also when the grown-up takes the hand.
+- The start picture sideways shows the big island, the town is cut off there.
+
+**For later steps**
+- T10, T11, T12: take away `soon` and the `doorSoon` thing of the house that opens (`town.js`). The row of game buttons is full with four when the phone is upright.
+- S4, D4: a new place joins the bedtime in its own full check.
