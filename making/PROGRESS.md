@@ -242,7 +242,7 @@ Not checked: a real iPhone.
 - A new place on the ring needs nothing for the submarine, but look at it once from the water.
 - Bedtime can use the night of the sea (`w.n`), which is there now.
 
-## Step L1, who is lost? (24 December 2026, game commit COMMIT)
+## Step L1, who is lost? (24 December 2026, game commit c7e9dee)
 **Done**
 - An animal stands in the wrong place and the child takes it home: penguin on the farm, sheep in the savanna, camel on the ice, tiger in the desert. How it works: `ISLAND.md`, "Who is lost?". The code is `island/lost.js`.
 - It asks where the animal lives, with two pictures. The wrong one only tells something about that place. Then the animal goes ahead to the train, rides on a new open wagon, gets off at home and goes to its little one. Hearts, "Thank you for helping!", and that is the end. Each animal once until the page is opened again.
