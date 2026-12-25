@@ -761,7 +761,7 @@ Not checked: a real iPhone.
 
 **Not checked:** a real iPhone.
 
-## Step D1, dinosaur land and the way in (25 December 2026, game commit GAMECOMMIT)
+## Step D1, dinosaur land and the way in (25 December 2026, game commit cffa4bf)
 **Done**
 - A new land, "long, long ago": warm lake with steam, hot spring, tree ferns, old conifers, cycads, giant horsetails, ferns, first flowers, a hollow log, a nest with six eggs, seven giant footprints from the front to the lake (rain water stands in two), and a quiet volcano far away with a thin smoke. No grass, because there was hardly any then. No dinosaurs yet.
 - Nine kinds of things answer a tap, each with a spoken line: volcano (a bigger puff), warm lake (bubbles), hot spring (jumps up), tree ferns (shake), young ferns (unroll), footprints (one after the other, as if somebody walked), eggs (wiggle), dragonflies, flowers. The gate of the time tunnel is a tenth, but one only sees it on the ride and on foot.
