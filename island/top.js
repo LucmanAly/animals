@@ -37,10 +37,11 @@ export function tint(x, z, c) {
 }
 
 // ---------- the same mountain for the map. sink(true): the ground of the island goes down under the fine ground
-export function carve(isl) {
+export function carve(isl, geo) {
   const p = isl.land.geometry.attributes.position, q = isl.land.geometry.attributes.color, c = C('#fff'), L = [], R = SIZE / K - 1.4;
   for (let i = 0; i < p.count; i++) { const X = p.getX(i), Z = p.getZ(i), x = X * K, z = Z * K - BACK; if (hypot(X, Z) < 34) { p.setY(i, (H(x, z) + UP) / K); tint(x, z, c); q.setXYZ(i, c.r, c.g, c.b); } if (abs(X) < R && abs(Z - BACK / K) < R) L.push(i, p.getY(i)); }
   p.needsUpdate = q.needsUpdate = true; isl.land.geometry.computeVertexNormals(); let down = false;
+  const tree = new T.Mesh(geo.iOak, isl.keep[0]); tree.position.set(TREE[0] / K, UP / K - .1, (TREE[1] + BACK) / K); tree.scale.setScalar(.72); tree.visible = false; isl.root.add(tree); isl.tree = tree; // the old tree, only for the map
   isl.sink = on => { if (on === down) return; down = on; for (let i = 0; i < L.length; i += 2) p.setY(L[i], L[i + 1] - (on ? 1.6 : 0)); p.needsUpdate = true; };
 }
 

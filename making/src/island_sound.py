@@ -1,4 +1,4 @@
-# voice lines and train sounds of the island: cd making && python3 src/island_sound.py   (whistle, chuff, bell, sea are made here, no recordings)
+# voice lines and train sounds of the island: cd making && python3 src/island_sound.py   (whistle, chuff, bell, sea are made here; the burner is a recording)
 import json,base64,subprocess,hashlib,os,numpy as np,soundfile as sf
 R=32000;rng=np.random.default_rng(4);T=lambda d:np.arange(int(d*R))/R
 from scipy.signal import butter,sosfilt
@@ -23,4 +23,8 @@ for i in range(4):u=t-i*.4-.2;m=u>=0;x[m]+=.12*np.sin(2*np.pi*95*u[m])*np.exp(-u
 out('chuff',x,.42)
 t=T(1.6);out('bell',sum(a*np.sin(2*np.pi*f*t)*np.exp(-t*k) for f,a,k in((1244,1,3),(2490,.5,5),(3730,.25,8),(1870,.3,6))),.5)
 d=12;t=T(d+2);w=bp(rng.standard_normal(len(t)),140,2400);e=sum(np.exp(-((t-c)/s)**2)*a for c,s,a in((1.6,1.1,1),(4.9,1.4,.8),(8.4,1.2,1),(11.6,1.3,.85)))+.25;y=w*e;n=2*R;f=np.linspace(0,1,n);y[:n]=y[:n]*np.sqrt(f)+y[-n:]*np.sqrt(1-f);out('amb_sea',y[:-n],.30)
+# the burner of the balloon is a real recording: https://freesound.org/people/Heigh-hoo/sounds/167896/ (CC BY 3.0)
+def burner():
+    x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss','0.35','-t','2.1','-i','recordings/air-burner.mp3','-ac','1','-ar',str(R),'-af','highpass=f=70,lowpass=f=6000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float);t=np.arange(len(x))/R;return x*np.minimum(1,t/.18)*np.minimum(1,(t[-1]-t)/.8)
+out('burner',burner(),.5)
 json.dump(P,open('../sound/island.json','w'),separators=(',\n',':'));print(len(P),'sounds',os.path.getsize('../sound/island.json')>>10,'KB')
