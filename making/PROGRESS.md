@@ -84,7 +84,7 @@ Not checked: a real iPhone.
 - Step 5: take a new `island/cover.webp` when the desert opens.
 - A place across the island (three further) is hidden behind the mountain; a new place higher up (step 7) must show it again.
 
-## Step 2, desert scenery (24 December 2026)
+## Step 2, desert scenery (24 December 2026, game commit 25ac8c6)
 **Done**
 - `desert.js`, `making/worlds/desert.json`, and the sculpts that start with `d` in `env3.h`. No animals yet. The desert is not on a menu and not in `READY`: open it with `app.open('desert')` in the main game or `app.travel('desert')` on the island, with `?test=1`.
 - Seven dunes to walk over, an oasis with date palms, a rock arch to walk through, a woven tent, a well, desert roses and small flowers, footprints. No cactus.
