@@ -41,7 +41,8 @@ with sync_playwright() as p:
     if src:ride(src);go(2)
     ride(w);go(3)
     if night:g.click('#moon');go(4)
-    if how=='foot':g.click('#walk');go(2);a=g.evaluate("()=>Object.keys(app.world.animals)[1]");g.evaluate("a=>app.walk.toAnimal(app.world.animals[a])",a);go(3)
+    if how=='foot' and w=='town':g.click('#walk');go(2);g.evaluate('()=>app.walk.to(0,2)');go(9) # in the middle of the road, by the hand
+    elif how=='foot':g.click('#walk');go(2);a=g.evaluate("()=>Object.keys(app.world.animals)[1]");g.evaluate("a=>app.walk.toAnimal(app.world.animals[a])",a);go(3)
     if how=='map':g.evaluate("()=>{app.map()}");until("app.state==='map'&&!!app.world",20);go(3)
     if how in('focus','feed'):g.evaluate("()=>{app.meet(Object.keys(app.world.animals)[0])}");go(3)
     if how=='feed':g.click('#acts [data-a=f]');until("app.feed.now?.set",10)
@@ -64,8 +65,13 @@ with sync_playwright() as p:
             g.wait_for_timeout(30)
     until("app.bed.phase==='bed'",90 if how!='lost' else 120)
     until("app.world&&app.C&&true",1);go(4);snap('night');until("app.bed.rolling||!!app.sail",25);go(2.5);snap('leaves');go(3);snap('leaves2');n=0;seen=None
-    until("!app.who&&app.bed.level>.06",25);snap('tired');order=[]
-    while True:
+    order=[]
+    if w=='town': # no families: pictures while the shots go by
+        for k in range(30):
+            go(1.9);snap(f'town{k:02d}')
+            if g.evaluate("()=>app.bed.level>.9"):break
+    else:until("!app.who&&app.bed.level>.06",25);snap('tired')
+    while w!='town':
         if not until(f"app.who&&app.who.id!=={seen!r}&&app.who.id!==undefined".replace('None','null'),25,False):break
         seen=g.evaluate("()=>app.who.id");order.append(seen);go(3.6);snap(seen+'-yawns');go(3.2);snap(seen+'-rests')
         if len(order)==len(g.evaluate("()=>Object.values(app.world.animals).filter(a=>!a.lost)")):break

@@ -191,12 +191,13 @@ export async function plays(ctx, w, day) {
     },
     // the end, or the child goes back: covered for a moment, then the view from above. The two are on the platform again
     async stop() { if (!now || now.ends) return; now.ends = true; run++; waits = []; step = null; hide(); hush(); await api.veil(true); if (!api) return; undo?.(); clear(); for (const k of voices) delete snd.buf[k]; voices = []; const id = now.id; now = null; shot = null; box.innerHTML = ''; api.done(id); await api.veil(false); },
+    away() { clear(); }, // both stand at home on the platform at once, whatever they were doing. Only when nobody looks
     close() { w.foot?.drop(); run++; waits = []; goOut(); api = null; now = null; hide(); box.innerHTML = ''; for (const p of pair) if (p.ride) p.ride.leave(p); },
     camera, press, look(dx, dy) { turnBy.t = 0; const wide = shot?.eyes ? 1.2 : .5; turnBy.yaw = clamp(turnBy.yaw + dx * (shot?.eyes ? 1 : -1), -wide, wide); turnBy.pitch = clamp(turnBy.pitch + dy * (shot?.eyes ? 1 : -.5), -.35, .35); },
     // a tap on the picture: the thing of this step, or in the bus a house that goes by
     tap(x, y) { if (step?.find && shelfTap(x, y)) return; if (step?.at) { const a = step.at, p = a.isVector3 ? a : a.root.position.clone().setY(1.5); if (api.hit(x, y, p, a.isVector3 ? 1.3 : 2.8) < 1) return press(step.id); } if (room?.sings != null) { sparkle(); return; } if (step?.id === 'hand' && pair.some(p => api.hit(x, y, V(p.x, 1, p.z), .9) < 1)) return press('hand'); play('pop1', { vol: .4 }); idle = max(idle, step ? HINT - .5 : 0); if (shot !== inBus) { smile(); if (!kid.child && !kid.to && !kid.bus && !kid.ride) kid.wave(1.6, kid.parentHand ? guide.leadSide : -1); } },
     focus: v => w.inside ? v.set(PLOTS[now?.id]?.x || 0, 0, PLOTS[now?.id]?.z || 0) : shot === inBus ? v.copy(coach.root.position) : v.copy(mid()),
-    tick(dt, t) { clock += dt; w.foot?.tick(dt); room?.update(dt, t); const q = waits; waits = []; const me = run; for (let i = 0; i < q.length; i++) { if (me !== run) break; q[i][0]() ? q[i][1]() : waits.push(q[i]); } if (now) return point(dt); if ((rest -= dt) < 0 && !w.foot?.held) { rest = 9 + Math.random() * 8; const p = pair[Math.random() * 2 | 0]; p.p.smile = 1; p.wave(2.2); } }
+    tick(dt, t) { clock += dt; w.foot?.tick(dt); room?.update(dt, t); const q = waits; waits = []; const me = run; for (let i = 0; i < q.length; i++) { if (me !== run) break; q[i][0]() ? q[i][1]() : waits.push(q[i]); } if (now) return point(dt); if ((rest -= dt) < 0 && !w.foot?.held && !L.quiet) { rest = 9 + Math.random() * 8; const p = pair[Math.random() * 2 | 0]; p.p.smile = 1; p.wave(2.2); } }
   };
   // seen from above, the two say what they are there for
   for (const p of pair) w.things.push({ id: 'guide', obj: p.root, at: V(0, .75 * p.K.eye.at[1] * p.scale, 0), r: .62, act: () => { p.p.smile = 1; p.wave(2.4); }, gone: () => !!now || p.ghost });
