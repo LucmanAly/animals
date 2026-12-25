@@ -26,6 +26,10 @@
   "iRock": 140,
   "iCloud": 700
  },
+ "take": {
+  "iSub": ["sea", "subm", 7000],
+  "iProp": ["sea", "prop", 500]
+ },
  "like": {
   "iBarn": "barn",
   "iMill": "mill",

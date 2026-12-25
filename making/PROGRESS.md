@@ -210,3 +210,11 @@ Not checked: a real iPhone.
 - A new place on the ring needs a line in `FREE` in `balloon.js`, on open ground, and a look at the landing.
 - The jungle has about 40,000 triangles left on a balloon ride and 20,000 when one looks round, sideways.
 - Step 8: the sea can use the same way in as the mountain, the `high` branch in `travel` and `enter` in `island/main.js`.
+
+## Step 8, the sea as a stop (24 December 2026, in progress)
+**Plan**
+- Way down: a small yellow submarine. It comes up in the sea in front of the place where the child is, the child sits inside, and it sinks slowly. Bubbles hide the loading, as the cloud does for the balloon. On the map one taps the submarine or its picture.
+- Down there: `sea.js` as it is, with a night of its own, set up for the island in `island/deep.js`. The submarine waits on the sand in the middle and is always in view from above. A tap on it, or the round button, goes back up to any place.
+- Swimming instead of walking: slowly, a little above the sand, inside a ring of rocks and coral, so nobody gets lost.
+- Weight: smaller pictures for the nine sea models, better packed shapes, shorter voice files. Goal: under 7 MB and under 115 MB of pictures.
+- Checks: down and up with every place, five families by tap, by joystick and by feeding, day and night, both ways up, older places.

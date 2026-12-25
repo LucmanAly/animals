@@ -3,7 +3,7 @@ import json,base64,subprocess,hashlib,os,numpy as np,soundfile as sf
 R=32000;rng=np.random.default_rng(4);T=lambda d:np.arange(int(d*R))/R
 from scipy.signal import butter,sosfilt
 bp=lambda x,a,b:sosfilt(butter(2,[a,b],'band',fs=R,output='sos'),x)
-LINES={'i_hi':"Welcome to Animal Island! Where shall we go?",'i_farm':"All aboard! Next stop, the farm!",'i_desert':"All aboard! Next stop, the desert!",'i_savanna':"All aboard! Next stop, the savanna!",'i_jungle':"All aboard! Next stop, the jungle!",'i_ice':"All aboard! Next stop, the ice!",'i_beach':"All aboard! Next stop, the beach!",'i_air':"All aboard! Up to the top of the mountain!",'i_soon':"The train will go there soon!",'i_where':"Where shall we go?",'i_walk':"Let's go for a walk! Tap where you want to go."}
+LINES={'i_hi':"Welcome to Animal Island! Where shall we go?",'i_farm':"All aboard! Next stop, the farm!",'i_desert':"All aboard! Next stop, the desert!",'i_savanna':"All aboard! Next stop, the savanna!",'i_jungle':"All aboard! Next stop, the jungle!",'i_ice':"All aboard! Next stop, the ice!",'i_beach':"All aboard! Next stop, the beach!",'i_air':"All aboard! Up to the top of the mountain!",'i_sea':"All aboard the submarine! Down, down, under the sea!",'i_swim':"Let's go for a swim! Tap where you want to go.",'i_soon':"The train will go there soon!",'i_where':"Where shall we go?",'i_walk':"Let's go for a walk! Tap where you want to go."}
 P={};K=None;os.makedirs('tts/out',exist_ok=True)
 enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 for k,t in LINES.items():
@@ -27,4 +27,6 @@ d=12;t=T(d+2);w=bp(rng.standard_normal(len(t)),140,2400);e=sum(np.exp(-((t-c)/s)
 def burner():
     x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss','0.35','-t','2.1','-i','recordings/air-burner.mp3','-ac','1','-ar',str(R),'-af','highpass=f=70,lowpass=f=6000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float);t=np.arange(len(x))/R;return x*np.minimum(1,t/.18)*np.minimum(1,(t[-1]-t)/.8)
 out('burner',burner(),.5)
+# the submarine: its motor and the bubbles are those of the sea world
+sea=json.load(open('../sound/sea.json'));P['subgo']=sea['motor'];P['subdive']=sea['dive'];P['subup']=sea['splash']
 json.dump(P,open('../sound/island.json','w'),separators=(',\n',':'));print(len(P),'sounds',os.path.getsize('../sound/island.json')>>10,'KB')

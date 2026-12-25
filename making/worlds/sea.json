@@ -1,0 +1,30 @@
+{
+ "title": "Sea",
+ "voice": "40k",
+ "hi": "Welcome to the sea! We are deep under the water. Tap an animal.",
+ "animals": [
+  {"id": "dolphin", "name": "Dolphin", "n": "This is a dolphin.", "s": "Dolphins click and whistle! Listen!", "f": "Dolphins eat fish. Can you feed the dolphin?", "b": "A baby dolphin is called a calf.", "x": "Dolphins are very clever. Watch this trick!"},
+  {"id": "whale", "name": "Whale", "n": "This is a whale. Whales are the biggest animals in the world.", "s": "Whales sing long songs. Listen!", "f": "This whale eats tiny shrimp, called krill. Can you feed the whale?", "b": "A baby whale is called a calf.", "x": "Whales breathe air, just like you. Up it goes to take a breath!"},
+  {"id": "shark", "name": "Shark", "n": "This is a shark. A shark is a big fish.", "s": "Sharks have no voice. They swim very quietly. Shhh!", "f": "Sharks eat fish. Can you feed the shark?", "b": "A baby shark is called a pup.", "x": "Sharks have lots of teeth. When one falls out, a new one grows!"},
+  {"id": "octopus", "name": "Octopus", "n": "This is an octopus. It has eight arms.", "s": "An octopus has no voice. It just makes bubbles. Listen!", "f": "Octopuses eat crabs and shrimp. Can you feed the octopus?", "b": "Baby octopuses are tiny, like a grain of rice.", "x": "An octopus can change its color! Look!"},
+  {"id": "turtle", "name": "Sea turtle", "n": "This is a sea turtle.", "s": "Sea turtles are very quiet. Listen to the water.", "f": "This turtle eats sea grass. Can you feed the turtle?", "b": "A baby turtle is called a hatchling. It comes out of an egg!", "x": "A turtle has a hard shell. It keeps the turtle safe!"}
+ ],
+ "things": {
+  "wreck": ["Sunken ship", "An old ship! It sank a long, long time ago. Now fish live in it."],
+  "chest": ["Treasure", "A treasure chest! What is inside? Gold!"],
+  "clam": ["Giant clam", "This is a giant clam. It lives in a shell."],
+  "coral": ["Coral", "This is coral. Coral looks like a plant, but it is made by tiny animals."],
+  "kelp": ["Seaweed", "This is seaweed. It grows tall, up to the light."],
+  "anem": ["Sea anemone", "A sea anemone. It waves in the water."],
+  "subm": ["Submarine", "A little submarine! People ride in it, to see the deep sea."],
+  "fish": ["Little fish", "So many little fish! They swim together to stay safe."],
+  "seahorse": ["Sea horse", "This is a sea horse. It holds on with its curly tail."],
+  "jelly": ["Jellyfish", "This is a jellyfish. Look, but do not touch!"],
+  "crab": ["Crab", "This is a crab. It walks sideways!"],
+  "reef": ["Angelfish", "This is an angel fish. It has pretty stripes."]
+ },
+ "extra": {},
+ "keep": ["whale", "dolphin", "octopus", "shark", "turtle", "chestopen", "ink", "pearl", "motor", "plop", "splash", "amb_sea", "dive"],
+ "models": ["dolphin", "whale", "shark", "octopus", "turtle", "seahorse", "jelly", "crab", "reef"],
+ "clips": {}
+}

@@ -15,6 +15,7 @@ export const EYE = 1.2, BODY = .42, SHY = .85, SPEED = 3.1, LENS = { tall: 66, w
 // front: an animal in a tree is only met from this side (0 = from the sea side), where nothing hides it
 // sight: spots that should be in view too while the activities are open (the ostrich runs a round there, and palms stand near)
 // stand: where to stand for a thing that is only nice from one side (the tent is open in front)
+// swim: the child does not walk but swims, this far above the ground. speed: other than walking
 // gate: opens by itself. swing: doors that move, and the angles they pass; the child stays clear of all of them
 export const WALKS = {
   farm: { start: [1.2, 12.2, PI + .12], soft: ['reed', 'lily0', 'lily1', 'cabbage', 'carrot'], gate: 'gate', swing: { barndoor: [.18, .7, 1.2, 1.9] } },
@@ -22,7 +23,8 @@ export const WALKS = {
   savanna: { start: [-2.5, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1'], reach: { hippo: 5 } },
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] },
-  air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] } // the balloon stands there
+  air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
+  sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9 }
 };
 
 // ---------- the map of squares
@@ -45,13 +47,13 @@ function distances(taken) {
 // api: what walk.js needs from main.js { cam, state(), meet(animal), fire(thing), train(), distance(animal) }
 export function walker(api) {
   const me = { x: 0, z: 0, yaw: PI, pitch: -.05, v: 0, y: 0, step: 0 }, stick = { x: 0, y: 0 }, keys = {}; let w = null, name = '', D = null, solid = null, ok = null, movers = [], gate = null, meshes = [], ring = null, goal = null, path = null, hand = 0, glide = 1, from = null, now = 0, rest = new Map();
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const pace = () => WALKS[name].speed || SPEED, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const W = { on: false, base: 0, me, stick, can: n => !!WALKS[n], get goal() { return goal; }, get path() { return path; }, get map() { return { D, ok, solid }; }, get gate() { return gate; } };
 
   // what is under the feet: the ground, the top of the water, or a bridge
   const onBridge = (x, z, side = 0) => { for (const b of w.bridges || []) { const [d, a] = b.at(x, z); if (d > -.1 && d < b.len + .1 && abs(a) < b.half + side) return b.y(d); } return null; };
   const level = (x, z) => { let y = w.H(x, z); for (const q of w.waters) if (q.position.y > y && hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x) y = q.position.y; return y; };
-  W.floor = (x, z) => w ? onBridge(x, z) ?? level(x, z) : 0;
+  W.floor = (x, z) => w ? onBridge(x, z) ?? level(x, z) + (WALKS[name]?.swim || 0) : 0;
 
   // ---- read the scenery
   function study(world, geo, isl) {
@@ -71,7 +73,7 @@ export function walker(api) {
     ring = new T.Group(); const m = new T.Mesh(new T.TorusGeometry(.40, .055, 10, 44).rotateX(PI / 2), new T.MeshBasicMaterial({ color: '#ffd23f' })), dot = new T.Mesh(new T.SphereGeometry(.11, 16, 10), m.material); dot.scale.y = .5; ring.add(m, dot); ring.visible = false; w.scene.add(ring);
   }
   function mover(o) { const B = new T.Box3(), q = new T.Box3(), inv = o.matrixWorld.clone().invert(), m = new T.Matrix4(); o.traverse(c => { if (!c.isMesh) return; c.geometry.computeBoundingBox(); B.union(q.copy(c.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, c.matrixWorld))); }); movers.push({ o, r: (B.max.x - B.min.x) * .46 * o.scale.x, z0: B.min.z * o.scale.x, z1: B.max.z * o.scale.x }); }
-  const up = b => b.still && b.pos.y > w.H(b.x, b.z) + .8; // in a tree: a child walks under it
+  const up = b => b.still && b.pos.y > w.H(b.x, b.z) + .8 || WALKS[name].swim && b.pos.y - .5 * b.scale > w.H(b.x, b.z) + 2.1; // in a tree, or high in the water: a child goes under it
   // everything that moves, as a rounded bar from (ax, az) to (bx, bz), r thick
   function bars(but) { const L = [], add = (x, z, yaw, z0, z1, r, b) => { const s = sin(yaw), c = cos(yaw), a = min(z0 + r, 0), e = max(z1 - r, 0); L.push({ ax: x + s * a, az: z + c * a, bx: x + s * e, bz: z + c * e, r, b, pad: b && b.scale < .7 ? BODY : SHY }); }; for (const b of api.beasts()) if (b !== but && b.shape && !up(b)) add(b.x, b.z, b.yaw, b.shape.z0 * b.scale, b.shape.z1 * b.scale, b.shape.r * b.scale, b); for (const m of movers) add(m.o.position.x, m.o.position.z, m.o.rotation.y, m.z0, m.z1, m.r, null); return L; }
   const near = (x, z, q) => { const dx = q.bx - q.ax, dz = q.bz - q.az, t = clamp(((x - q.ax) * dx + (z - q.az) * dz) / (dx * dx + dz * dz || 1)), ex = x - q.ax - dx * t, ez = z - q.az - dz * t, d = hypot(ex, ez) || .001; return { d: d - q.r, nx: ex / d, nz: ez / d }; };
@@ -98,7 +100,7 @@ export function walker(api) {
   function release() { const b = goal?.beast; if (b && goal.kind === 'animal' && !goal.a.trick && api.state() === 'walk') { b.held = false; b.face = null; b.timer = 1.5; } }
   // the spot to walk to: the thing itself, or for an animal in a tree a spot in front of it
   const front = a => WALKS[name].front?.[a.id], stand = g => g.kind === 'thing' ? WALKS[name].stand?.[g.thing.id] : null, aim = g => { if (stand(g)) return stand(g); const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
-  function head(g) { release(); goal = g; g.t = 0; g.stuck = 0; g.last = [me.x, me.z]; path = plan(...aim(g), g.beast); if (!path) { release(); goal = null; ring.visible = false; return; } path.i = 0; hand = 0; ring.visible = g.kind !== 'animal'; if (ring.visible) { const e = g.kind === 'spot' && path ? path[path.length - 1] : [g.x, g.z]; if (g.kind === 'spot') { g.x = e[0]; g.z = e[1]; } ring.position.set(e[0], W.floor(e[0], e[1]) + .1, e[1]); if (g.kind === 'thing') ring.visible = false; } }
+  function head(g) { release(); goal = g; g.t = 0; g.stuck = 0; g.last = [me.x, me.z]; path = plan(...aim(g), g.beast); if (!path) { release(); goal = null; ring.visible = false; return; } path.i = 0; hand = 0; ring.visible = g.kind !== 'animal'; if (ring.visible) { const e = g.kind === 'spot' && path ? path[path.length - 1] : [g.x, g.z]; if (g.kind === 'spot') { g.x = e[0]; g.z = e[1]; } ring.position.set(e[0], W.floor(e[0], e[1]) + .1 - (WALKS[name].swim || 0), e[1]); if (g.kind === 'thing') ring.visible = false; } }
   W.stop = () => { release(); goal = path = null; if (ring) ring.visible = false; };
   W.to = (x, z) => head({ kind: 'spot', x, z });
   W.toAnimal = (a, beast = a.beast) => { if (!a.trick) { beast.stopGo?.(); beast.held = true; beast.mode = 'stand'; } head({ kind: 'animal', a, beast, x: beast.x, z: beast.z }); };
@@ -123,12 +125,12 @@ export function walker(api) {
   W.tick = dt => {
     now += dt; if (!w) return; if (gate) { const mx = gate.x + cos(gate.a) * gate.len / 2, mz = gate.z - sin(gate.a) * gate.len / 2, open = W.on && hypot(me.x - mx, me.z - mz) < 2.9 ? 1 : 0; if (open !== gate.want) { gate.want = open; if (W.on) play(open ? 'swish3' : 'snap', { vol: .4 }); } gate.k += clamp(gate.want - gate.k, -dt * 1.2, dt * 1.8); gate.o.rotation.y = gate.a + 2.92 * ease(0, 1, gate.k); }
     if (!W.on || api.state() !== 'walk') return; const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0), sx = clamp(stick.x + kx, -1, 1), sy = clamp(stick.y + ky, -1, 1), push = hypot(sx, sy) > .12; let vx = 0, vz = 0, want = 0;
-    if (push) { if (goal) W.stop(); me.yaw -= sx * abs(sx) * 2.1 * dt; want = -sy * (sy < 0 ? SPEED : SPEED * .5); vx = sin(me.yaw); vz = cos(me.yaw); }
+    if (push) { if (goal) W.stop(); me.yaw -= sx * abs(sx) * 2.1 * dt; want = -sy * (sy < 0 ? pace() : pace() * .5); vx = sin(me.yaw); vz = cos(me.yaw); }
     else if (goal && path) {
       const g = goal; if (g.beast) { g.x = g.beast.x; g.z = g.beast.z; } else if (g.thing?.obj) { g.x = g.thing.obj.position.x; g.z = g.thing.obj.position.z; }
       if ((g.t += dt) > .8) { g.t = 0; const m = hypot(me.x - g.last[0], me.z - g.last[1]); g.last = [me.x, me.z]; g.stuck = m < .12 && abs(turn(me.yaw, g.way ?? me.yaw)) < .8 ? g.stuck + 1 : 0; path = plan(...aim(g), g.beast) || path; path.i ??= 0; }
       let i = path.i; while (i < path.length - 1 && hypot(path[i][0] - me.x, path[i][1] - me.z) < .35) i++; for (let j = min(path.length - 1, i + 24); j > i; j--) if (free(me.x, me.z, ...path[j]) && open(...path[j])) { i = j; break; } path.i = i;
-      const e = path[path.length - 1], left = length(), dx = path[i][0] - me.x, dz = path[i][1] - me.z, d = hypot(dx, dz) || 1; g.way = left > .5 ? atan2(dx, dz) : g.kind === 'spot' ? me.yaw : atan2(g.x - me.x, g.z - me.z); vx = dx / d; vz = dz / d; want = min(SPEED, .5 + left * 2.2) * (abs(turn(me.yaw, g.way)) > 1 ? .3 : 1);
+      const e = path[path.length - 1], left = length(), dx = path[i][0] - me.x, dz = path[i][1] - me.z, d = hypot(dx, dz) || 1; g.way = left > .5 ? atan2(dx, dz) : g.kind === 'spot' ? me.yaw : atan2(g.x - me.x, g.z - me.z); vx = dx / d; vz = dz / d; want = min(pace(), .5 + left * 2.2) * (abs(turn(me.yaw, g.way)) > 1 ? .3 : 1);
       const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && !stand(g) && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g); if (close) g.way = atan2(g.x - me.x, g.z - me.z); // near enough: turn to it, not along the way round it
       if (now - hand > 1.4 || !hand) me.yaw += clamp(turn(me.yaw, g.way) * (1 - exp(-dt * 4)), -2.6 * dt, 2.6 * dt);
       const there = hypot(e[0] - me.x, e[1] - me.z) < .22;
@@ -153,7 +155,7 @@ export function walker(api) {
   }
 
   // ---- the camera, written the way main.js keeps it: a spot to look at, a distance and two angles
-  W.camera = (C, dt) => { const d = 4, p = me.pitch, e = me.y + EYE + (calm ? 0 : .022 * sin(me.step * 4.6) * clamp(abs(me.v) / SPEED)), G = { x: me.x + sin(me.yaw) * cos(p) * d, y: e + sin(p) * d, z: me.z + cos(me.yaw) * cos(p) * d, d, yaw: me.yaw + PI, p: -p }; glide = min(1, glide + dt / 1.5); if (glide < 1) { const k = ease(0, 1, glide); G.yaw = from.yaw + turn(from.yaw, G.yaw); for (const n in G) C[n] = lerp(from[n], G[n], k); } else Object.assign(C, G); };
+  W.camera = (C, dt) => { const d = 4, p = me.pitch, e = me.y + EYE + (calm ? 0 : WALKS[name].swim ? .055 * sin(now * 1.1) : .022 * sin(me.step * 4.6) * clamp(abs(me.v) / SPEED)), G = { x: me.x + sin(me.yaw) * cos(p) * d, y: e + sin(p) * d, z: me.z + cos(me.yaw) * cos(p) * d, d, yaw: me.yaw + PI, p: -p }; glide = min(1, glide + dt / 1.5); if (glide < 1) { const k = ease(0, 1, glide); G.yaw = from.yaw + turn(from.yaw, G.yaw); for (const n in G) C[n] = lerp(from[n], G[n], k); } else Object.assign(C, G); };
 
   // ---- a finger on the picture: what is there?
   const ray = new T.Raycaster(), v2 = new T.Vector2(); W.pick = (nx, ny) => {

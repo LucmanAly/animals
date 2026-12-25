@@ -46,7 +46,7 @@ elif cmd=='bake':
         if len(a)<3 or n in a[2].split(','):
             print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085)),'EVEN':'1' if o.get('even') else ''}).strip().split('\n')[-2],flush=True)
 elif cmd=='scenery':
-    build('env');os.makedirs('rawe',exist_ok=True);s=spec(a[1]);k=s.get('like',{});run(['./env',','.join(sorted({k.get(n,n) for n in s['scenery']})),'rawe']);print(run(['node','src/packEnv.mjs',a[1]]).strip())
+    build('env');os.makedirs('rawe',exist_ok=True);s=spec(a[1]);k=s.get('like',{});run(['./env',','.join(sorted({k.get(n,n) for n in s['scenery']})),'rawe']);print(run(['node','src/packEnv.mjs',a[1]]).strip());print(run(['node','src/lighten.mjs','take',a[1]]).strip()) if s.get('take') else 0
 elif cmd=='sound':
     import numpy as np,soundfile as sf;R=32000;s=spec(a[1]);w=a[1];P={};K=[None];os.makedirs('tts/out',exist_ok=True)
     enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()
@@ -65,6 +65,7 @@ elif cmd=='sound':
         if lo:y=x[:-m].copy();t=np.linspace(0,1,m);y[:m]=y[:m]*np.sqrt(t)+x[-m:]*np.sqrt(1-t);x=y
         else:x[:640]*=np.linspace(0,1,640);x[-m:]*=np.linspace(1,0,m)
         sf.write('out/c.wav',x,R);run('ffmpeg -y -loglevel error -i out/c.wav -b:a 56k out/c.mp3');P[n]=enc('out/c.mp3')
+    if s.get('keep'):old=json.load(open(f'../sound/{w}.json'));P.update({k:old[k] for k in s['keep']}) # recordings that are only in the pack, not in recordings/
     P[w+'_hi']=say(s['hi'])
     for q in s['animals']:
         for k in 'nsfbx':P[q['id']+'_'+k]=say(q[k])

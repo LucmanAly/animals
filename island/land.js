@@ -11,7 +11,7 @@ export const toIsland = (i, x, z) => { const a = angle(i), c = cos(a), s = sin(a
 
 // ---------- the shape of the land
 const h1 = (x, z) => { const q = sin(x * 127.1 + z * 311.7) * 43758.5453; return q - Math.floor(q); }, n2 = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let a = x - i, b = z - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return lerp(lerp(h1(i, j), h1(i + 1, j), a), lerp(h1(i, j + 1), h1(i + 1, j + 1), a), b); }, fb = (x, z) => n2(x, z) * .55 + n2(x * 2.1 + 5, z * 2.1) * .3 + n2(x * 4.3, z * 4.3 + 9) * .15;
-const coast = t => 95 + 2.6 * sin(3 * t + 1) + 1.8 * sin(5 * t + .4) + 1.1 * sin(11 * t + 2);
+export const coast = t => 95 + 2.6 * sin(3 * t + 1) + 1.8 * sin(5 * t + .4) + 1.1 * sin(11 * t + 2);
 const spur = (x, z, q) => { let h = 0; for (const m of mids) { const s = sin(m), c = cos(m), al = x * s + z * c, ac = x * c - z * s; if (al < 0) continue; h = max(h, exp(-((ac / 5.4) ** 2)) * ease(14, 30, q) * (1 - ease(82, 92, q)) * (5.2 + 4.5 * n2(x * .22, z * .22))); } return h; };
 export function height(x, z) {
   const q = hypot(x, z), t = atan2(x, z), n = fb(x * .09 + 20, z * .09 + 20); let y = .05 + (n - .5) * .9;
