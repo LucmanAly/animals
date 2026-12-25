@@ -13,7 +13,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 4 | Desert sounds, food, activities | done |
 | 5 | Desert: train, walking, night, full check | done, check point 2 |
 | 7 | Air on the mountain top | done |
-| 8 | Sea as a stop | |
+| 8 | Sea as a stop | done |
 | T1 | Town: ground, roads, outsides of the buildings | |
 | T2 | Town: people | |
 | T3 | Town: vehicles | |
@@ -211,7 +211,7 @@ Not checked: a real iPhone.
 - The jungle has about 40,000 triangles left on a balloon ride and 20,000 when one looks round, sideways.
 - Step 8: the sea can use the same way in as the mountain, the `high` branch in `travel` and `enter` in `island/main.js`.
 
-## Step 8, the sea as a stop (24 December 2026, game commit GAME)
+## Step 8, the sea as a stop (24 December 2026, game commit 65bd612)
 **Done**
 - A small yellow submarine (`island/submarine.js`) goes from the shore of every place, and from the mountain, to the bottom of the sea and back. It comes up in front of the place, the child sits inside under the glass, it sinks slowly past the old ship and stops on the sand. Bubbles hide the loading. On the map one taps the submarine or its picture.
 - The sea on the island (`island/deep.js`): `sea.js` with a night, the submarine always in view from above with its lamp on at night, and a tap on it or on the round button shows all places to go back to.
