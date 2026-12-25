@@ -10,8 +10,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 1 | Bigger island: a sixth place, the desert, between farm and savanna | done |
 | 2 | Desert scenery | done |
 | 3 | Desert animals and babies | done |
-| 4 | Desert sounds, food, activities | next |
-| 5 | Desert: train, walking, night, full check | check point 2 |
+| 4 | Desert sounds, food, activities | done |
+| 5 | Desert: train, walking, night, full check | next, check point 2 |
 | 7 | Air on the mountain top | |
 | 8 | Sea as a stop | |
 | T1 | Town: ground, roads, outsides of the buildings | |
@@ -133,3 +133,28 @@ Not checked: a real iPhone.
 - Step 4, tortoise into its shell (tried, it works), in `b.pose`: neck bone z -.40, head z -.10 and a touch lower, whole body down by .24 times its size, the four legs scaled to .62 with x times .72, y +.06, z times .80.
 - Step 4, meerkats: one on guard stays upright, the others in `w.extras` can go into the burrow. The burrow itself is still to be made.
 - Step 5: run `feedtest.py desert` in all views once more after walking is switched on.
+
+## Step 4, desert sounds, food, activities (24 December 2026, game commit 13139b7)
+**Done**
+- 25 new spoken lines, five foods (thorny twig, dates, beetle, grass with seeds, leaves with a flower), 15 button pictures.
+- Special moves: the camel walks to the water and drinks; the fennec fans its ears, warm air floats up and a round picture shows the small-eared arctic fox; one meerkat calls and the others pop into a burrow (new, behind them); the ostrich runs two rounds; the tortoise and hatchling pull into their shells.
+- Real recordings: camel, fennec, meerkat, ostrich snort, tortoise honk, water splash. Each page was opened, credits are in `index.html` and `island/index.html`, the files in `making/recordings/desert-*`.
+- `aw.py`: `voice` (smaller voice lines) and `again` (a very short call, played twice).
+- Scenery moved a little: one date palm, one young palm and one flower patch, which stood before the camera. A long neck in front of the animal we look at is hidden.
+
+**Measured**
+- `aw.py test desert`: OK for all five, 31 things tapped, all with a line. The only error is the missing `pic/desert.webp` (step 5).
+- `feedtest.py`: every parent and baby fed by tap and by drag, main game and island from above, 390x844 and 844x390.
+- To load, not compressed: 6,939,503 bytes (limit 7 MB). Most triangles seen on the island: 761,872 upright, 841,577 sideways.
+- Textures on the map 8 before and 8 after. The step adds no lasting picture; the small arctic fox picture is let go after the move. So about 105 MB of picture memory, as in step 3 (not counted again).
+- Farm, savanna, jungle and ice open on the island, no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the sounds: they were chosen by their pages and by pictures of the sound, and their loudness was measured.
+- No free recording of the deep call of the ostrich was found, so it snorts. The credits say so.
+- On foot nothing is tested: walking in the desert is switched on in step 5.
+
+**For later steps**
+- Step 5: only about 60 KB is left to load in the desert. The cover picture is not in this number, but keep it small.
+- Step 5: look at the ostrich run, the camel at the water and the burrow on foot, and run `feedtest.py desert foot` both ways up.

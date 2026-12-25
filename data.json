@@ -51,7 +51,7 @@
   "owl": 324372,
   "eagle": 432514,
   "larva": 122262,
-  "desert": 944795,
+  "desert": 1157232,
   "tortoise": 635129,
   "camelcalf": 291722,
   "mpup": 290717,
@@ -70,7 +70,7 @@
   "ice": 6089310,
   "jungle": 6396224,
   "air": 4725518,
-  "desert": 6216738
+  "desert": 6939503
  },
  "labels": {
   "berg": "Iceberg",
@@ -297,7 +297,28 @@
   },
   "desert": {
    "title": "Desert",
-   "animals": []
+   "animals": [
+    {
+     "id": "camel",
+     "name": "Camel"
+    },
+    {
+     "id": "fennec",
+     "name": "Fennec fox"
+    },
+    {
+     "id": "meerkat",
+     "name": "Meerkat"
+    },
+    {
+     "id": "ostrich",
+     "name": "Ostrich"
+    },
+    {
+     "id": "tortoise",
+     "name": "Tortoise"
+    }
+   ]
   }
  }
 }
