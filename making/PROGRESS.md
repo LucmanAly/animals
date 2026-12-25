@@ -25,7 +25,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T7 | Town: school and school bus | done |
 | T8 | Town: train, walking, night, full check | done, check point 3 |
 | T10 | Town: home | done |
-| T11 | Town: hospital and ambulance | |
+| T11 | Town: hospital and ambulance | done |
 | T12 | Town: fire station, fire truck, full check | check point 4 |
 | S1 | Beach scenery | |
 | S2 | Beach animals and babies | |
@@ -569,3 +569,36 @@ Not checked: a real iPhone.
 **For later steps**
 - T11, T12: `cab()` in `day.js` for the vehicle of the game, `shell()` and `walls()` in `room.js` for the rooms.
 - T11, T12: five round buttons fit upright (67 pixels each at 390 wide). With six or seven they become smaller than a small finger likes: a second row is needed. All seven games in one visit will load about 9 MB; one could forget the voice of a game when it is over.
+
+## Step T11, the hospital and the ambulance (25 December 2026, game commit 9f060e9)
+**Done**
+- `island/hospital.js` (one bright room), the game `hospital` in `island/plays.js`, an ambulance only for this game in `island/day.js` (`day.help`). How it works: `ISLAND.md`, "The games of the town".
+- The routine: a knee hurts, tell a grown-up, the ambulance comes, belts on, hear the heart, clean the knee and put a bandage with a star on it, three hops, thank you, home in the family car. It ends at the door of the house with one line that compares with animals (the elephant).
+- No blood, nobody lies down or is badly hurt: the knee has a small pink spot.
+- The siren is short and soft. A round button turns it off; the choice is kept.
+- The hospital's door no longer says "Opening soon!". The fire station still does, until T12.
+- 24 new spoken lines. Two real recordings (CC0, credited): a siren and a heartbeat.
+- Six round buttons: upright they stand in two rows.
+- Mended on the way: in the home game (T10) the back door of the family car looked open while it drove.
+
+**Measured**
+- The game runs from start to end at 390x844 and 844x390, day and night, when nobody taps, and once with the real voice on the clock of the computer. Length: about 2 to 3 minutes, at most 4 minutes 40 when nobody taps.
+- Triangles: at most 710,731 in the town, sideways at night. This is the new highest of the town (before: 698,000). Limit 1.1 million.
+- To load, not compressed: the town 6.14 MB, this game 0.62 MB more, only when it begins. **The town with only this game: 6.8 MB. All six games in one visit: 8.7 MB, over 7.** Each game alone stays under 7. (Without the eight pictures of the places, 0.84 MB, which belong to the map.)
+- Leaving frees the memory (`shoptest.py hospital`): the room is gone each time, also when stopped inside; the shapes and pictures do not grow over three visits; 6 to 7 pictures on the map as before.
+- Random runs: 50 simulated minutes with only this game (35 hurried), 35 with all games, 20 with all games and the child on foot: nobody through a wall, a person or a vehicle, no jam, no errors.
+- The other five games run from start to end; bedtime in the town from above, on foot and from the map; all older places, the map and the main game open with no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the siren, the heartbeat and the 24 lines. They were chosen by their descriptions and numbers.
+- All six games in one visit are above 7 MB together, see above.
+- Sideways, the top of the grown-up's head is cut off in the ambulance and the nurse's head while the bandage goes on.
+- Found in the hard run on foot (`daytest.py 20 foot road`, over the crossing more than 40 times in 20 minutes), and **also in the code of T10, so not from this step**: cars waited 1 to 2 minutes (3 of 3 runs now, 3 of 6 runs of T10), because the light turned red for them again and again; they drove on afterwards. And for about a second the child stood partly inside the grown-up or a grandparent at the kerb (2 of 3 runs now, 1 of 6 runs of T10). Nobody was on the road without the hand and the red light for cars. Left as it is.
+
+**For T12 (fire station and the full check)**
+- Loading: the town is at 6.14 MB, so a game with more than 0.85 MB would break the limit alone. Seven games in one visit will come to about 9.3 MB (a guess: 0.6 for the fire game). `stop()` already lets the voice go from memory; what is loaded in one visit still adds up. Decide there whether the limit is for one game or for a whole visit. Ways to save: lines of the voice in lower quality, or sounds that two games share only once.
+- Triangles: about 390,000 are free in the town.
+- The two faults of the crossing above: a longest wait for cars before the light turns red again, and more room for the hand at the kerb.
+- For the fire truck: `cab()` with `hide()`, `load`, `slam`, `buckle`, `inCar`, `chase`, and `horn()` for the siren with its button. Take away the `soon` of the fire station in `town.js`; then nothing uses `soon` there any more.
+- Seven round buttons stand as four and three upright. Not looked at yet.
