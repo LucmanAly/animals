@@ -1,12 +1,12 @@
 // The beach: a bay with waves that roll up the sand and back, a rock pool, a sandcastle, a sailing boat at a jetty, coconut palms and a lighthouse.
-// No animals yet. SPOTS keeps their places free.
+// Five families live here: sea lion, flamingo (a small flock, in the shallow water), pelican, crab and hermit crab, each on its place in SPOTS.
 import * as T from 'three';
 import { U, paint, ground, many, pond, seed, r, rr, clamp, lerp, ease, wait, play } from './core.js';
-import { outdoors } from './land.js';
+import { outdoors, stand } from './land.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, exp, floor } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
 const BAY = [-1.5, -12.2, 15.4, 8.8], LEVEL = -.34, LIGHT = [11.6, -9.4], JETTY = [-8.4, -2.7, .10], CASTLE = [-7.7, 4.4], POOL = [9.0, 2.4], SHADE = [12.0, 8.0], BOAT = [-5.6, -9.2];
-// free places: [x, z, how much room]. Two at the edge of the water and one in it, two on the sand in front
+// the places of the animals: [x, z, how much room]. Two at the edge of the water and one in it, two on the sand in front
 export const SPOTS = { sealion: [5.0, -2.2, 2.6], flamingo: [-3.4, -4.6, 2.4], pelican: [-12.2, .6, 2.2], crab: [-2.4, 3.6, 2.0], hermit: [4.0, 7.4, 2.0] };
 
 // ---------- the shape of the land
@@ -155,6 +155,21 @@ export async function build(ctx) {
   T_('umbrella', local(shade, 0, 2.6, 0), 1.6, () => { if (now() - last.shade < 4) return; last.shade = now(); play('swish2'); wait(2100).then(() => play('pop2')); });
   T_('beachBall', V(0, 0, 0), .8, () => { if (now() - last.ball < 5.4) return; last.ball = now(); play('boing1', { vol: .7 }); }, ball);
 
+  // ---- animals
+  const mk = stand(ctx, w, H), A = {}, at = k => ({ x: SPOTS[k][0], z: SPOTS[k][1] }), far = (x, z, a, b, q) => hypot(x - a, z - b) > q;
+  // where they may go: not into the deep water, the castle, the pool, the umbrella and the lighthouse
+  const open = (x, z, q) => z < 12.4 && far(x, z, CASTLE[0], CASTLE[1], 2.3 + q) && far(x, z, CASTLE[0] + 2.75, CASTLE[1] + 1.15, .5 + q) && far(x, z, POOL[0], POOL[1], 2.2 + q) && far(x, z, SHADE[0], SHADE[1], 2.2 + q) && far(x, z, LIGHT[0], LIGHT[1], 3.4 + q) && far(x, z, ball0.x, ball0.z, .8 + q) && far(x, z, 6.6, 1.2, .5 + q) && far(x, z, 9.6, -2.2, 1.3 + q) && !(abs(x - JETTY[0]) < 1.4 + q && z < JETTY[1] + 1 + q);
+  const roam = (b, lo, hi = 99, q = .3) => { b.free = (x, z) => { const d = shore(x, z); return d > lo && d < hi && open(x, z, q); }; };
+  A.sealion = await mk('sealion', { ...at('sealion'), yaw: -.45, size: 1.04, home: 1.1, baby: 'slpup', bs: .56, bh: 1.12, ka: 2.0 });
+  A.flamingo = await mk('flamingo', { ...at('flamingo'), yaw: .6, size: .98, home: 1.1, baby: 'fchick', bs: .56, ka: -.5 });
+  A.pelican = await mk('pelican', { ...at('pelican'), yaw: .7, size: .98, home: 1.2, baby: 'pechick', bs: .58, bh: 1.08 });
+  A.redcrab = await mk('redcrab', { ...at('crab'), yaw: .3, size: .74, home: 1.5, baby: 'ycrab', bs: .40, bh: 1.10, ka: -1.6 });
+  A.hermit = await mk('hermit', { ...at('hermit'), yaw: -.4, size: .74, home: 1.1, baby: 'yhermit', bs: .42, bh: 1.10 });
+  for (const [dx, dz, s, y] of [[-2.5, -1.3, .92, .9], [1.7, -2.0, .95, -.5]]) { const p = await mk('flamingo', { x: SPOTS.flamingo[0] + dx, z: SPOTS.flamingo[1] + dz, yaw: y, size: s, home: .7 }); w.extras.push(p.beast); }
+  for (const b of [A.flamingo.beast, ...w.extras]) roam(b, -3.4, -.5); for (const b of A.flamingo.kids) roam(b, -1.15, 1.6); for (const b of [A.sealion.beast, ...A.sealion.kids]) roam(b, .25, 4.4); for (const k of ['pelican', 'redcrab', 'hermit']) for (const b of [A[k].beast, ...A[k].kids]) roam(b, .9, 99, .1);
+  // a hermit crab carries its house: a shell of its own, so that it can move to another one
+  for (const [b, n] of [[A.hermit.beast, 'sHome0'], [A.hermit.kids[0], 'sHome1']]) { b.shell = mesh(geo[n]); b.shell.frustumCulled = false; b.b.house.add(b.shell); }
+
   // a coconut falls, jumps once and rolls a little. After a while it is gone
   const nut = mesh(geo.sCoco); nut.visible = false; scene.add(nut); let fall = null; const drop = (c, a) => { fall = { t0: now(), x: c.x + .3 * cos(a), z: c.z + .5, y: c.y - .2, hits: 0 }; };
   const G = 9, TRIPS = 26;
@@ -175,5 +190,5 @@ export async function build(ctx) {
   const starS = [...stars, ...poolStars].map(o => o.scale.x);
   // where a child on foot cannot go: deep water, the pole of the umbrella, the railway and the outside. The feet may get wet
   const edge = (x, z) => hypot(x * .85, z) > 20.5 || hypot(x, z + 61) > 75.3 || shore(x, z) < -1.2 || hypot(x - SHADE[0], z - SHADE[1]) < .3;
-  return Object.assign(w, { animals: {}, H, shore, edge, view: { at: V(0, 1.7, -2.4), dist: 26, tall: 33, pitch: .27, up: .12, rise: 2.2, x: [-12, 13], z: [-7, 3] }, amb: 'amb_beach', morning: 'star1' });
+  return Object.assign(w, { animals: A, H, shore, edge, view: { at: V(0, 1.7, -2.4), dist: 26, tall: 33, pitch: .27, up: .12, rise: 2.2, x: [-12, 13], z: [-7, 3] }, amb: 'amb_beach', morning: 'star1' });
 }

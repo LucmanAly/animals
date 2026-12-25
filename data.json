@@ -67,7 +67,17 @@
   "guest-tiger": 284130,
   "guest-sheep": 253630,
   "town": 34087,
-  "beach": 1265511
+  "beach": 1101817,
+  "sealion": 346348,
+  "pelican": 453476,
+  "flamingo": 392557,
+  "fchick": 250639,
+  "redcrab": 371836,
+  "pechick": 278172,
+  "ycrab": 221542,
+  "yhermit": 178892,
+  "hermit": 287055,
+  "slpup": 242018
  },
  "total": {
   "farm": 6754942,
@@ -78,7 +88,7 @@
   "air": 4725518,
   "desert": 6048275,
   "town": 1816721,
-  "beach": 2287989
+  "beach": 5146830
  },
  "labels": {
   "berg": "Iceberg",
