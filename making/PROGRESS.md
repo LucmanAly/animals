@@ -297,7 +297,7 @@ Not checked: a real iPhone.
 - The jungle has 8,000 triangles left at bedtime. Nothing more may be added there.
 - Ideas: a soft lullaby, or a place where a grown-up sets the time.
 
-## Step T1, town: ground, roads, outsides of the buildings (25 December 2026, game commit GAMEHASH)
+## Step T1, town: ground, roads, outsides of the buildings (25 December 2026, game commit 3bf4b05)
 **The place, checked first with simple boxes**
 - The idea of a bridge with its own train stop works. The town does not fit on the ring, so it stands on its own small island, and its railway is a circle of its own over a stone bridge, seen on the map between ice and farm. Every ride there and back was tried: train, balloon and submarine.
 - It is not open yet: a tap on it on the map says "The train will go there soon!". Open it with `app.travel('town')` and `?test=1`. Step T8 opens it.
