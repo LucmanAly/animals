@@ -15,7 +15,7 @@ export const START = [-.9, 13.6, PI + .1];
 // the map of squares for walk.js: the one the people of the town use, but without the road and without the places where the vehicles stand
 export function grid(P, w, solids) {
   const inside = (x, z) => { for (const [n, X, h] of [['fire', HALL[0], 1.75], ['fire', HALL[1], 1.75], ['hospital', -4.75, 1.75]]) { const p = PLOTS[n], c = cos(p.a), s = sin(p.a), dx = x - p.x, dz = z - p.z; if (abs(dx * c - dz * s - X) < h && dx * s + dz * c < .3) return true; } return false; };
-  const shut = new Uint8Array(NX * NZ); for (let i = 0; i < shut.length; i++) shut[i] = P.shut[i] || P.zone[i] || i % NX < 2 || i % NX > NX - 3 || i < NX * 2 || i >= NX * (NZ - 2) /* the edge of the map */ || inside(X0 + (i % NX + .5) * S, Z0 + (Math.floor(i / NX) + .5) * S) ? 1 : 0;
+  const shut = new Uint8Array(NX * NZ); for (let i = 0; i < shut.length; i++) shut[i] = P.shut[i] || P.zone[i] || i % NX < 5 || i % NX > NX - 6 || i < NX * 2 || i >= NX * (NZ - 2) /* the edge of the map */ || inside(X0 + (i % NX + .5) * S, Z0 + (Math.floor(i / NX) + .5) * S) ? 1 : 0;
   return { S, X0, Z0, NX, NZ, solid: P.solid, shut, seeds: [START, SIDE[2].kid], meshes: solids, floor: (x, z) => P.floor(x, z) };
 }
 

@@ -106,7 +106,7 @@ export function walker(api) {
   W.to = (x, z) => { const here = w.foot && ok[closest(me.x, me.z)]; if (here && w.foot.onCrossing(x, z)) [x, z] = w.foot.other(here); else if (here && w.road?.(x, z)) { w.foot.road(); const i = closest(x, z, here); x = cx(i); z = cz(i); } head({ kind: 'spot', x, z }); }; // in the town: a tap on the crossing means over it, a tap on the road goes only up to it
   const cross = n => { const g = goal; stick.x = stick.y = 0; path = null; w.foot.over(n).then(there => { if (there && g && goal === g) { hand = 0; head(g); } }); };
   W.toAnimal = (a, beast = a.beast) => { if (!a.trick) { beast.stopGo?.(); beast.held = true; beast.mode = 'stand'; } head({ kind: 'animal', a, beast, x: beast.x, z: beast.z }); };
-  W.toThing = t => { if (t.cross) return W.to(t.at.x, t.at.z); const p = t.obj ? t.obj.position : t.at; head({ kind: 'thing', thing: t, x: p.x, z: p.z }); };
+  W.toThing = t => { if (t.cross) return W.to(t.at.x, t.at.z); const p = t.obj ? t.obj.position : t.at; if (w.foot && !t.stand) { const i = closest(p.x, p.z); if (hypot(cx(i) - p.x, cz(i) - p.z) > t.r + 3) return api.fire(t); } /* the bridge of the train: too far out for a walk */ head({ kind: 'thing', thing: t, x: p.x, z: p.z }); };
   W.way = (ax, az, x, z, but) => plan(x, z, but, ax, az); // the way for an animal
   W.toTrain = p => head({ kind: 'train', x: p.x, z: p.z });
 
