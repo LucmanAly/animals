@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { U, ease } from '../core.js';
 import { TRACK, STEP } from './land.js';
-const { sin, cos, PI } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
+const { sin, cos, PI, abs } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 export const WAY = STEP / 2, GATE = 87; // where the gate stands on the map: between the farm and the desert, with its front to the sea
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches ? .2 : 1;
@@ -19,8 +19,10 @@ export function light(R, k) {
   const o = new T.Mesh(g, m); o.userData.u = m.uniforms; return o;
 }
 // the gate on the map: the hill with the arch of old stones, its light, sand before it, and rails that lead in from the railway of the island
-export function wayFar(geo, mat) {
-  const g = new T.Group(), s = .98, gate = new T.Mesh(geo.iGate, mat), at = (a, q, y) => V(sin(a) * q, y, cos(a) * q); gate.castShadow = gate.receiveShadow = true; const hill = new T.Group(); hill.add(gate); hill.position.copy(at(WAY, GATE, .1)); hill.rotation.y = WAY; hill.scale.setScalar(s); const lit = light(3.6, 1); lit.position.set(0, 1.35, 2.6); hill.add(lit); g.add(hill);
+export function wayFar(geo, mat, wild) {
+  const g = new T.Group(), s = 1.2, gate = new T.Mesh(geo.iGate, mat), at = (a, q, y) => V(sin(a) * q, y, cos(a) * q); gate.castShadow = gate.receiveShadow = true; const hill = new T.Group(); hill.add(gate); hill.position.copy(at(WAY, GATE, .1)); hill.rotation.y = WAY; hill.scale.setScalar(s); const lit = light(3.6, 1); lit.position.set(0, 1.35, 2.6); hill.add(lit); g.add(hill);
+  // its light falls on the sand before it: that is what one sees from above
+  const pool = new T.Mesh(new T.CircleGeometry(1, 32).rotateX(-PI / 2), new T.ShaderMaterial({ uniforms: { t: U.uWind }, transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;uniform vec2 t;void main(){float d=length(p);gl_FragColor=vec4(vec3(1.,.72,.28)*pow(max(0.,1.-d),1.6)*(.62+.10*sin(t.x*.8)),1.);}' })); pool.scale.set(6.4, 1, 7.5); pool.position.set(0, .28, 6.6); pool.renderOrder = 2; hill.add(pool);
   const d = PI / 180, path = new T.CatmullRomCurve3([[8, TRACK, .3], [13, TRACK + .8, .3], [18.5, TRACK + 6, .28], [22.5, TRACK + 13.5, .3], [26, TRACK + 18.6, .3], [29.0, TRACK + 18.4, .3], [30, TRACK + 14.5, .3], [30, TRACK + 9, .3]].map(([a, q, y]) => at(a * d, q, y)), false, 'centripetal'), n = 54, P = [], K = [], I = [];
   const put = (v, c) => { P.push(v.x, v.y, v.z); K.push(c.r, c.g, c.b); return P.length / 3 - 1; }, band = (w, y, col, off = 0) => { const c = new T.Color(col); let old = null; for (let i = 0; i <= n; i++) { const p = path.getPointAt(i / n), t = path.getTangentAt(i / n), x = V(t.z, 0, -t.x).normalize(), b = [put(p.clone().addScaledVector(x, off + w).add(V(0, y, 0)), c), put(p.clone().addScaledVector(x, off - w).add(V(0, y, 0)), c)]; if (old) I.push(old[0], b[0], old[1], old[1], b[0], b[1]); old = b; } };
   band(1.75, .0, '#cdb98f'); band(.16, .22, '#dfe4ea', .62); band(.16, .22, '#dfe4ea', -.62); { const c = new T.Color('#7d5a3e'); for (let i = 0; i < 74; i++) { const p = path.getPointAt((i + .5) / 74), t = path.getTangentAt((i + .5) / 74), x = V(t.z, 0, -t.x).normalize(), k = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => put(p.clone().addScaledVector(x, a * 1.05).addScaledVector(t, b * .2).add(V(0, .1, 0)), c)); I.push(k[2], k[0], k[3], k[3], k[0], k[1]); } }
@@ -28,5 +30,8 @@ export function wayFar(geo, mat) {
   { const m = at(25.5 * d, 95.5, 0), top = new T.Color('#f0dba4'), low = new T.Color('#c9b98c'), A = 40, rs = [[0, .12, top], [7.4, .12, top], [9.6, -.7, top], [12.5, -4.5, low]].map(([q, y, c]) => { const L = []; for (let i = 0; i <= A; i++) { const a = i / A * PI * 2, w = 1 + .05 * sin(a * 3 + 1); L.push(put(V(m.x + sin(a) * q * w, y, m.z + cos(a) * q * w), c)); } return L; }); for (let j = 1; j < rs.length; j++) for (let i = 1; i <= A; i++) I.push(rs[j - 1][i - 1], rs[j][i - 1], rs[j][i], rs[j - 1][i - 1], rs[j][i], rs[j - 1][i]); }
   const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(P, 3)); b.setAttribute('color', new T.Float32BufferAttribute(K, 3)); b.setIndex(I); b.computeVertexNormals(); const way = new T.Mesh(b, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide })); way.receiveShadow = true; g.add(way);
   for (const [x, z, k] of [[-7.6, 5.6, 1.1], [8.4, 4.4, 1.3], [-10.4, .6, .9], [10.6, -1.0, 1.0]]) if (geo.iPalm) { const o = new T.Mesh(geo.iPalm, mat); o.position.set(x, -.3, z); o.scale.setScalar(k); hill.add(o); }
+  // the trees that would stand before it: they are put last in their lists, and left out while the gate is there. In the places themselves nothing changes
+  const lists = [], m4 = new T.Matrix4(), m5 = new T.Matrix4(), c4 = new T.Color(), c5 = new T.Color(); for (const o of wild.flatMap(q => q.children)) if (o.isInstancedMesh) { const before = j => { o.getMatrixAt(j, m4); const x = m4.elements[12], z = m4.elements[14], u = x * sin(WAY) + z * cos(WAY), v = x * cos(WAY) - z * sin(WAY); return u > GATE - 5 && u < GATE + 20 && abs(v) < 12 || u > GATE - 1 && v < 0 && v > -36; }; let n = o.count; for (let j = 0; j < n;) if (before(j)) { n--; o.getMatrixAt(j, m4); o.getMatrixAt(n, m5); o.setMatrixAt(j, m5); o.setMatrixAt(n, m4); if (o.instanceColor) { o.getColorAt(j, c4); o.getColorAt(n, c5); o.setColorAt(j, c5); o.setColorAt(n, c4); } } else j++; if (n < o.count) { lists.push([o, o.count, n]); o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } }
+  g.userData.show = on => { g.visible = on; for (const [o, all, few] of lists) o.count = on ? few : all; }; g.userData.show(false);
   g.userData.tick = night => { lit.userData.u.n.value = night * .4; }; g.name = 'way'; return g;
 }
