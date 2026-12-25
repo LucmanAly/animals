@@ -252,7 +252,7 @@ Not checked: a real iPhone.
 
 **Measured** (at 390x844 and 844x390)
 - Whole story from start to end: each of the four animals from above and on foot, both ways up, by day and by night (8 rounds, not every mix), no errors. Textures on the map 8 before and 8 after.
-- Most triangles with a guest, sideways: farm 1,017,909, savanna 1,008,008, desert 1,006,213, ice 840,209, on the train, balloon or submarine or looking round. Riding home into the jungle: 1,043,062.
+- Most triangles with a guest: farm 1,017,909, savanna 1,008,008, desert 870,199, ice 678,568, sideways, looking round and on the balloon and submarine. In the whole story with the train ride home the most was 1,043,062 (tiger, desert to jungle), and 803,165 for the camel on the ice.
 - A guest adds to what is loaded: farm 348 KB, savanna 424, ice 443, desert 471. With it, not compressed and without the island itself (which already holds the common sounds): desert 6.88 MB, savanna 6.3, ice 6.0, farm 7.6. The farm was over 7 MB before this step too (7.25 in the same way of counting).
 - Picture memory: reckoned, not counted: about 3 MB more while a guest is there (1.6 in the savanna, which had 114 MB).
 - Stopping while it asks, on the way and at the happy moment, visiting another animal on the way, leaving with the train without it, coming back: all fine. With the joystick never inside anything solid.
