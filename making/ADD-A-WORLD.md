@@ -7,7 +7,7 @@ For a new world, these files are enough:
 1. this file
 2. `making/template/world.js`: a complete small world with a walker and a flyer
 3. `making/template/world.json`: everything about a world that is data (lines, scenery, sounds, pictures)
-4. `making/sculpt/beasts3.h`, `beasts4.h` (desert) and `env3.h`: how to sculpt, with worked examples
+4. `making/sculpt/beasts3.h`, `beasts4.h` (desert), `beasts5.h` (beach: birds with a slim bill, crabs) and `env3.h`: how to sculpt, with worked examples
 5. `making/template/fly.txt`: wing beat and eye entries for a flyer
 
 There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes of base64, or history). `core.js`, `main.js` and the finished worlds have very long lines, so search them with a limit instead of reading them whole: `rg -n -M 200 --max-columns-preview "word" core.js`. For a finished world to imitate, `ice.js` is the clearest. For an animal in the house style, read one function in `making/sculpt/beasts2.h`, for example `penguin`.
@@ -46,6 +46,8 @@ Every animal with lips gets its mouth from `making/sculpt/mouth.h` (a thin beak 
 - Sculpt the head whole and shut, with a real lower jaw under the mouth line, then call `mouth(m,p,{...})` once, after the head and before teeth, tusks, whiskers and beard.
 - The hinge `H` must be the same point as the jaw bone in the bone list.
 - Teeth: `tooth(...)`. Whiskers: `whisk(...)`, at least .0034 thick at the tip, or they fall to crumbs. Tusks: cut room for them first, as in `walrus`. Nothing may reach across the slit.
+- A slim bill does not shut on the usual grid: `bill()` in `beasts5.h` works its mouth out larger. A gap that stays is shut by `shut` in `LAND`, an angle for the upper and lower bill.
+- Crabs have their own bones: `CB()` in `beasts5.h` (31, four pairs of legs and two claws). In `LAND`: `kind: 'scuttle'`, `feet` where the toes rest, `side` for one that walks sideways, `room` how far the small one keeps from its mother (any walker may have it). `b.snap` from 0 to 1 opens and shuts the claws.
 - `aw.py bake` then knows where the mouth is: finer grid and more triangles there, the same number in all. The model file also carries the point where food goes (`lip`) and how wide the jaw opens (`open`); `core.js` reads both.
 - `aw.py mouths A,B` or `aw.py mouths W` photographs every mouth shut, half and wide open. An animal is not finished until no gap, floating part or stretched strip can be seen there.
 

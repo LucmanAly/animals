@@ -166,7 +166,7 @@ export async function build(ctx) {
   A.redcrab = await mk('redcrab', { ...at('crab'), yaw: .3, size: .74, home: 1.5, baby: 'ycrab', bs: .40, bh: 1.10, ka: -1.6 });
   A.hermit = await mk('hermit', { ...at('hermit'), yaw: -.4, size: .74, home: 1.1, baby: 'yhermit', bs: .42, bh: 1.10 });
   for (const [dx, dz, s, y] of [[-2.5, -1.3, .92, .9], [1.7, -2.0, .95, -.5]]) { const p = await mk('flamingo', { x: SPOTS.flamingo[0] + dx, z: SPOTS.flamingo[1] + dz, yaw: y, size: s, home: .7 }); w.extras.push(p.beast); }
-  for (const b of [A.flamingo.beast, ...w.extras]) roam(b, -3.4, -.5); for (const b of A.flamingo.kids) roam(b, -1.15, 1.6); for (const b of [A.sealion.beast, ...A.sealion.kids]) roam(b, .25, 4.4); for (const k of ['pelican', 'redcrab', 'hermit']) for (const b of [A[k].beast, ...A[k].kids]) roam(b, .9, 99, .1);
+  for (const b of [A.flamingo.beast, ...w.extras]) roam(b, -4.0, -.5); for (const b of A.flamingo.kids) roam(b, -1.15, 1.6); for (const b of [A.sealion.beast, ...A.sealion.kids]) roam(b, .25, 4.4); for (const k of ['pelican', 'redcrab', 'hermit']) for (const b of [A[k].beast, ...A[k].kids]) roam(b, .9, 99, .1);
   // a hermit crab carries its house: a shell of its own, so that it can move to another one
   for (const [b, n] of [[A.hermit.beast, 'sHome0'], [A.hermit.kids[0], 'sHome1']]) { b.shell = mesh(geo[n]); b.shell.frustumCulled = false; b.b.house.add(b.shell); }
 
