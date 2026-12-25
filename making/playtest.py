@@ -1,10 +1,10 @@
 # The games of the town (island/plays.js) from start to end, with pictures. Run from making/:
-#   python3 playtest.py cross|ride|shop [390x844] [night] [alone] [real] [pic]      -> out/play-GAME-SIZE[-night].jpg
+#   python3 playtest.py cross|ride|shop|school [390x844] [night] [alone] [real] [pic]      -> out/play-GAME-SIZE[-night].jpg
 # pic: makes the picture for its round button, ../pic/g-GAME.webp (with 700x700).   alone: nobody taps, the grown-up does every step.   real: with the voice and the clock of the computer, no pictures except the last (cross and shop about 1 minute, ride about 2)
 import sys,os,io,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
 from PIL import Image
-os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];G=next((q for q in z if q in('cross','ride','shop')),'cross');W,Hh=map(int,next((q for q in z if 'x' in q and q[0].isdigit()),'390x844').split('x'));night='night' in z;alone='alone' in z;real='real' in z;err=[]
+os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];G=next((q for q in z if q in('cross','ride','shop','school')),'cross');W,Hh=map(int,next((q for q in z if 'x' in q and q[0].isdigit()),'390x844').split('x'));night='night' in z;alone='alone' in z;real='real' in z;err=[]
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start();os.makedirs('out',exist_ok=True)
@@ -13,7 +13,7 @@ FAST="()=>{const s=[];window.SAID=[];let c=0;window.CL=d=>{c+=d;for(const q of s
 WATCH="""async()=>{const K=await import('/island/town.js'),w=app.world,d=w.day,[g,k]=w.plays.pair;window.BAD={};window.LOG=[];const bad=n=>BAD[n]=(BAD[n]||0)+1;let was='',T=0;window.TOT=0;
  window.RUN=async(n,fast)=>{for(let i=0;i<n;i++){app.step(1/30);TOT+=1/30;if(fast)CL(1/30);for(let j=0;j<4;j++)await 0;const now=(w.plays.game||'')+':'+(w.plays.step||'')+(w.plays.talking?'+':'');if(now!==was){was=now;LOG.push(TOT.toFixed(1)+' '+now)}
   for(const p of [g,k])if(!p.ride&&!p.bus&&p.at!=='indoors'&&Math.abs(K.offRoad(p.x,p.z))<K.LOOP.half){if(w.traffic.cars!=='stop')bad('on the road without a red light for cars');if(d.traffic().some(c=>c.v>.05&&Math.abs(c.root.position.z-K.CROSS[1])<3&&Math.abs(c.root.position.x)-c.long/2<2))bad('a car moves on the crossing');if(k.parentHand!==g)bad('no hand on the road')}
-  if((g.bus||k.bus)&&d.cars.bus.v>0)bad('the bus drives while somebody gets in');if(w.traffic.walkers&&w.traffic.cars!=='stop')bad('somebody on the road while cars may go')}}}"""
+  for(const p of [g,k])if(p.bus?.v>0)bad('the bus drives while somebody gets in');if(w.traffic.walkers&&w.traffic.cars!=='stop')bad('somebody on the road while cars may go')}}}"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required']);g=b.new_page(viewport={'width':W,'height':Hh})
     g.on('pageerror',lambda e:err.append(str(e)[:400]));g.on('console',lambda m:err.append(m.text[:400]) if m.type=='error' else 0);js=g.evaluate
@@ -40,13 +40,13 @@ with sync_playwright() as p:
         if not real and key!=last:
             last=key
             if 'pic' in z:
-                if s[0]=={'cross':'go','ride':'bye'}.get(G,s[0]) and s[0]:
+                if s[0]=={'cross':'go','ride':'bye','school':'share'}.get(G,s[0]) and s[0]:
                     G=='shop' and js("()=>{const[a,k]=app.world.plays.pair;k.place(-1.35,-2.5,2.4);a.place(1.0,-3.2,Math.PI)}");js("()=>{RUN(45,true).then(()=>{app.draw();window.OK=1})}");g.wait_for_function('window.OK');g.add_style_tag(content='button,nav,#top,#point{display:none!important}');js('()=>app.draw()');i=Image.open(io.BytesIO(g.screenshot()));i.convert('RGB').resize((256,256),Image.LANCZOS).save(f'../pic/g-{G}.webp',quality=82,method=6);print('../pic/g-'+G+'.webp');sys.exit()
                 continue
             js("()=>RUN(34,true)");pic(s[0]);continue
         if s[0] and not alone and not s[1] and pressed!=s[0]:
             pressed=s[0]
-            if js('!!app.world.plays.room?.foods[app.world.plays.step]'): # on the shelf: a wrong food first, then the right one, by its spot in the picture
+            if js('!!app.world.plays.room?.foods?.[app.world.plays.step]'): # on the shelf: a wrong food first, then the right one, by its spot in the picture
                 for wrong in ([True,False] if s[0]==js('[...document.querySelectorAll("#deeds button")].map(b=>b.dataset.s)')[0] else [False]):
                     q=js("w=>{const p=app.world.plays,id=w?Object.keys(p.room.foods).find(f=>!now(f)):p.step;function now(f){return [...document.querySelectorAll('#deeds button')].some(b=>b.dataset.s===f)}const v=p.room.foods[id].at.clone().project(app.cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,id]}",wrong);g.mouse.click(q[0],q[1]);print('tapped',q[2],'at',round(q[0]),round(q[1]))
                     if wrong:js('()=>RUN(20,true)' if not real else '()=>RUN(3)');print('  got',js('[...app.world.plays.got]'))

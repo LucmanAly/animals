@@ -1,4 +1,4 @@
-# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop]          -> ../sound/play-NAME.json
+# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop|school]          -> ../sound/play-NAME.json
 # They are loaded only when the first game of that pack begins, so the town itself does not get heavier. A new pack: a line in G.
 import json,base64,subprocess,hashlib,os,sys,numpy as np,soundfile as sf
 G={'road':{
@@ -34,9 +34,34 @@ G={'road':{
  's_bag':"Thank you! Your food goes into the bag.",
  's_thanks':"Now we say thank you!",
  's_welcome':"You're welcome! Bye-bye!",
- 's_zoo':"The cow finds her grass in the field. We find our food in the shop."}}
+ 's_zoo':"The cow finds her grass in the field. We find our food in the shop."},
+'school':{
+ 'k_hi':"Let's go to school! Look, here comes the school bus.",
+ 'k_open':"Good morning! It is time for school. Look, here comes the school bus.",
+ 'k_bus':"The doors open. Say bye-bye, and hop in!",
+ 'k_bye':"Bye-bye! I will be here when you come back.",
+ 'k_sit':"Off we go to school!",
+ 'k_home2':"Look, a home!",'k_hospital':"Look, the hospital!",'k_fire':"Look, the fire station!",'k_shop':"Look, the shop!",
+ 'k_red':"The light is red. The school bus waits.",
+ 'k_there':"We are at school!",
+ 'k_in':"This is our classroom!",
+ 'k_bag':"First we hang up our bag. Our hook has a star!",
+ 'k_hung':"Now the bag has its place.",
+ 'k_hello':"The teacher and the children are here. Let's say hello!",
+ 'k_hello2':"Hello! Good morning! How nice that you are here!",
+ 'k_sing':"Now let's all sing together!",
+ 'k_sung':"That was a lovely song!",
+ 'k_share':"You have the toy train. Your friend wants to play, too. Let's share!",
+ 'k_give':"Thank you! Choo-choo!",
+ 'k_back':"And now it is your turn again. We share!",
+ 'k_home':"School is over. We take our bag and go home.",
+ 'k_bye2':"Bye-bye, everybody! See you soon!",
+ 'k_back2':"Look, the school bus is here!",
+ 'k_off':"The school bus takes us home.",
+ 'k_end':"We are back! Did you have fun at school?",
+ 'k_zoo':"Big meerkats teach their little ones. At school, our teacher teaches us!"}}
 # recordings: pack: { name: (file, from, seconds, lowest, highest) }. Both CC0: https://freesound.org/people/clubmydia+/sounds/584168/ and https://freesound.org/people/rightpurdy/sounds/243517/
-REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)}}
+REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)},'school':{'abc':('town-abc.mp3',0,24.8,120,9000)}} # abc, CC0: https://freesound.org/people/CHallSmith/sounds/870616/
 def clip(f,a,d,lo,hi):
     R=32000;x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(a),'-t',str(d),'-i','recordings/'+f,'-ac','1','-ar',str(R),'-af',f'highpass=f={lo},lowpass=f={hi}','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
     x-=x.mean();x=np.tanh(x*min(.17/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9))/.8)*.8;m=int(.25*R);x[:320]*=np.linspace(0,1,320);x[-m:]*=np.linspace(1,0,m);sf.write('out/c.wav',x,R);subprocess.run(['ffmpeg','-y','-loglevel','error','-i','out/c.wav','-b:a','56k','out/c.mp3'],check=True);return base64.b64encode(open('out/c.mp3','rb').read()).decode()

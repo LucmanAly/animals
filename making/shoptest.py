@@ -1,5 +1,5 @@
-# The shop inside, again and again: is everything given back? Run from making/:  python3 shoptest.py      (about 1 minute)
-# Goes shopping three times to the end, three times stopped half-way inside, once away to the map from inside, and counts shapes, pictures, programs and things in the town each time.
+# A room inside, again and again: is everything given back? Run from making/:  python3 shoptest.py [school]      (about 1 minute)
+# Goes there three times to the end, three times stopped half-way inside, once away to the map from inside, and counts shapes, pictures, programs and things in the town each time.
 import sys,os,threading,functools,http.server
 from playwright.sync_api import sync_playwright
 os.chdir(os.path.dirname(os.path.abspath(__file__)));err=[]
@@ -18,16 +18,17 @@ with sync_playwright() as p:
         sys.exit('waited in vain for '+q+' '+str(err[:3]))
     def town():until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");js(FAST);js("()=>app.draw()")
     def count(n):print(f'{n:34}',js("()=>{app.draw();gc();const m=app.gl.info;let k=0;app.world?.scene?.traverse(()=>k++);return `shapes ${m.memory.geometries}  pictures ${m.memory.textures}  programs ${m.programs.length}  things in the town ${k}  memory ${Math.round(performance.memory.usedJSHeapSize/1048576)} MB  room ${app.world?.plays?.room?'there':'gone'}`}"))
+    G='school' if 'school' in sys.argv else 'shop'
     def go(end):
-        js("()=>{app.world.plays.start('shop')}")
-        for i in range(400):
+        js("g=>{app.world.plays.start(g)}",G)
+        for i in range(700):
             js('()=>RUN(20)');g.wait_for_timeout(5)
-            if end and i%4==0 and js("!!app.world.plays.step"):js("()=>{const p=app.world.plays,f=p.room?.foods[p.step];if(!f)return p.press(p.step);const v=f.at.clone().project(app.cam);p.tap((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight)}")
+            if end and i%4==0 and js("!!app.world.plays.step"):js("()=>{const p=app.world.plays,f=p.room?.foods?.[p.step];if(!f)return p.press(p.step);const v=f.at.clone().project(app.cam);p.tap((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight)}")
             if not end and js("!!app.world.plays.room&&app.world.plays.step!=null"):return
             if end and js("!app.world.plays.on"):js('()=>RUN(60)');return
         sys.exit('the game did not end')
     town();js("()=>app.world.scene.traverse(o=>{o.userData.t=[o.frustumCulled,o.visible];o.frustumCulled=false;o.visible=true})");count('in the town, all of it drawn');js("()=>app.world.scene.traverse(o=>{const t=o.userData.t;if(t)[o.frustumCulled,o.visible]=t;delete o.userData.t})")
-    for i in range(3):go(True);count(f'shopping {i+1}, to the end')
+    for i in range(3):go(True);count(f'{G} {i+1}, to the end')
     go(False);count('inside');js("()=>{app.world.plays.stop()}");js('()=>RUN(60)');count('stopped inside')
     for i in range(2):go(False);js("()=>{app.world.plays.stop()}");js('()=>RUN(60)');count('stopped inside')
     go(False);js("()=>{app.map()}");until("app.state=='map'");count('to the map from inside');town();count('in the town again');print('ERRORS',err or 'none');b.close()
