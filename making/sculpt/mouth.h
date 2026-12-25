@@ -32,5 +32,6 @@ static void mouth(M&m,V p,const Mo&o){
  float v=1-(1-g*ss(0,o.gap*.6f,fabsf(t)))*(1-fa),j=.5f-.5f*(t>0?v:-v);j=mix(j,ss(-.05f,.03f,s),tm);
  V f=norm(V{0,o.P.y-o.H.y,o.P.z-o.H.z});j*=ss(-o.hb,o.hf,dot(p-V{0,o.H.y,o.H.z},f))*ss(-o.deep,-o.deep*.65f,t);
  for(int i=0;i<NB;i++)m.w[i]*=1-j;m.w[14]+=j;}
-// a tooth from a (in the gum) to b. up: it hangs on the head, otherwise on the jaw. The other lip gets a hollow for it, so nothing sticks together
-static void tooth(M&m,V p,V q,const Mo&o,V a,V b,float ra,float rb,bool up,V col=V{1,.972f,.90f},float room=.010f){float d=cap(q,a,b,ra,rb),t=mcoord(o,p).t;m.cut(std::max(d-room,up?t:-t),.006f);if(FULL){float k=ss(.006f,-.001f,d-m.d);m.io=mix(m.io,1,k);m.iv=mix(m.iv,.97f,k);}m.add(d,col,.28f,up?3:14,.004f,.003f,.0015f);}
+// a tooth from a (in the gum) to b. up: it hangs on the head, otherwise on the jaw. The other lip gets a hollow for it, so nothing sticks together:
+// room wide, with an edge as round as soft (a long tooth that rests on the lip needs a round one, or the lip looks bitten)
+static void tooth(M&m,V p,V q,const Mo&o,V a,V b,float ra,float rb,bool up,V col=V{1,.972f,.90f},float room=.010f,float soft=.006f){float d=cap(q,a,b,ra,rb),t=mcoord(o,p).t;m.cut(std::max(d-room,up?t:-t),soft);if(FULL){float k=ss(.006f,-.001f,d-m.d);m.io=mix(m.io,1,k);m.iv=mix(m.iv,.97f,k);}m.add(d,col,.28f,up?3:14,.004f,.003f,.0015f);}

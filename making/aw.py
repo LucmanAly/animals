@@ -104,6 +104,10 @@ elif cmd in('pics','shot','cover','test','mouths'):
         meet=lambda g,i:g.evaluate(f"()=>{{app.meet('{i}')}}");learn=lambda g,k:g.evaluate(f"()=>{{app.learn('{k}')}}")
         if cmd=='mouths':
             import re,io;has={os.path.basename(f)[:-5] for f in glob.glob('../models/a/*.json')};src=open(f'../{w}.js').read() if os.path.exists(f'../{w}.js') else '';ids=[i for i in dict.fromkeys(re.findall(r"'(\w+)'",src)) if i in has] if src else w.split(',')
+            nj=lambda i:b'"name":"jaw"' not in base64.b64decode(json.load(open(f'../models/a/{i}.json'))[1])
+            no=[i for i in ids if nj(i)];ids=[i for i in ids if i not in no]
+            if no:print('no jaw bone, so no mouth to open, skipped:',', '.join(no))
+            if not ids:b.close();sys.exit()
             open('../_mouth.html','w').write(open('src/_mouth.html').read());V=[(0,.75),(.45,.75),(.9,.75),(0,1.57),(.9,1.57),(.9,0)];q=260
             try:
                 g=page(q,q,'_mouth.html',"document.title=='ready'");o=Image.new('RGB',(q*len(V),q*len(ids)))
