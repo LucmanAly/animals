@@ -19,8 +19,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T1 | Town: ground, roads, outsides of the buildings | done |
 | T2 | Town: people | done |
 | T3 | Town: vehicles | done |
-| T4 | Town: the running day | |
-| T5 | Town: crossing the road, bus ride | |
+| T4 | Town: the running day | done |
+| T5 | Town: crossing the road, bus ride | done |
 | T6 | Town: shop | |
 | T7 | Town: school and school bus | |
 | T8 | Town: train, walking, night, full check | check point 3 |
@@ -420,3 +420,35 @@ Not checked: a real iPhone.
 - T8: when bedtime makes it dark, the clock of the town rests by itself; everybody then goes home as at night. `WALKS` and `READY` still have no town.
 - T11, T12: `w.day.cars.ambulance` and `.firetruck` are parked (`parked`, `set`). To drive: set both to false, `place()`, `cars.add()`. Siren: find a real, short, soft one, with a button to turn it off.
 - Ideas: rain and umbrellas, a dog on a lead, a postman.
+
+## Step T5, crossing the road and a bus ride (25 December 2026, game commit 4db1fbe)
+**Done**
+- `island/plays.js`, `making/playtest.py`, `making/src/plays.py`. How it works: `ISLAND.md`, "The games of the town".
+- Crossing: stop at red, look left, look right (through the eyes of the child; if a car or bus comes, the voice says so and they wait), hold the grown-up's hand, walk at green. One line compares with animals.
+- Bus ride: wave to the driver, get in, one round looking out of the window (the voice names what goes by), press the bell, get out, thank the driver. No money. One line compares with animals.
+- Two new friends on the platform, a grown-up and a child. They share heads and bodies with others, so no new pictures. They answer a tap from above.
+- Every step has a picture button and a spoken line. After 5 seconds a hand points, after 13 the grown-up does it alone. No points, no losing. The way back is always open.
+- 28 new spoken lines.
+
+**Measured** (`playtest.py`, 390x844 and 844x390, day and night)
+- Both games run from start to end in all four views, also when nobody taps, and also with the real voice on the clock of the computer.
+- With quick taps a crossing takes about 1 minute, a ride about 2. Without any tap 2 min 40 s and 3 min.
+- Never: somebody on the road while the light lets cars go, a car moving on the crossing, the child on the road without the hand, the bus driving while somebody gets in.
+- Three runs of 20 simulated minutes with the games begun and stopped at random during the day (`daytest.py 20 games`): nobody through a wall, a person or a vehicle, no jam, no errors. Seconds until the bus was near enough to wave: 5 to 61, mostly 20 to 35.
+- An earlier run found a ride that hung for minutes: grown-up and child stood in each other's way. Mended (other places, and every walk gives up after a while); the same run is now clean.
+- Triangles: at most 691,000 sideways, 624,000 upright. Picture memory 69 MB, as before. To load: 0.4 MB of voice, only when a game begins; the town itself stays about 6 MB.
+- Stopped half-way five times and left for the map once: town as before, nothing left behind. Bedtime waits until the game is over.
+- All seven older places, the town, the map and the main game open with no errors. `cartown.py` and `carstest.py` pass.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the new lines.
+- The wait for the bus can be up to a minute when the road is full; they stand and look at the road meanwhile.
+- The games start from the view from above. Joining on foot comes with walking in the town (T8). The town is still not on the map.
+- Bedtime in the town still asks for `sound/bed-town.json` (404), as noted in T4: T8.
+- When a ride begins at night, morning may come on the way.
+
+**For later steps**
+- T6, T7, T10: put new games into `plays.js` with the two friends. A person of the day (shopkeeper, nurse) is still not free for a game: check `p.at` and wait, or add a pause to the round.
+- T11, T12: `traffic.hold = 'stop'` stops the ordinary cars at the light.
+- The row has two round buttons now; more than about five will not fit upright without scrolling.
