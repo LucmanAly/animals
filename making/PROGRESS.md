@@ -555,7 +555,7 @@ Not checked: a real iPhone.
 - Triangles: at most 626,000 during this game (the town in all still 698,000 in Step T8).
 - To load: 0.5 MB, only when the game begins. The town with only this game: 6.6 MB. All five games in one visit: about 8.1 MB in all (town 6.1, games 2.0). Each game alone stays under 7.
 - Leaving frees the memory (`shoptest.py home`): the room is gone each time, also when stopped inside; 6 to 7 pictures on the map as before.
-- Random runs after the last change: 85 simulated minutes, 45 of them hurried with only this game, 20 with the child on foot: nobody through a wall, a person or a vehicle, no jam, no errors. Before it, 40 calm minutes and 40 on foot had also passed.
+- Random runs after the last change: 80 simulated minutes, 45 of them hurried with only this game, 20 with the child on foot: nobody through a wall, a person or a vehicle, no jam, no errors. Before it, 40 calm minutes and 40 on foot had also passed.
 - The other four games run from start to end; bedtime in the town from above and on foot; all older places, the map and the main game open with no errors.
 
 **Not finished or not checked**
