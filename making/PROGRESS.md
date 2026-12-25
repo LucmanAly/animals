@@ -733,10 +733,30 @@ Not checked: a real iPhone.
 **Not finished or not checked**
 - A real iPhone.
 - Nobody has listened to the waves, the sea lion, the flamingo and the new lines of S1 to S4.
-- Town: in 2 of 13 test days the grandma was on the crossing for about 6 seconds while the cars had green. No car touched her and the child was not on the road. Not seen in 14 test days of the version before; no line of the town was changed in this step. Cause not found.
+- Town: in 2 of 13 test days the grandma was on the crossing for about 6 seconds while the cars had green. Mended, see "Repair after Step S4" below.
 - When the submarine dives at the beach there is a wall of sand to be seen for a moment, half hidden by bubbles, as in the desert.
 
 **For later steps**
 - D1: the way in must not add triangles beside the jungle (about 20,000 are left on the ride, 8,000 at bedtime).
-- D4: bedtime lines, `REST` and the walking line in `walk.js`, as here. Look again at the grandma on the crossing.
+- D4: bedtime lines, `REST` and the walking line in `walk.js`, as here.
 - Idea, not in the queue: a lost guest at the beach (`GUESTS` in `lost.js`).
+
+## Repair after Step S4, the crossing (25 December 2026, game commit 5da7b06)
+**Cause**
+- A tap on the traffic light while the cars had red gave them green at the same moment, if nobody was on the road yet. Whoever was just taking the last step from the kerb went on, and was on the road for 5.9 seconds at green. It could be anybody, not only the grandma. The child on foot taps the light too, and so did the check.
+- The code of the light is the same in 810a479, so the version of check point 4 has the fault too. It is not from the beach.
+
+**Mended**
+- `traffic.tap()` in `island/town.js`: at red the cars get green about 3 seconds after the tap, never at once. People begin to cross only with more than 3 seconds left, and the light waits for whoever is on the road. Nothing else changed: no new shapes, pictures or sounds.
+- `daytest.py taps`: the light is tapped at random, and again 2 to 5 seconds later.
+
+**Measured**
+- 240 tries with a tap just before somebody steps onto the road: old code 15 times on the road at green, new code never.
+- Whole days with taps: old code 2 of 4 days with the fault (grandma, grandpa, the father with the baby), new code 0 of 12 (180 simulated minutes). Without the extra taps, on foot, hurried, with games: 0 of 12 (192 minutes).
+- Longest wait at the kerb in these 24 days 49 seconds. All seven games to the end, no errors; crossing, ride and fire station also sideways. A real tap on the light at 390x844 and 844x390.
+
+**Seen in the random days, not from this repair, left as it is**
+- The red car waited 61 seconds before the side road to the tunnel (old code: 74). In one day of the old code the grandparents waited 94 seconds at the kerb; not seen again. A guess: the hospital game keeps the cars' green until the ambulance is there, 60 seconds in one run; `hurry()` as in the fire game would shorten it.
+- Once the child on foot stopped far from the bus stop it wanted to go to; once two people touched by less than 1 centimetre.
+
+**Not checked:** a real iPhone.

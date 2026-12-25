@@ -69,7 +69,8 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - People and vehicles answer a tap through `w.things` (`obj`, and `gone()` when they are inside something).
 - A quiet street is heard behind it all (`amb_town` in `sound/town.json`).
 - One engine is heard, that of the nearest vehicle that drives. There is no siren yet.
-- Check: `python3 daytest.py 30` (about 25 seconds). Also `hurry` (the button pressed at random), `from 2` (begins in the evening), `seed 7` (other chances). Four at the same time are fine. It reads the walls again by itself and does not believe the map of `paths.js`.
+- The light: never set `traffic.t` so that the cars get green at once while they have red; somebody may be taking the last step onto the road. Shorten the red with `max(t % 24.5, 21.4)`, as `traffic.tap()` does: people begin only with more than 3 seconds left, and the light waits for whoever is on the road.
+- Check: `python3 daytest.py 30` (about 25 seconds). Also `hurry` (the button pressed at random), `taps` (the traffic light tapped at random), `from 2` (begins in the evening), `seed 7` (other chances). Four at the same time are fine. It reads the walls again by itself and does not believe the map of `paths.js`.
 
 ## The games of the town (`island/plays.js`)
 - Short things the child does together with a grown-up: `cross` (stop at red, look left, look right, hold hands, walk) and `ride` (wave to the bus, get in, look out, press the bell, get out, thank the driver). `LIST` names them; `main.js` makes a round button for each (`pic/g-NAME.webp`) and one small button for each step (`#deeds`).
