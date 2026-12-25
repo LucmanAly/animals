@@ -1,0 +1,27 @@
+{
+ "title": "Town",
+ "voice": "40k",
+ "hi": "Welcome to the town! This is where people live.",
+ "animals": [],
+ "things": {
+  "home": ["Home", "This is a home. A family lives here."],
+  "shop": ["Shop", "This is the shop. People buy their food here."],
+  "school": ["School", "This is the school. Children learn and play here."],
+  "hospital": ["Hospital", "This is the hospital. Doctors and nurses help us feel better."],
+  "fireStation": ["Fire station", "This is the fire station. Firefighters come fast to help."],
+  "trafficLight": ["Traffic light", "This is a traffic light. Red means stop. Green means go."],
+  "crossing": ["Crossing", "This is a crossing. We stop, look both ways, and hold hands."],
+  "busStop": ["Bus stop", "This is the bus stop. People wait here for the bus."],
+  "playground": ["Playground", "This is the playground. Up we go, and down the slide!"],
+  "fountain": ["Fountain", "Splash! This is the fountain in the park."],
+  "trainBridge": ["Bridge", "The train goes over this long bridge, across the sea."]
+ },
+ "extra": {},
+ "models": [],
+ "bake": {},
+ "scenery": {},
+ "take": { "tOak": ["farm", "oak", 1500], "tOakf": ["farm", "oakf", 380], "tBush": ["farm", "bush", 420] },
+ "like": {},
+ "clips": {},
+ "pics": {}
+}

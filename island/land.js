@@ -32,8 +32,10 @@ function earth() { // the whole island, for the view from above
   const A = 300, B = 120, P = [], C = [], I = [], c = new T.Color(); for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const t = i / A * PI * 2, q = 114 * (j / B) ** .92, x = sin(t) * q, z = cos(t) * q, y = height(x, z); P.push(x, y, z); colour(x, z, c, y).toArray(C, C.length); if (i && j) { const k = j * (A + 1) + i; I.push(k - A - 2, k - 1, k, k - A - 2, k, k - A - 1); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; return m;
 }
-function sea() {
-  const A = 200, rs = []; for (let j = 0; j <= 46; j++) rs.push(85 + j * .88); for (const q of [126, 136, 150, 175, 220, 300, 420]) rs.push(q); const P = [], D = [], I = []; rs.forEach((q, j) => { for (let i = 0; i <= A; i++) { const t = i / A * PI * 2, x = sin(t) * q, z = cos(t) * q; P.push(x, 0, z); D.push(q > 124 ? 6 : SEA - height(x, z)); if (i && j) { const k = j * (A + 1) + i; I.push(k - A - 2, k - 1, k, k - A - 2, k, k - A - 1); } } });
+function sea() { const rs = []; for (let j = 0; j <= 46; j++) rs.push(85 + j * .88); rs.push(126, 136, 150, 175, 220, 300, 420); return seaOf((x, z, q) => q > 124 ? 6 : SEA - height(x, z), SEA, (t, q) => [sin(t) * q, cos(t) * q], rs); }
+// water in rings round a piece of land. depth(x, z, q): how deep it is there, at(t, q): the spot at angle t on ring q
+export function seaOf(depth, level, at, rs) {
+  const A = 200, P = [], D = [], I = []; rs.forEach((q, j) => { for (let i = 0; i <= A; i++) { const [x, z] = at(i / A * PI * 2, q); P.push(x, 0, z); D.push(depth(x, z, q)); if (i && j) { const k = j * (A + 1) + i; I.push(k - A - 2, k - 1, k, k - A - 2, k, k - A - 1); } } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('dep', new T.Float32BufferAttribute(D, 1)); g.setIndex(I);
   const m = new T.ShaderMaterial({ transparent: true, uniforms: { t: U.uWind, n: { value: 0 }, far: { value: new T.Vector2(120, 330) }, haze: { value: new T.Color('#cfe4ea') } }, vertexShader: 'attribute float dep;varying float d,z;varying vec3 p,w;void main(){d=dep;p=position;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 v=viewMatrix*q;z=-v.z;gl_Position=projectionMatrix*v;}', fragmentShader: `varying float d,z;varying vec3 p,w;uniform vec2 t,far;uniform float n;uniform vec3 haze;float h1(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n2(p)*.55+n2(p*2.1+3.7)*.3+n2(p*4.3+9.)*.15;}
   void main(){float a=t.x;vec3 c=mix(vec3(.45,.90,.86),vec3(.10,.60,.80),smoothstep(.0,2.2,d));c=mix(c,vec3(.04,.36,.66),smoothstep(1.8,6.5,d));
@@ -41,7 +43,7 @@ function sea() {
   float s=sin(d*3.6-a*1.25+fb(p.xz*.22)*7.);float foam=smoothstep(.62,.9,s*.5+.5)*(1.-smoothstep(.25,1.7,d))*smoothstep(.35,.6,fb(p.xz*1.7+a*.08));foam=max(foam,(1.-smoothstep(.02,.30,d+.10*sin(a*1.1+p.x*.3+p.z*.2)))*.9);foam=max(foam,smoothstep(.80,.86,fb(p.xz*.55+vec2(a*.12,0.)))*.35);c=mix(c,vec3(1.),foam);
   c*=mix(vec3(1.),vec3(.16,.24,.44),n);c=mix(c,haze,smoothstep(far.x,far.y,z)*.92);gl_FragColor=vec4(c,mix(.62,.97,smoothstep(-.1,1.5,d))*smoothstep(-.35,.02,d));
   #include <colorspace_fragment>
-  }` }); m.uniforms.haze.value.convertLinearToSRGB(); const o = new T.Mesh(g, m); o.position.y = SEA; o.frustumCulled = false; return o;
+  }` }); m.uniforms.haze.value.convertLinearToSRGB(); const o = new T.Mesh(g, m); o.position.y = level; o.frustumCulled = false; return o;
 }
 
 // a dune: a long gentle slope up to a sharp bent crest, and a short steep side. About 14 steps wide and 2.6 high
@@ -81,7 +83,7 @@ export function island(geo) {
     PLACES.forEach((_, i) => { const t = angle(i) + STOP, o = new T.Mesh(geo.iStation, mat); o.position.set(sin(t) * (TRACK + 3.0), .02, cos(t) * (TRACK + 3.0)); o.rotation.y = t - PI / 2; o.castShadow = o.receiveShadow = true; wild[i].add(o); }); }
   const clouds = []; for (let j = 0; j < 16; j++) { const t = j * 2.4, q = rr(70, 150); clouds.push({ x: sin(t) * q, z: cos(t) * q, y: rr(34, 48), s: rr(2.2, 4.4), a: rr(-.4, .4) }); } const sky = new T.Group(); add(sky, 'iCloud', clouds); root.add(sky);
   const train = engine(geo, mat); root.add(train.root);
-  return { root, far, wild, land, water, sky, train, keep: [mat], tick(dt, t, n) { water.material.uniforms.n.value = n; sky.rotation.y = t * .004; } };
+  return { root, far, wild, land, water, sky, train, station: geo.iStation, keep: [mat], tick(dt, t, n) { water.material.uniforms.n.value = n; sky.rotation.y = t * .004; } };
 }
 export const STOP = 13.8 / TRACK; // where the platform is, 13.8 steps to the right of the middle of a place (radians)
 

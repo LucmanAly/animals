@@ -65,7 +65,8 @@
   "guest-penguin": 156460,
   "guest-camel": 250254,
   "guest-tiger": 284130,
-  "guest-sheep": 253630
+  "guest-sheep": 253630,
+  "town": 34087
  },
  "total": {
   "farm": 6754942,
@@ -74,7 +75,8 @@
   "ice": 6089310,
   "jungle": 6396224,
   "air": 4725518,
-  "desert": 6048275
+  "desert": 6048275,
+  "town": 837222
  },
  "labels": {
   "berg": "Iceberg",
@@ -146,7 +148,18 @@
   "desertFlowers": "Desert flowers",
   "footprints": "Footprints",
   "campfire": "Campfire",
-  "dune": "Sand dune"
+  "dune": "Sand dune",
+  "home": "Home",
+  "shop": "Shop",
+  "school": "School",
+  "hospital": "Hospital",
+  "fireStation": "Fire station",
+  "trafficLight": "Traffic light",
+  "crossing": "Crossing",
+  "busStop": "Bus stop",
+  "playground": "Playground",
+  "fountain": "Fountain",
+  "trainBridge": "Bridge"
  },
  "worlds": {
   "farm": {
@@ -323,6 +336,10 @@
      "name": "Tortoise"
     }
    ]
+  },
+  "town": {
+   "title": "Town",
+   "animals": []
   }
  }
 }
