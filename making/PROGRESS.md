@@ -603,7 +603,7 @@ Not checked: a real iPhone.
 - For the fire truck: `cab()` with `hide()`, `load`, `slam`, `buckle`, `inCar`, `chase`, and `horn()` for the siren with its button. Take away the `soon` of the fire station in `town.js`; then nothing uses `soon` there any more.
 - Seven round buttons stand as four and three upright. Not looked at yet.
 
-## Step T12, the fire station, the fire truck and the whole town (25 December 2026, game commit GAMECOMMIT). Check point 4
+## Step T12, the fire station, the fire truck and the whole town (25 December 2026, game commit 5448b21). Check point 4
 **Done**
 - `island/fire.js` (the hall, the two firefighters of the game, flame, smoke and water), the game `fire` in `island/plays.js`, the trip with the town's own fire truck (`day.engine` in `island/day.js`). How it works: `ISLAND.md`, "The games of the town".
 - The routine: visit the fire station, helmet on, the bell rings because somebody has seen smoke and told a grown-up, drive out with the fire truck, put out a small fire in a litter bin in the park, drive back into the hall, thank you. It ends with one line that compares with animals.
