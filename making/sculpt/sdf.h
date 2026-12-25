@@ -24,18 +24,18 @@ static inline float ss(float a,float b,float x){x=cl((x-a)/(b-a));return x*x*(3-
 static inline float fr(float x){return x-floorf(x);}
 static V hex(unsigned h){return{((h>>16)&255)/255.f,((h>>8)&255)/255.f,(h&255)/255.f};}
 static thread_local bool FULL=false; static thread_local int SIDE=1;
-// studio extras: DET adds the finest detail, KS and KH mark skin and soft cloth or fur, AUTO marks them by colour for older sculpts
-static thread_local bool DET=false; static thread_local float KS=0,KH=0; static V SKINC{-9,0,0}; static bool AUTO=false;
+// studio extras: DET adds the finest detail, KS and KH mark skin and soft cloth or fur, KT what gets its own colour later (hair and clothes of people), AUTO marks them by colour for older sculpts
+static thread_local bool DET=false; static thread_local float KS=0,KH=0,KT=0; static V SKINC{-9,0,0}; static bool AUTO=false;
 static inline float smin(float a,float b,float k){if(a>1e6f)return b;float h=cl(.5f+.5f*(a-b)/k);return mix(a,b,h)-k*h*(1-h);}
 static inline float smax(float a,float b,float k){return -smin(-a,-b,k);}
-struct M{float d=1e9f;V c{0,0,0};float a=.7f;float w[NB]={0};float sk=0,sh=0,io=0,iv=1; // io: inside a mouth, iv: the light there
+struct M{float d=1e9f;V c{0,0,0};float a=.7f;float w[NB]={0};float sk=0,sh=0,io=0,iv=1,tn=0; // io: inside a mouth, iv: the light there
  // join a shape. k: how softly it melts in, kc: colour edge, kw: how far the bone influence spreads
  void add(float e,V col,float ro,int b,float k=.02f,float kc=-1,float kw=-1){
-  float ks=KS;if(AUTO)ks=len(col-SKINC)<.03f?1.f:0.f;if(d>1e8f){d=e;c=col;a=ro;sk=ks;sh=KH;if(FULL){memset(w,0,sizeof w);w[b]=1;}return;}
+  float ks=KS;if(AUTO)ks=len(col-SKINC)<.03f?1.f:0.f;if(d>1e8f){d=e;c=col;a=ro;sk=ks;sh=KH;tn=KT;if(FULL){memset(w,0,sizeof w);w[b]=1;}return;}
   float o=d;d=smin(o,e,k);if(!FULL)return;
   if(kc<0)kc=std::max(k*.25f,.004f);if(kw<0)kw=std::max(k,.05f);
   float h=cl(.5f+.5f*(o-e)/kc),g=cl(.5f+.5f*(o-e)/kw);
-  c=mix(c,col,h);a=mix(a,ro,h);sk=mix(sk,ks,h);sh=mix(sh,KH,h);for(int i=0;i<NB;i++)w[i]*=1-g;w[b]+=g;}
+  c=mix(c,col,h);a=mix(a,ro,h);sk=mix(sk,ks,h);sh=mix(sh,KH,h);tn=mix(tn,KT,h);for(int i=0;i<NB;i++)w[i]*=1-g;w[b]+=g;}
  void cut(float e,float k=.01f){d=smax(d,-e,k);}
  void cutc(float e,V col,float ro,float k=.01f){float o=d;d=smax(d,-e,k);if(FULL){float h=ss(-.004f,.004f,-e-o);c=mix(c,col,h);a=mix(a,ro,h);}}
  void paint(float t,V col,float ro=-1){if(!FULL)return;t=cl(t);c=mix(c,col,t);if(ro>=0)a=mix(a,ro,t);}

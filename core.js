@@ -154,6 +154,8 @@ const eyeGeo = new T.SphereGeometry(1, 28, 20); { const p = eyeGeo.attributes.po
 const lidGeo = new T.SphereGeometry(1.06, 28, 14, 0, PI * 2, 0, PI / 2), dotGeo = new T.SphereGeometry(1, 12, 8), wet = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), eyeMat = {};
 function eye(id) { const L = EYES[id], M = eyeMat[id] ||= [new T.MeshStandardMaterial({ map: iris(L.iris, L.size, L.bar, L.slit), roughness: .08, envMapIntensity: 1.4 }), plain(L.lid, { side: T.DoubleSide, roughness: .7 })], o = new T.Group(), ball = new T.Mesh(eyeGeo, M[0]), lid = new T.Mesh(lidGeo, M[1]), dot = (s, x, y) => { const d = new T.Mesh(dotGeo, wet); d.scale.set(s, s * 1.12, .03); d.position.set(x, y, sqrt(1 - x * x - y * y)); d.lookAt(d.position.x * 3, d.position.y * 3, d.position.z * 3); return d; }; o.add(ball, dot(.17, -.26, .34), dot(.075, .25, -.27), lid); o.scale.setScalar(L.r); o.userData = { ball, lid }; return o; }
 
+export const eyeParts = { iris, ball: eyeGeo, lid: lidGeo, dot: dotGeo, wet }; // the people of the town have the same eyes
+
 // ---------- animals
 // n, h: how far neck and head bend to the ground. L: leg length, A: stride, sp: walking speed, tall: middle of the body
 const LAND = {

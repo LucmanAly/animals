@@ -1,5 +1,7 @@
 // Studio pipeline: a smooth mesh from the sculpt, then colour, fine normals and roughness painted from the full-detail sculpt.
+#ifndef NB
 #define NB 20
+#endif
 #define NOMAIN
 #include "creatures.cpp"
 #include "cast2.cpp"
@@ -26,16 +28,30 @@ static std::vector<Creature> BEASTS(){std::vector<Creature>L;
  return L;}
 #include "beasts2.h"
 #include "beasts3.h"
+#ifdef PEOPLEMAIN
+#include "people.h"
+#include "peoplelist.h"
+#include "peoplelook.h"
+#define BEASTS PEOPLE
+#endif
 struct BV{V p,n;float u,v;};
-int main(int ac,char**av){auto L=BEASTS();Creature*K=0;for(auto&k:L)if(!strcmp(av[2],k.name))K=&k;if(!K){puts("who?");return 1;}
- if(!strcmp(av[1],"mesh")){CLEAN=true;FULL=true;K->f({0,1,1});FULL=false;if(MOUTHR>0){FINE=MOUTHC;FAT=MOUTHAT;FR=FREACH;}std::string mf=std::string(av[4])+"/"+K->name+".mouth";FILE*g=fopen(mf.c_str(),"w");fprintf(g,"[%g,%g,%g,%g,%g,%g,%g]",MOUTHAT.x,MOUTHAT.y,MOUTHAT.z,MOUTHR,MOUTHIN.y,MOUTHIN.z,MOUTHO);fclose(g);sculptOne(*K,atof(av[3]),av[4]);return 0;}
+int main(int ac,char**av){auto L=BEASTS();Creature*K=0;
+#ifdef PEOPLEMAIN
+ if(!strcmp(av[1],"look"))return look(ac,av,L);
+#endif
+ for(auto&k:L)if(!strcmp(av[2],k.name))K=&k;if(!K){puts("who?");return 1;}
+ if(!strcmp(av[1],"mesh")){CLEAN=true;FULL=true;K->f({0,1,1});FULL=false;
+#ifdef PEOPLEMAIN
+ if(K->name[0]=='h')MOUTHBACK(kindOf(*K));
+#endif
+ if(MOUTHR>0){FINE=MOUTHC;FAT=MOUTHAT;FR=FREACH;}std::string mf=std::string(av[4])+"/"+K->name+".mouth";FILE*g=fopen(mf.c_str(),"w");fprintf(g,"[%g,%g,%g,%g,%g,%g,%g]",MOUTHAT.x,MOUTHAT.y,MOUTHAT.z,MOUTHR,MOUTHIN.y,MOUTHIN.z,MOUTHO);fclose(g);sculptOne(*K,atof(av[3]),av[4]);return 0;}
  int N=atoi(av[4]);std::string out=av[5];if(ac>6){AUTO=true;SKINC=hex(strtoul(av[6],0,16));KH=ac>7?atof(av[7]):0;}FILE*f=fopen(av[3],"rb");int nv,ni;if(fread(&nv,4,1,f)&&fread(&ni,4,1,f)){}std::vector<BV>v(nv);std::vector<int>ix(ni);if(fread(v.data(),32,nv,f)&&fread(ix.data(),4,ni,f)){}fclose(f);
  size_t SZ=(size_t)N*N*7;unsigned char*B=(unsigned char*)mmap(0,SZ,PROT_READ|PROT_WRITE,MAP_SHARED|MAP_ANONYMOUS,-1,0);float*VA=(float*)mmap(0,nv*16,PROT_READ|PROT_WRITE,MAP_SHARED|MAP_ANONYMOUS,-1,0);
  auto D=[&](V p){return K->f(p).d;};auto grad=[&](V p,float e){return V{D({p.x+e,p.y,p.z})-D({p.x-e,p.y,p.z}),D({p.x,p.y+e,p.z})-D({p.x,p.y-e,p.z}),D({p.x,p.y,p.z+e})-D({p.x,p.y,p.z-e})};};
  static const float hd[9][3]={{0,0,1},{.75f,0,.66f},{-.75f,0,.66f},{0,.75f,.66f},{0,-.75f,.66f},{.66f,.66f,.36f},{-.66f,.66f,.36f},{.66f,-.66f,.36f},{-.66f,-.66f,.36f}};
  auto occ=[&](V p,V n,std::initializer_list<float>rs){V u=norm(fabsf(n.y)<.9f?cross(n,V{0,1,0}):cross(n,V{1,0,0})),w=cross(n,u);float oc=0,ws=0;for(int k=0;k<9;k++){V d=u*hd[k][0]+w*hd[k][1]+n*hd[k][2];for(float r:rs){float q=cl(D(p+d*r+n*.004f)/(r*hd[k][2]+.004f));oc+=q;ws+=1;}}return oc/ws;};
  int P=2;for(int part=0;part<P;part++)if(!fork()){
-  DET=false;for(int i=part;i<nv;i+=P){V p=v[i].p,n=v[i].n;float ao=occ(p,n,{.025f,.08f,.19f});if(p.y<.12f)ao*=mix(.72f,1,ss(0,.12f,p.y));FULL=true;M m=K->f(p);FULL=false;VA[i*4]=mix(powf(cl(ao*1.08f),1.2f),m.iv,m.io);VA[i*4+1]=m.sk;VA[i*4+2]=m.sh;VA[i*4+3]=0;}
+  DET=false;for(int i=part;i<nv;i+=P){V p=v[i].p,n=v[i].n;float ao=occ(p,n,{.025f,.08f,.19f});if(p.y<.12f)ao*=mix(.72f,1,ss(0,.12f,p.y));FULL=true;M m=K->f(p);FULL=false;VA[i*4]=mix(powf(cl(ao*1.08f),1.2f),m.iv,m.io);VA[i*4+1]=m.sk;VA[i*4+2]=m.sh;VA[i*4+3]=m.tn;}
   _exit(0);}while(wait(0)>0);
  auto srgb=[](float c){return c<=.0031308f?c*12.92f:1.055f*powf(c,1/2.4f)-.055f;};
  for(int part=0;part<P;part++)if(!fork()){for(int t=0;t<ni/3;t++){const BV&a=v[ix[t*3]],&b=v[ix[t*3+1]],&c=v[ix[t*3+2]];float x0=a.u*N,y0=a.v*N,x1=b.u*N,y1=b.v*N,x2=c.u*N,y2=c.v*N;float ar=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(fabsf(ar)<1e-9f)continue;
