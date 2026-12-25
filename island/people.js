@@ -10,12 +10,22 @@ import { getJSON, picture, parse, studio, plain, clamp, lerp, ease, turn, eyePar
 const { sin, cos, PI, min, max, abs, hypot, atan2, exp, sqrt, random, acos } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 // ---------- who there is. size: how much larger than sculpted. eye: the same numbers as EYEP in making/sculpt/peoplelist.h. lids: how far they are open is sculpted
-const GROWN = { at: [0.0610, 1.7869, 0.1081], r: 0.0367, turn: .03 };
+const GROWN = { at: [0.0610, 1.7869, 0.1081], r: 0.0367, turn: .03 }, SMALL = { at: [0.0598, 1.1575, 0.0970], r: 0.0394, turn: .03 }, TINY = { at: [0.0558, 0.7360, 0.0874], r: 0.0372, turn: .03 };
 export const PEOPLE = {
   man: { head: 'h_man', body: 'b_man', size: 1.10, skin: 1, hair: 'brown', cloth: '#5c9bd6', eye: GROWN, iris: 'brown' },
+  woman: { head: 'h_woman', body: 'b_woman', size: 1.04, skin: 1, hair: 'dark', cloth: '#f0806c', eye: GROWN, iris: 'green' },
+  grandfather: { head: 'h_gpa', body: 'b_gpa', size: 1.06, skin: 1, hair: 'white', cloth: '#5f8f6a', eye: GROWN, iris: 'blue', stoop: .07, pace: .85, glasses: '#5a3a28' },
+  grandmother: { head: 'h_gma', body: 'b_gma', size: 1.00, skin: 1, hair: 'grey', cloth: '#d9839c', eye: GROWN, iris: 'hazel', stoop: .06, pace: .85, glasses: '#b0483f' },
+  boy: { head: 'h_boy', body: 'b_boy', size: 1.16, skin: 1, hair: 'brown', cloth: '#f2b431', eye: SMALL, iris: 'brown', toe: .08 },
+  girl: { head: 'h_girl', body: 'b_girl', size: 1.12, skin: 1, hair: 'dark', cloth: '#5a86c8', eye: SMALL, iris: 'green', toe: .08 },
+  baby: { head: 'h_baby', body: 'b_baby', size: 1.06, skin: 1, hair: 'brown', cloth: '#ffd98a', eye: TINY, iris: 'brown', toe: .055, wide: 1.25 },
 };
-export const SKIN = ['#fff1e8', '#f6dcc6', '#dcb18c', '#b98560', '#8f5f41', '#6b442f'].map(c => new T.Color(c)); // times the light skin of the sculpt
+// other faces for grown-ups: { ...FACES.man2 } as the o of make(). A headscarf takes its colour from hair
+export const FACES = { man2: { head: 'h_man2', skin: 4, hair: 'black', iris: 'brown' }, woman2: { head: 'h_woman2', skin: 4, hair: 'black', iris: 'brown' }, scarf: { head: 'h_scarf', skin: 2, hair: '#7fb8b0', iris: 'brown' } };
+export const SKIN = ['#fffaf6', '#fae6d8', '#dcb18c', '#b98560', '#8f5f41', '#6b442f'].map(c => new T.Color(c)); // times the light skin of the sculpt
 export const HAIR = { black: '#2a2220', dark: '#4a3226', brown: '#7a5236', fair: '#d8aa62', red: '#b5623a', grey: '#c4c2c0', white: '#f4f1ec' };
+// clothes for work: they fit every grown-up. hat: helmet or cap, put on with p.wear(true)
+export const JOBS = { shopkeeper: { body: 'b_shop', cloth: '#4f9f62' }, teacher: { body: 'b_teach', cloth: '#e0a03c' }, doctor: { body: 'b_doctor', cloth: '#8fc3ea' }, nurse: { body: 'b_nurse', cloth: '#58b8b0' }, firefighter: { body: 'b_fire', hat: 'helmet' }, driver: { body: 'b_driver', cloth: '#3f5f96', hat: 'cap' } };
 const IRIS = { brown: ['#4a2a16', '#8a5a34', '#1c0d06'], hazel: ['#6a5024', '#a88a4a', '#2a1c0a'], blue: ['#3f6f9c', '#8fc0e2', '#17324c'], green: ['#4c7a4c', '#96bd84', '#1c351c'] };
 
 // ---------- loading. The pictures of a part are shared by everybody who wears it
@@ -32,8 +42,24 @@ function eyes(L, name, lid) {
     o.scale.setScalar(L.r); o.rotation.y = L.turn * s; o.userData = { ball, lid: cap, s }; o.traverse(m => { m.frustumCulled = false; }); out.push(o); } return out;
 }
 
+function glasses(L, col, from) { // two rings, a bridge and the sides
+  const g = new T.Group(), m = plain(col, { roughness: .35 }), [x, y, z] = L.at, r = L.r * 1.36, Z = z + L.r * 1.02, bar = (a, b, w) => { const o = new T.Mesh(new T.CylinderGeometry(w, w, a.distanceTo(b), 6), m); o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()); g.add(o); };
+  for (const s of [1, -1]) { const o = new T.Mesh(new T.TorusGeometry(r, .0032, 6, 28), m); o.position.set(x * s, y - .002, Z - .006); o.rotation.y = .12 * s; o.scale.y = .88; g.add(o); bar(V(s * (x + r), y + .004, Z - .011), V(s * .142, y + .010, z - .125), .0030); } bar(V(-(x - r) - .001, y + .006, Z), V(x - r + .001, y + .006, Z), .0032); g.position.copy(from).negate(); g.traverse(o => { o.frustumCulled = false; }); return g;
+}
+
+// hats, in the space of the head: 0 chin, .5 top of the skull
+const lathe = (P, m, n = 32) => new T.Mesh(new T.LatheGeometry(P.map(p => new T.Vector2(...p)), n), m), HATS = {
+  helmet() { const g = new T.Group(), red = plain('#e2392f', { roughness: .28, side: T.DoubleSide }), light = plain('#f6d24a', { roughness: .35 }), o = lathe([[.250, .375], [.254, .40], [.250, .47], [.226, .555], [.170, .615], [.090, .648], [0, .656]], red); o.scale.z = 1.12; o.position.z = -.03; g.add(o);
+    const brim = lathe([[.246, .400], [.262, .388], [.300, .366], [.312, .356], [.308, .350], [.262, .370], [.246, .378]], red); { const p = brim.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), r = hypot(p.getX(i), z); if (z < 0) { const k = (r - .246) / .066 * (-z / r); p.setZ(i, z - k * .055); p.setY(i, p.getY(i) - k * .030); } } brim.geometry.computeVertexNormals(); } brim.scale.z = 1.10; brim.position.z = -.03; g.add(brim);
+    const band = lathe([[.2535, .405], [.258, .408], [.257, .432], [.2525, .434]], light); band.scale.z = 1.12; band.position.z = -.03; g.add(band); const ridge = new T.Mesh(new T.TorusGeometry(.262, .013, 8, 28, PI), red); ridge.rotation.y = PI / 2; ridge.position.set(0, .392, -.03); ridge.scale.set(1.09, 1, 1); g.add(ridge); return g; },
+  cap() { const g = new T.Group(), navy = plain('#2f4468', { roughness: .8, side: T.DoubleSide }), dark = plain('#1d2636', { roughness: .35, side: T.DoubleSide }), o = lathe([[.226, .420], [.230, .470], [.262, .530], [.264, .545], [.240, .566], [.120, .584], [0, .586]], navy); o.scale.z = 1.12; o.position.z = -.03; o.rotation.x = -.05; g.add(o); const b = lathe([[.2275, .418], [.233, .420], [.234, .458], [.230, .461]], dark); b.scale.z = 1.12; b.position.z = -.03; g.add(b);
+    const s = new T.PlaneGeometry(1, 1, 24, 5), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + .5, v = p.getY(i) + .5, a = lerp(-1.02, 1.02, u), r = .222 + v * .098 * sin(PI * u) ** .6; p.setXYZ(i, sin(a) * r, .426 - (r - .222) * .55 - sin(a) ** 2 * .030, cos(a) * r * 1.12 - .03); } s.computeVertexNormals(); g.add(new T.Mesh(s, dark)); return g; } };
+
+// hair under a hat lies flat on the skull: the points of the head without and with a hat
+function flatten(head) { const g = head.geometry; if (g.attributes.position.isInterleavedBufferAttribute) g.setAttribute('position', g.attributes.position.clone()); const p = g.attributes.position, c = g.attributes.color, k = head.skeleton.boneInverses[0].elements[0], a = p.array.slice(); for (let i = 0; i < p.count; i++) { if (c.getZ(i) < .4) continue; const x = p.getX(i) * k / .735, y = (p.getY(i) * k - 1.612) / .735, z = (p.getZ(i) * k - .014) / .735; if (y < .37) continue; const dy = y - .302, dz = z + .026, d = hypot(x / .186, dy / .206, dz / .214); if (d <= 1) continue; const q = lerp(1, 1 / d, ease(.37, .43, y)); p.setXYZ(i, x * q * .735 / k, ((.302 + dy * q) * .735 + 1.612) / k, ((dz * q - .026) * .735 + .014) / k); } const b = p.array.slice(); return [a, b]; }
+
 // ---------- small tools for bones that all look straight ahead when they rest
-const X = V(), Y = V(), Z = V(), m0 = new T.Matrix4(), m1 = new T.Matrix4(), qa = new T.Quaternion(), va = V(), vb = V(), vc = V(), vd = V(), up = V(0, 1, 0);
+const X = V(), Y = V(), Z = V(), m0 = new T.Matrix4(), m1 = new T.Matrix4(), qa = new T.Quaternion(), va = V(), vb = V(), vc = V(), vd = V(), up = V(0, 1, 0); // up
 // the turn that brings the frame (along, side) to rest: b.f = the inverse of the frame at rest
 const frame = (m, d, s) => { X.copy(d).normalize(); Y.copy(s).addScaledVector(X, -s.dot(X)); if (Y.lengthSq() < 1e-8) Y.set(0, 0, 1).addScaledVector(X, -X.z); Y.normalize(); Z.crossVectors(X, Y); return m.makeBasis(X, Y, Z); };
 const rest = (d, s) => new T.Matrix4().copy(frame(m0, d, s)).transpose();
@@ -48,15 +74,17 @@ const SIDES = [['L', 1], ['R', -1]], near = (v, to, k) => v + (to - v) * k;
 export class Person {
   // o: job, head, body, size, skin (0 light .. 5 dark, or a colour), hair, cloth, iris
   static async make(kind, o = {}) {
-    const K = { ...PEOPLE[kind], ...o }, b = new Person(), [hp, bp] = await Promise.all([part(K.head), part(K.body)]), [hs, bs] = await Promise.all([parse(hp.glb), parse(bp.glb)]); b.kind = kind; b.K = K; b.scale = K.size;
+    const K = { ...PEOPLE[kind], ...JOBS[o.job], ...FACES[o.face], ...o }, b = new Person(), [hp, bp] = await Promise.all([part(K.head), part(K.body)]), [hs, bs] = await Promise.all([parse(hp.glb), parse(bp.glb)]); b.kind = kind; b.K = K; b.scale = K.size;
     const skin = typeof K.skin === 'number' ? SKIN[K.skin].clone() : new T.Color(K.skin), hair = new T.Color(HAIR[K.hair] || K.hair); b.root = new T.Group(); b.root.add(bs); b.b = {}; let body, head; bs.traverse(n => { if (n.isSkinnedMesh) body = n; if (n.isBone) b.b[n.name] = n; }); hs.traverse(n => { if (n.isSkinnedMesh) head = n; });
     body.material = cloth(bp, skin, new T.Color(K.cloth || '#ffffff')); head.material = cloth(hp, skin, hair); body.parent.add(head); head.bind(new T.Skeleton(head.skeleton.bones.map(n => b.b[n.name]), head.skeleton.boneInverses), head.bindMatrix); b.meshes = [body, head]; for (const m of b.meshes) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }
     // the joints at rest, in the measures of the sculpt
     bs.updateMatrixWorld(true); const J = b.J = {}; for (const n in b.b) { J[n] = b.b[n].getWorldPosition(V()); b.b[n].userData.at = b.b[n].position.clone(); }
     const lid = skin.clone().multiply(new T.Color('#ecbfa4')); b.eyes = eyes(K.eye, K.iris, lid); b.eyes.forEach((e, i) => { const s = i ? -1 : 1; e.position.set(K.eye.at[0] * s, K.eye.at[1], K.eye.at[2]).sub(J.head); b.b.head.add(e); });
+    if (K.glasses) b.b.head.add(glasses(K.eye, K.glasses, J.head));
+    if (K.hat) { b.hat = HATS[K.hat](); b.hat.position.set(0, 1.612, .014).sub(J.head); b.hat.scale.setScalar(.735); b.hat.traverse(m => { m.frustumCulled = false; m.castShadow = true; }); b.b.head.add(b.hat); b.flat = flatten(head); b.wear(true); }
     b.L = { up: J.armL.distanceTo(J.foreL), low: J.foreL.distanceTo(J.handL), leg: J.legL.distanceTo(J.shinL), shin: J.shinL.distanceTo(J.footL), hip: J.hips.y, foot: J.footL.y }; b.L.reach = b.L.up + b.L.low; b.L.tall = b.L.leg + b.L.shin;
     b.R = {}; for (const [n, s] of SIDES) { const a = J['arm' + n], e = J['fore' + n], w = J['hand' + n], d1 = e.clone().sub(a), d2 = w.clone().sub(e), pole = V(.25 * s, 0, -1), thumb = V(-.10 * s, 0, 1); b.R['arm' + n] = rest(d1, pole); b.R['fore' + n] = rest(d2, thumb); b.R['hand' + n] = rest(d2, thumb); const k = J['shin' + n]; b.R['leg' + n] = rest(k.clone().sub(J['leg' + n]), V(0, 0, 1)); b.R['shin' + n] = rest(J['foot' + n].clone().sub(k), V(0, 0, 1)); }
-    b.x = b.z = b.yaw = 0; b.speed = 0; b.want = 0; b.phase = 0; b.seed = random() * 50; b.H = () => 0; b.pos = V(); b.lift = 0; b.p = { jaw: 0, smile: .25, brow: 0, nod: 0, look: 0, tilt: 0, sit: 0, wave: 0, carry: 0, lean: K.lean || 0 }; b.q = { ...b.p }; b.gz = { x: 0, y: 0, tx: 0, ty: 0, t: 1, bl: 2, shut: 0, sleep: 0 }; b.hold = {}; b.turned = { x: 0, y: 0 };
+    b.x = b.z = b.yaw = 0; b.speed = 0; b.want = 0; b.phase = 0; b.seed = random() * 50; b.H = () => 0; b.pos = V(); b.lift = 0; b.p = { jaw: 0, smile: .5, brow: 0, nod: 0, look: 0, tilt: 0, sit: 0, wave: 0, carry: 0, lean: K.lean || 0 }; b.q = { ...b.p }; b.gz = { x: 0, y: 0, tx: 0, ty: 0, t: 1, bl: 2, shut: 0, sleep: 0 }; b.hold = {}; b.turned = { x: 0, y: 0 };
     b.feet = SIDES.map(([n, s]) => ({ n, s, x: 0, z: 0, yaw: 0, u: 1, pitch: 0, y: 0 })); b.arms = SIDES.map(([n, s]) => ({ n, s, t: V(), pole: V(), thumb: V(), along: V(), curl: .3, k: 0, grip: V() })); b.place(0, 0, 0); return b;
   }
   place(x, z, yaw = 0) { this.x = x; this.z = z; this.yaw = yaw; this.y = this.H(x, z); this.speed = 0; this.to = null; for (const f of this.feet) { const q = this.neutral(f); f.x = q[0]; f.z = q[1]; f.yaw = yaw; f.u = 1; f.pitch = 0; f.y = 0; } this.fresh = true; return this; }
@@ -101,7 +129,7 @@ export class Person {
     const br = sin(t * 1.5 + b.seed), idle = 1 - min(1, v / sp0 * 2), w = min(1.25, v / sp0), ph = b.phase * PI * 2, swingY = sin(ph + .6) * .10 * w, sway = -cos(ph - 1.2) * .016 * w + sin(t * .45 + b.seed) * .012 * idle * (1 - sitting);
     const hips = va.set(sway, L.hip, 0).clone(); let roll = cos(ph - 1.2) * .035 * w, sl = Q.lean;
     const feet = b.feet.map(f => { const o = V(); local(f.x, b.y + f.y, f.z, o); const y = f.yaw - b.yaw, len = b.K.toe || .10, heel = .06; const px = f.pitch > 0 ? len : -heel, h = L.foot; /* it turns over the ball of the foot, or over the heel: that point stays where it is */ const co = cos(f.pitch), si = sin(f.pitch), dz = px + (-px) * co - (-h) * -si * -1, dy = -(-px) * si + h * co; const zz = px - px * co + h * si; o.x += sin(y) * zz; o.z += cos(y) * zz; o.y += px * si + h * co; o.yawIn = y; o.pitch = f.pitch; return o; });
-    let low = L.hip - .002 * idle + br * .0015; if (sitting < 1) feet.forEach((o, i) => { const lx = J.legL.x * SIDES[i][1] + sway, d = hypot(o.x - lx, o.z), m = L.tall * .992; low = min(low, o.y + sqrt(max(.01, m * m - d * d)) + (L.hip - J.legL.y)); }); b.hipY = b.fresh ? low : near(b.hipY ?? low, low, 1 - exp(-dt * 24)); hips.y = min(b.hipY, low + .004);
+    let low = L.hip + br * .0015; if (sitting < 1) feet.forEach((o, i) => { const lx = J.legL.x * SIDES[i][1] + sway, d = hypot(o.x - lx, o.z), m = L.tall * (.992 + .0065 * idle); low = min(low, o.y + sqrt(max(.01, m * m - d * d)) + (L.hip - J.legL.y)); }); b.hipY = b.fresh ? low : near(b.hipY ?? low, low, 1 - exp(-dt * 24)); hips.y = min(b.hipY, low + .004);
     if (sitting > 0 && b.seat) { const st = b.seat, e = ease(0, 1, sitting); const o = local(st.x, st.y + .115 * k * (b.K.seat || 1), st.z, vb); hips.x = lerp(hips.x, o.x, e); hips.z = lerp(hips.z, o.z + .02, e); hips.y = lerp(hips.y, o.y, ease(0, 1, sitting ** 1.25)); sl += .42 * sin(PI * clamp(sitting)) - .04 * e; }
     b.drop = L.hip - hips.y; const legs = sl; B.hips.position.copy(hips); B.hips.rotation.set(legs * .35, swingY * -1, roll * .8, 'YXZ'); B.chest.rotation.set(legs * .65 + br * .008 + .03 * w - .05 * Q.carry, swingY * 2.1, -roll * 1.3 + Q.tilt * .3, 'YXZ'); B.chest.scale.set(1 + br * .004, 1, 1 + br * .010);
     // ---- the head looks where it wants
@@ -138,6 +166,7 @@ export class Person {
   }
   palm(n, s) { this.ax ||= {}; return this.ax[n] ||= (() => { const d = this.J['hand' + n].clone().sub(this.J['fore' + n]).normalize(), th = V(-.10 * s, 0, 1); th.addScaledVector(d, -th.dot(d)).normalize(); return th.multiplyScalar(-s); })(); }
   step(f, T0) { f.u = 0; f.x0 = f.x; f.z0 = f.z; f.yaw0 = f.yaw; f.p0 = f.pitch; f.T = T0; }
+  wear(on) { if (!this.hat) return; this.hat.visible = on; const p = this.meshes[1].geometry.attributes.position; p.array.set(on ? this.flat[1] : this.flat[0]); p.needsUpdate = true; }
   eyeAt(v) { return this.b.head.getWorldPosition(v).addScaledVector(up, .09 * this.scale); }
   mouth(v) { return this.b.jaw.getWorldPosition(v); }
   dispose() { for (const m of this.meshes) { m.geometry.dispose(); m.material.dispose(); m.skeleton.dispose(); } }
