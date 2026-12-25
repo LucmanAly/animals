@@ -21,7 +21,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T3 | Town: vehicles | done |
 | T4 | Town: the running day | done |
 | T5 | Town: crossing the road, bus ride | done |
-| T6 | Town: shop | |
+| T6 | Town: shop | done |
 | T7 | Town: school and school bus | |
 | T8 | Town: train, walking, night, full check | check point 3 |
 | T10 | Town: home | |
@@ -452,3 +452,30 @@ Not checked: a real iPhone.
 - T6, T7, T10: put new games into `plays.js` with the two friends. A person of the day (shopkeeper, nurse) is still not free for a game: check `p.at` and wait, or add a pause to the round.
 - T11, T12: `traffic.hold = 'stop'` stops the ordinary cars at the light.
 - The row has two round buttons now; more than about five will not fit upright without scrolling.
+
+## Step T6, the shop inside and going shopping (25 December 2026, game commit GAMECOMMIT)
+**Done**
+- `island/shop.js` (the room), the game `shop` in `island/plays.js`, a delivery van in `island/cars.js` and `island/day.js`, `making/shoptest.py`. How it works: `ISLAND.md`, "The games of the town".
+- Eight foods: bread, milk, cheese, apple, banana, egg, carrot, melon. Five are food models the game had already, three are new and made of simple pieces.
+- The child gets a list of three pictures, finds them on the shelf, brings the basket to the counter, gives one coin, and says thank you. No numbers. A grown-up is always there. The shopkeeper inside is a woman, the one who walks about in the town a man.
+- The van comes every morning. In the game it is seen before the shopping or after it, if there is room on the road.
+- 27 new spoken lines and 1 for the van. Two real recordings, a till and coins, both CC0, with credits.
+- In the evening or at night the game first makes it morning: the shop is open again.
+- Mended on the way: a parent could wait at the crossing for ever while the child on the hand stood on the road already (`paths.js`, from T4). Rare; the check found it.
+
+**Measured**
+- The game runs from start to end at 390x844 and 844x390, day and night, also when nobody taps, and with the real voice on the clock of the computer (1 minute with quick taps, 3 minutes without any).
+- Leaving frees the memory (`shoptest.py`, three times to the end, three times stopped inside): shapes 314 in the town, 327 inside, 314 after; pictures 102, 106, 102. After leaving for the map from inside, 7 pictures as before.
+- Triangles: 78,000 inside; at most 696,000 in the town during the game. Pictures: about 5 MB more while inside, the town has 69 MB. To load: 0.4 MB, only when the game begins; the town itself about 6 MB as before.
+- 50 simulated minutes with all games begun and stopped at random: nobody through a wall, a person or a vehicle, no jam, no errors.
+- All seven older places, the town, the map and the main game open with no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the new lines, the till and the coins. They were chosen by their description.
+- When the road is full, the van is not seen in the game. It is then left out without a word.
+
+**For later steps**
+- T7, T10: make the school and the hospital inside in the same way as `shop.js`. A person inside is a new `Person` that shares head and body with somebody in the town, so nobody has to be taken out of the day.
+- T8: `pic/s-*` and `models/shop.json` are left out of the offline list, like everything of the island.
+- Ideas, not in the queue: the shopkeeper carries the crates in from the van; the child puts the food into the kitchen at home.
