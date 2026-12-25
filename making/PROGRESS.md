@@ -634,7 +634,7 @@ Not checked: a real iPhone.
 - About 390,000 triangles are free in the town. A new game may load at most about 1 MB.
 - A shared sound goes into an `fx` pack, not into the voice file of one game.
 
-## Step S1, beach scenery (25 December 2026, game commit GAMEHASH)
+## Step S1, beach scenery (25 December 2026, game commit 625a43f)
 **Done**
 - `beach.js`, `making/worlds/beach.json`, and the sculpts that start with `s` in `env3.h`. No animals yet. The beach is on no menu and not in `READY`: open it with `app.open('beach')` in the main game or `app.travel('beach')` on the island, with `?test=1`.
 - A bay in the middle of the place, because the sea itself is behind the camera. Its waves roll in, run up the sand, leave it wet and run back. Around it: a rock pool with clear water, sandcastle, shells and sea stars, a sailing boat at a jetty, lighthouse, ten coconut palms, umbrella and ball.
