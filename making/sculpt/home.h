@@ -1,0 +1,6 @@
+// the shell a hermit crab lives in. Its middle is the opening, which looks to +z: the bone "house" of the crab is there
+static M sHome(V p){M m;const V A=norm(V{.52f,.62f,-.60f}),T=norm(V{0,0,1}-A*A.z);V U=cross(A,T);if(U.y>0)U=U*-1.f;const float R=.255f,q=.115f,hh=1.55f,tb=.98f;V o=p+U*R;float x=dot(o,U),y=dot(o,T)*-1.f,h=dot(o,A),r=hypotf(x,y),a0=atan2f(y,x);float d=1e9f,bv=0,ba=0,br=1;
+ for(int n=0;n<6;n++){float a=a0+6.2831853f*n;V c;float rh;if(a<0){a=0;rh=R;float dx=x-R,dy=y;float e=sqrtf(dx*dx+dy*dy+h*h)-R*tb;if(e<d){d=e;bv=atan2f(h,r-rh);ba=a0;br=rh;}continue;}rh=R*expf(-q*a);float ch=hh*(R-rh),e=hypotf(r-rh,h-ch)-rh*tb;if(e<d){d=e;bv=atan2f(h-ch,r-rh);ba=a;br=rh;}}
+ d+=.030f*br*cosf(bv*7.f)*ss(.0f,.06f,br)*.6f-.05f*br*powf(fabsf(cosf(ba*2.6f)),6.f)*ss(.2f,.9f,sinf(bv));if(DET)d+=.0016f*sinf(ba*60);
+ V c1=VAR?hex(0xf7e6ef):hex(0xfff0d6),c2=VAR?hex(0xd97fa8):hex(0xc8702f),c3=VAR?hex(0x7fb7c9):hex(0x7a3f22),c=c1;if(FULL){float s=ss(.10f,.55f,sinf(bv*3.f+.6f)+.35f*sinf(ba*7+2*vn(p*6)));c=mix(c1,c2,.85f*s);c=mix(c,c3,.75f*ss(.55f,.95f,sinf(ba*5.2f+1.2f*sinf(bv*2)))*ss(.2f,.8f,sinf(bv*3.f+.6f)));c=mix(c,c1,.35f*vn(p*14));c=mix(c,c2,ss(.05f,.02f,br));}
+ m.add(d*.72f,c,.30f,0,.01f);m.cutc(ell(p,{0,.0f,.13f},{.195f,.190f,.24f}),VAR?hex(0xffd9e6):hex(0xffc9a4),.25f,.030f);m.cutc(.115f-p.z,VAR?hex(0xfff2f6):hex(0xfff2e0),.3f,.03f);return m;}

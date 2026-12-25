@@ -46,8 +46,19 @@
   ]
  },
  "extra": {},
- "models": [],
- "bake": {},
+ "models": ["sealion", "slpup", "flamingo", "fchick", "pelican", "pechick", "redcrab", "ycrab", "hermit", "yhermit"],
+ "bake": {
+  "sealion": {"size": 1024, "tris": 12000, "head": 1.2},
+  "slpup": {"size": 640, "tris": 7500, "head": 1.2},
+  "flamingo": {"size": 896, "tris": 12500, "head": 2.4},
+  "fchick": {"size": 640, "tris": 7500, "head": 1.2},
+  "pelican": {"size": 1024, "tris": 12500, "head": 1.5},
+  "pechick": {"size": 640, "tris": 7500, "head": 1.5},
+  "redcrab": {"size": 896, "tris": 12500, "head": 0.55},
+  "ycrab": {"size": 640, "tris": 7500, "head": 0.55},
+  "hermit": {"size": 768, "tris": 11000, "head": 0.4},
+  "yhermit": {"size": 512, "tris": 7000, "head": 0.4}
+ },
  "scenery": {
   "sRock0": 2200,
   "sRock1": 2600,
@@ -72,7 +83,9 @@
   "sGrass1": 420,
   "sVine": 2600,
   "sDrift": 2400,
-  "sRockf": 500
+  "sRockf": 500,
+  "sHome0": 5000,
+  "sHome1": 5000
  },
  "like": {
   "sTrunkf": "sTrunk",

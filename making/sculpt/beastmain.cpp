@@ -1,6 +1,6 @@
 // Studio pipeline: a smooth mesh from the sculpt, then colour, fine normals and roughness painted from the full-detail sculpt.
 #ifndef NB
-#define NB 20
+#define NB 31
 #endif
 #define NOMAIN
 #include "creatures.cpp"
