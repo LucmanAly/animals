@@ -825,7 +825,7 @@ Not checked: a real iPhone.
 - D3: fill `animals` in `making/worlds/dino.json` with `trex`, `trike`, `brachio`, `stego`, `ankylo`. `b.wag` swings the club, `Q.neck` lowers the long neck. About 1.4 MB are left for sounds, food and pictures. Do not use `p.sit` for the brachiosaurus.
 - D4: lines for `bed-dino.json`, walking, new pictures as noted in D1.
 
-## Step D3, dinosaur sounds, food, activities (25 December 2026)
+## Step D3, dinosaur sounds, food, activities (25 December 2026, game commit ac65d41)
 **Done**
 - 31 new spoken lines: name, sound, food, baby and special for each of the five, the egg, and counting to three.
 - Sounds: every sound line says "Nobody knows how ... sounded. Maybe like this!" What follows are real recordings of living relatives, a little slower: alligators (CC BY), cassowary, emu, greater rhea, sandhill crane (all CC0). Each page was opened, credits are in both `index.html`. Not used: a "baby crocodile" that turned out to be made with a computer.
