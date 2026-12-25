@@ -34,7 +34,7 @@ static M pSpring(V p){M m;float r=hypotf(p.x,p.z),a=atan2f(p.x,p.z);float w=r+.1
  V c=mix(hex(0xfff3dc),hex(0xf7c55e),ss(.5f,.95f,w));c=mix(c,hex(0xe0803a),ss(.95f,1.45f,w+.2f*vn(p*3)));c=mix(c,hex(0xa87a50),ss(1.55f,2.1f,w));c=mix(c,hex(0xffffff),.35f*ss(.45f,.1f,fr(step)));m.add(d*.55f,FULL?c:hex(0xf0b45c),.55f,0,.02f);
  m.cutc(ell(p,{0,.80f,0},{.46f,.34f,.46f}),FULL?mix(hex(0x1f8fae),hex(0x9fe8dc),ss(.12f,.44f,r)):hex(0x3fb0c0),.15f,.03f);return m;}
 // A nest on the ground: a ring of earth with dry leaves, a hollow for the eggs. The eggs are put in by dino.js
-static M pNest(V p){M m;float r=hypotf(p.x,p.z),a=atan2f(p.x,p.z);float top=.40f*expf(-(r-1.08f)*(r-1.08f)/.085f)*(1+.10f*sinf(a*5))+.09f*ss(1.1f,.2f,r)-.10f*ss(1.3f,1.75f,r)+.05f*(fbm(p*4)-.5f);
+static M pNest(V p){M m;float r=hypotf(p.x,p.z),a=atan2f(p.x,p.z);float top=.40f*expf(-(r-1.08f)*(r-1.08f)/.085f)*(1+.10f*sinf(a*5))+.09f*ss(1.1f,.2f,r)-.50f*ss(1.32f,1.86f,r)+.05f*(fbm(p*4)-.5f);
  m.add(smax(p.y-top,-p.y-.22f,.02f)*.65f,FULL?mix(mix(hex(0x6e4a30),hex(0xa87c50),fbm(p*5)),hex(0x8f9a4c),.5f*ss(.55f,.75f,vn(p*3.3f))*ss(1.0f,1.4f,r)):hex(0x8a6440),.95f,0,.02f);
  for(int i=0;i<34;i++){float b=i*2.39996f,q=(i%3==0?.80f:i%3==1?1.08f:1.32f)+.10f*rn(i,2),tl=.55f+.5f*rn(i,5);V c{sinf(b)*q,.30f*expf(-(q-1.08f)*(q-1.08f)/.085f)+.11f,cosf(b)*q};if(!FULL&&len(p-c)>.75f){m.add(len(p-c)-.55f,hex(0xc49a58),.9f,0,.01f);continue;}float g=b+1.57f+tl;V e{sinf(g)*.36f,.05f*(rn(i,9)-.3f),cosf(g)*.36f};float t;float d=bez(p,c-e,c+V{0,.07f,0},c+e,.024f,.010f,4,&t);m.add(d,FULL?mix(mix(hex(0xa87a3c),hex(0xe8c878),rn(i,3)),hex(0x86963c),i%4==0?.8f:0.f):hex(0xc49a58),.9f,0,.008f);}
  return m;}
