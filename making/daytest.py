@@ -1,6 +1,6 @@
 # The running day of the town, without drawing: does anybody walk through a car, a wall or somebody else, does a car stand for long, does everybody do their round? Run from making/:
-#   python3 daytest.py [minutes, 30] [hurry] [games] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
-# games: the games of plays.js are begun, tapped, left alone and stopped half-way at random
+#   python3 daytest.py [minutes, 30] [hurry] [games] [only school] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
+# games: the games of plays.js are begun, tapped, left alone and stopped half-way at random. only NAME: always this game
 # The walls are read here again from the finished shapes, finer than the game does it: the check does not believe the map that the people use.
 import sys,os,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ SEED=int(z[z.index('seed')+1]) if 'seed' in z else 1
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start()
-WATCH="""async([start,hurry,games])=>{const K=await import('/island/town.js'),T=app.T,w=app.world,d=w.day,Q=.05,X0=-37,Z0=-23,NX=1480,NZ=800,wall=new Uint8Array(NX*NZ),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),m=new T.Matrix4(),e=new T.Vector3();for(let i=0;i<start;i++)d.next();
+WATCH="""async([start,hurry,games,only])=>{const K=await import('/island/town.js'),T=app.T,w=app.world,d=w.day,Q=.05,X0=-37,Z0=-23,NX=1480,NZ=800,wall=new Uint8Array(NX*NZ),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),m=new T.Matrix4(),e=new T.Vector3();for(let i=0;i<start;i++)d.next();
   // everything between knee and shoulder that stands still. Doors, swings, people and vehicles are looked at on their own
   const moving=new Set([...d.folk.map(p=>p.root),...Object.values(d.cars).filter(v=>!v.parked||v.kind=='firetruck').map(v=>v.root),w.line]);w.scene.updateMatrixWorld(true);
   const far=o=>{if(!o.geometry)return false;o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.radius>45};
@@ -20,7 +20,7 @@ WATCH="""async([start,hurry,games])=>{const K=await import('/island/town.js'),T=
   const box=c=>{const y=c.root.rotation.y,x=c.root.position.x,z=c.root.position.z;return{x,z,y,W:c.kind=='car'?.98:c.kind=='ambulance'||c.kind=='van'?1.08:1.15,L:c.long/2}},gap=(B,x,z)=>{const dx=x-B.x,dz=z-B.z,c=Math.cos(B.y),s=Math.sin(B.y),u=Math.abs(dx*c-dz*s)-B.W,v=Math.abs(dx*s+dz*c)-B.L;return Math.hypot(Math.max(u,0),Math.max(v,0))+Math.min(0,Math.max(u,v))},pts=B=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>[B.x+Math.cos(B.y)*B.W*a+Math.sin(B.y)*B.L*b,B.z-Math.sin(B.y)*B.W*a+Math.cos(B.y)*B.L*b]),apart=(A,B)=>{let m=-9;for(const q of [A,B])for(const t of [q.y,q.y+Math.PI/2]){const ux=Math.sin(t),uz=Math.cos(t),f=r=>pts(r).map(p=>p[0]*ux+p[1]*uz),g=f(A),h=f(B);m=Math.max(m,Math.min(...g)-Math.max(...h),Math.min(...h)-Math.max(...g));}return m};
   const note=(o,k,v,txt)=>{if(!o[k]||v<o[k][0])o[k]=[+v.toFixed(2),txt(),(o[k]?.[2]||0)+1];else o[k][2]++},where=p=>`${p.name} ${p.x.toFixed(1)},${p.z.toFixed(1)} t${L.n/30|0}`;let cl=1e3,was=d.n;const st={},wt={},lastAt={};for(const p of d.folk){lastAt[p.name]=p.at;L.seen[p.name]=[];}
   if(games){const s=[],R=Math.random,pl=w.plays,G=L.games={cross:0,ride:0,shop:0,school:0,van:0,stopped:0,longest:0,bus:[]};let was2='',van1=0,c=0,on=0,wait=3,quit=1e9;pl.open({hit:()=>9,done:()=>{},say:()=>new Promise(f=>s.push([c+2+R()*2,f])),veil:()=>new Promise(f=>s.push([c+.5,f]))});
-    window.PLAYS=dt=>{c+=dt;for(const q of s.splice(0))c>=q[0]?q[1](true):s.push(q);if(!pl.on){if(on){L.games.longest=Math.max(L.games.longest,on);on=0;wait=1+R()*25}if((wait-=dt)<0){const id=['cross','ride','shop','school'][R()*4|0];G[id]++;quit=R()<.35?R()*(id==='school'?200:110):1e9;van1=0;pl.start(id);on=dt}}else{on+=dt;if(on>quit){quit=1e9;G.stopped++;pl.stop()}else if(pl.step==='wave'&&was2!=='wave')G.bus.push(+on.toFixed(0));if(pl.game==='school'&&pl.step&&pl.step!==was2)(G.steps||={})[pl.step]=(G.steps[pl.step]||0)+1;if(pl.game==='shop'&&pl.step==='thanks'&&was2!=='thanks')G.paid=(G.paid||0)+1;was2=pl.step;if(pl.game==='shop'&&d.van.wait&&!van1){van1=1;G.van++}if(pl.step&&R()<dt/3)pl.press(pl.step)}}}
+    window.PLAYS=dt=>{c+=dt;for(const q of s.splice(0))c>=q[0]?q[1](true):s.push(q);if(!pl.on){if(on){L.games.longest=Math.max(L.games.longest,on);on=0;wait=1+R()*25}if((wait-=dt)<0){const id=only||['cross','ride','shop','school'][R()*4|0];G[id]++;quit=R()<.35?R()*(id==='school'?200:110):1e9;van1=0;pl.start(id);on=dt}}else{on+=dt;if(on>quit){quit=1e9;G.stopped++;pl.stop()}else if(pl.step==='wave'&&was2!=='wave')G.bus.push(+on.toFixed(0));if(pl.game==='school'&&pl.step&&pl.step!==was2)(G.steps||={})[pl.step]=(G.steps[pl.step]||0)+1;if(pl.game==='shop'&&pl.step==='thanks'&&was2!=='thanks')G.paid=(G.paid||0)+1;was2=pl.step;if(pl.game==='shop'&&d.van.wait&&!van1){van1=1;G.van++}if(pl.step&&R()<dt/3)pl.press(pl.step)}}}
   window.GO=async n=>{const dt=1/30;for(let k=0;k<n;k++){cl+=dt;L.n++;if(hurry&&Math.random()<dt/28)d.next();if(games)PLAYS(dt);const t0=performance.now();w.update(dt,cl);const ms=performance.now()-t0;L.maxMs=Math.max(L.maxMs,ms);L.ms[L.n/1800|0]=(L.ms[L.n/1800|0]||0)+ms;for(let i=0;i<4;i++)await 0;if(d.n!==was){L.parts+=d.n-was;was=d.n;}
     const F=d.folk.filter(p=>p.root.visible&&!p.ride&&p.at!=='indoors'),C=V.filter(v=>v.root.visible).map(v=>[v,box(v)]);
     for(const p of F){const r=body(p);if(p.at!==lastAt[p.name]){lastAt[p.name]=p.at;L.seen[p.name].push(p.at);}
@@ -42,7 +42,7 @@ with sync_playwright() as p:
             if js(q):return
             js("()=>{if(app.world)for(let i=0;i<4&&app.world;i++)app.step(.05)}");g.wait_for_timeout(15)
         sys.exit('waited in vain for '+q+' '+str(err[:3]))
-    until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");print('squares with a wall',js(WATCH,[START,hurry,'games' in z]));t=time.time();mem=lambda:js("()=>{gc();return [Math.round(performance.memory.usedJSHeapSize/1048576),app.gl.info.memory.geometries,app.gl.info.memory.textures,app.world.scene.children.length]}");m0=mem()
+    until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");print('squares with a wall',js(WATCH,[START,hurry,'games' in z,z[z.index('only')+1] if 'only' in z else None]));t=time.time();mem=lambda:js("()=>{gc();return [Math.round(performance.memory.usedJSHeapSize/1048576),app.gl.info.memory.geometries,app.gl.info.memory.textures,app.world.scene.children.length]}");m0=mem()
     for i in range(int(MIN*4)):
         js("async()=>{await GO(450)}")
         if err:break

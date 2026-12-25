@@ -1,6 +1,6 @@
 # The games of the town (island/plays.js) from start to end, with pictures. Run from making/:
 #   python3 playtest.py cross|ride|shop|school [390x844] [night] [alone] [real] [pic]      -> out/play-GAME-SIZE[-night].jpg
-# pic: makes the picture for its round button, ../pic/g-GAME.webp (with 700x700).   alone: nobody taps, the grown-up does every step.   real: with the voice and the clock of the computer, no pictures except the last (cross and shop about 1 minute, ride about 2)
+# pic: makes the picture for its round button, ../pic/g-GAME.webp (with 700x700).   alone: nobody taps, the grown-up does every step.   real: with the voice and the clock of the computer, no pictures except the last (cross and shop about 1 minute, ride about 2, school about 4)
 import sys,os,io,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -31,7 +31,7 @@ with sync_playwright() as p:
         global most
         js("()=>app.draw()");most=max(most,js("app.gl.info.render.triangles"));I.append((n,Image.open(io.BytesIO(g.screenshot(type='jpeg',quality=90)))))
     pic('above');g.click(f'#play-{G}');t0=time.time();last='';n=0;pressed='';simulated=0
-    while js("app.state")=='play' and n<(1600 if real else 900):
+    while js("app.state")=='play' and n<((3200 if G=='school' else 1600) if real else 900):
         n+=1
         if real:js("()=>RUN(3)");g.wait_for_timeout(max(0,(simulated+.1-(time.time()-t0))*1000));simulated+=.1
         else:js("()=>RUN(12,true)");g.wait_for_timeout(8)

@@ -26,7 +26,7 @@ with sync_playwright() as p:
             if end and i%4==0 and js("!!app.world.plays.step"):js("()=>{const p=app.world.plays,f=p.room?.foods?.[p.step];if(!f)return p.press(p.step);const v=f.at.clone().project(app.cam);p.tap((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight)}")
             if not end and js("!!app.world.plays.room&&app.world.plays.step!=null"):return
             if end and js("!app.world.plays.on"):js('()=>RUN(60)');return
-        sys.exit('the game did not end')
+        sys.exit('the game did not end: '+js("(()=>{const p=app.world.plays,d=app.world.day,v=d.trip?.car,k=p.pair[1];return JSON.stringify([p.game,p.step,p.talking,k.at,k.x,k.z,k.name,v&&[v.name,v.s,v.v,v.away,v.leaving,!!v.halt,v.closed,v.busy?.name],d.trip?.here,!!app.world.inside,d.cars.schoolbus.s,d.cars.schoolbus.away])})()"))
     town();js("()=>app.world.scene.traverse(o=>{o.userData.t=[o.frustumCulled,o.visible];o.frustumCulled=false;o.visible=true})");count('in the town, all of it drawn');js("()=>app.world.scene.traverse(o=>{const t=o.userData.t;if(t)[o.frustumCulled,o.visible]=t;delete o.userData.t})")
     for i in range(3):go(True);count(f'{G} {i+1}, to the end')
     go(False);count('inside');js("()=>{app.world.plays.stop()}");js('()=>RUN(60)');count('stopped inside')

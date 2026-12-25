@@ -479,3 +479,29 @@ Not checked: a real iPhone.
 - T7, T10: make the school and the hospital inside in the same way as `shop.js`. A person inside is a new `Person` that shares head and body with somebody in the town, so nobody has to be taken out of the day.
 - T8: `pic/s-*` and `models/shop.json` are left out of the offline list, like everything of the island.
 - Ideas, not in the queue: the shopkeeper carries the crates in from the van; the child puts the food into the kitchen at home.
+
+## Step T7, the school and the school bus (25 December 2026, game commit GAMECOMMIT)
+**Done**
+- `island/school.js` (the classroom), `island/room.js` (what every new room inside needs), the game `school` in `island/plays.js`, a second school bus only for the game in `island/day.js` (`day.trip`). How it works: `ISLAND.md`, "The games of the town".
+- The routine: the grown-up waves good-bye at the stop, the school bus drives to the school, hang up the bag on the hook with the star, say hello, sing, share a toy train, and home on the bus, where the grown-up waits. One line compares with animals (meerkats teach their little ones).
+- A teacher and three children inside, new persons who share head and body with the town.
+- The song is a real recording of a school class singing the ABC song (CC0, credited). 27 new spoken lines.
+- In the evening or at night the game first makes it morning, like the shop.
+
+**Measured**
+- The game runs from start to end at 390x844 and 844x390, day and night, and when nobody taps. Once with the real voice on the clock of the computer: 3 minutes 14 seconds.
+- Length: about 3 minutes 20 seconds with quick taps, 5 minutes 15 seconds without any. The two rides and the song (25 s) take most of it.
+- Leaving frees the memory (`shoptest.py school`, three times to the end, three times stopped inside, once to the map): shapes 320 in the town, 332 inside, 320 after; pictures 104, 114, 104; 7 pictures on the map as before.
+- Triangles: about 81,000 inside; at most 642,000 in the town during this game (the shop game still has the most, 696,000). To load: 0.6 MB, only when the game begins; the town itself about 6 MB as before.
+- 80 simulated minutes with only this game, begun, tapped and stopped at random, and 40 more with all games: nobody through a wall, a person or a vehicle, no jam, no errors. An early check found the bus driving into the tunnel with the child inside; mended, and the same check passes.
+- All older places, the town, the map and the main game open with no errors. The other three games still run.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the song or the new lines. The song was chosen by its description and its numbers.
+- Whoever plays all four games in one visit loads about 7.4 MB in all (town 6, games 1.4). Each game alone stays under 7.
+- When the road is full, the wait for the school bus is longer: the longest whole game was 5 minutes 20 seconds.
+
+**For later steps**
+- T8: bedtime in the town stops with an error in `bed.js` (it looks for animals, and `sound/bed-town.json` is missing). It was so before this step.
+- T10, T11, T12: begin the rooms with `shell()` from `room.js`. There are four round buttons now, upright they fit; two or three more will need a second row or smaller buttons.
