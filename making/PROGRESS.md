@@ -480,7 +480,7 @@ Not checked: a real iPhone.
 - T8: `pic/s-*` and `models/shop.json` are left out of the offline list, like everything of the island.
 - Ideas, not in the queue: the shopkeeper carries the crates in from the van; the child puts the food into the kitchen at home.
 
-## Step T7, the school and the school bus (25 December 2026, game commit GAMECOMMIT)
+## Step T7, the school and the school bus (25 December 2026, game commit 703e71a)
 **Done**
 - `island/school.js` (the classroom), `island/room.js` (what every new room inside needs), the game `school` in `island/plays.js`, a second school bus only for the game in `island/day.js` (`day.trip`). How it works: `ISLAND.md`, "The games of the town".
 - The routine: the grown-up waves good-bye at the stop, the school bus drives to the school, hang up the bag on the hook with the star, say hello, sing, share a toy train, and home on the bus, where the grown-up waits. One line compares with animals (meerkats teach their little ones).
