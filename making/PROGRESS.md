@@ -26,8 +26,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T8 | Town: train, walking, night, full check | done, check point 3 |
 | T10 | Town: home | done |
 | T11 | Town: hospital and ambulance | done |
-| T12 | Town: fire station, fire truck, full check | check point 4 |
-| S1 | Beach scenery | |
+| T12 | Town: fire station, fire truck, full check | done, check point 4 |
+| S1 | Beach scenery | done |
 | S2 | Beach animals and babies | |
 | S3 | Beach sounds, food, activities | |
 | S4 | Beach: train, walking, night, full check | check point 5 |
@@ -633,3 +633,29 @@ Not checked: a real iPhone.
 **For later steps**
 - About 390,000 triangles are free in the town. A new game may load at most about 1 MB.
 - A shared sound goes into an `fx` pack, not into the voice file of one game.
+
+## Step S1, beach scenery (25 December 2026, game commit GAMEHASH)
+**Done**
+- `beach.js`, `making/worlds/beach.json`, and the sculpts that start with `s` in `env3.h`. No animals yet. The beach is on no menu and not in `READY`: open it with `app.open('beach')` in the main game or `app.travel('beach')` on the island, with `?test=1`.
+- A bay in the middle of the place, because the sea itself is behind the camera. Its waves roll in, run up the sand, leave it wet and run back. Around it: a rock pool with clear water, sandcastle, shells and sea stars, a sailing boat at a jetty, lighthouse, ten coconut palms, umbrella and ball.
+- Ten things answer a tap, each with a spoken line: waves (a bigger one comes), rock pool (the anemones shut and open), sea stars, seashells, sandcastle (the bucket makes one more tower), sailing boat (sails once round the bay), lighthouse, palms (a coconut falls), umbrella (shuts and opens), beach ball.
+- Night: the lamp of the lighthouse goes round, windows and the lantern of the jetty are lit, the foam shines a little blue, as on some real beaches.
+- `island/land.js`: a new light palm (`coco()`) for the beach seen from afar and for the trees around it. The trunks of `iPalm` do not reach the ground when seen from near. It has fewer triangles, so the neighbours got no heavier.
+- One real recording of waves (CC0, credited, its page opened).
+
+**Measured** (scenery without animals, on the island, most triangles in the views tried)
+- 390x844: 520,307. 844x390: 647,013. So about 450,000 are left for the animals when the phone is sideways.
+- No pictures of its own. To load: 2.2 MB with the sounds that are there now. Textures on the map after a visit: as before it, twice in a row.
+- Tapping by position at 390x844 by day and 844x390 at night: all 30 spots of the ten kinds answered as the right thing, no errors.
+- Walking (switched on only for the test): the sand, the castle, the rock pool and the places for four of the five animals can be reached; the fifth stands in the water.
+- All eight open places of the island (sideways) and the six worlds of the main game open, no errors. Highest: jungle 1,083,242.
+
+**Not finished or not checked**
+- A real iPhone. How fast the water runs there is a guess: it is worked out for every point of the picture.
+- Nobody has listened to the waves and the 11 new lines. The recording was chosen by its description and loudness.
+- `pic/beach.webp` does not exist yet (S4), so the loading screen asks for a missing picture.
+
+**For later steps**
+- S2: `SPOTS` in `beach.js` keeps five places free: sea lion at the edge of the water, flamingo in the shallow water, pelican by the jetty, crab and hermit crab on the sand in front. Swap them if the animals change. `shore(x, z)` says how far a spot is from the edge of the water (below 0 is water): use it for `free`. The water stands at -.34.
+- S3: the sounds `amb_beach` and `wave` come from the same recording, in `clips` of `making/worlds/beach.json`.
+- S4: `w.edge` is there already: a child may wade a little, but not go deeper. In `WALKS` this worked in the test: `beach: { start: [-.4, 12.2, PI + .1], soft: ['sGrass0', 'sGrass1', 'sVine', 'sShell0', 'sStar0', 'sStar1'] }`. The flamingo will need a `reach`. One cannot walk on the jetty. The balloon needs a line in `FREE`; [3.6, 13] is free ground.

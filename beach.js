@@ -173,5 +173,7 @@ export async function build(ctx) {
     if (fall) { const s = t - fall.t0 - .35, low = (w.H || H)(fall.x, fall.z) + .15, T1 = sqrt(2 * max(.1, fall.y - low) / G); nut.visible = s < 7; if (s > 0) { const [y, h] = jumps(max(.1, fall.y - low), s, .30), roll = .9 * ease(T1, T1 + 1.6, s); if (h > fall.hits && h < 3) { fall.hits = h; play('drop', { vol: .6, rate: .7 }); bits.burst('puff', 4, V(fall.x, low, fall.z + roll), { col: ['#f3dfae'], size: .22, v: .6, s: .6, g: -.5, life: .9 }); } nut.position.set(fall.x, low + y, fall.z + roll); nut.rotation.x = roll / .16; nut.scale.setScalar(1.2 * (1 - ease(6, 7, s))); } else { nut.position.set(fall.x, fall.y, fall.z); nut.scale.setScalar(1.2); } if (s > 7) { fall = null; nut.visible = false; } }
   };
   const starS = [...stars, ...poolStars].map(o => o.scale.x);
-  return Object.assign(w, { animals: {}, H, shore, view: { at: V(0, 1.7, -2.4), dist: 26, tall: 33, pitch: .27, up: .12, rise: 2.2, x: [-12, 13], z: [-7, 3] }, amb: 'amb_beach', morning: 'star1' });
+  // where a child on foot cannot go: deep water, the pole of the umbrella, the railway and the outside. The feet may get wet
+  const edge = (x, z) => hypot(x * .85, z) > 20.5 || hypot(x, z + 61) > 75.3 || shore(x, z) < -1.2 || hypot(x - SHADE[0], z - SHADE[1]) < .3;
+  return Object.assign(w, { animals: {}, H, shore, edge, view: { at: V(0, 1.7, -2.4), dist: 26, tall: 33, pitch: .27, up: .12, rise: 2.2, x: [-12, 13], z: [-7, 3] }, amb: 'amb_beach', morning: 'star1' });
 }
