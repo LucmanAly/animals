@@ -1,6 +1,7 @@
 # Runs the whole bedtime of a place, from the sunset to the sleeping moon, with its own clock (much faster than real time). Run from making/:
-#   python3 bedtest.py PLACE [above|foot|map|focus|feed|lost] [WIDTHxHEIGHT] [night] [from=PLACE] [pics]
+#   python3 bedtest.py PLACE [above|foot|map|focus|feed|lost] [WIDTHxHEIGHT] [night] [idle] [from=PLACE] [pics]
 # map: the child is on the map when it is time. focus, feed: it is busy with an animal. lost: in the middle of "Who is lost?". from: it came by train from there
+# idle: with focus, feed and lost, the child put the phone down
 # Prints what happened, the most triangles, the biggest change of light in a tenth of a second, and errors. pics: pictures in out/bed-*.jpg, all of them in one sheet
 import sys,http.server,functools,threading,os,io,time
 from playwright.sync_api import sync_playwright
@@ -42,9 +43,9 @@ with sync_playwright() as p:
     if night:g.click('#moon');go(4)
     if how=='foot':g.click('#walk');go(2);a=g.evaluate("()=>Object.keys(app.world.animals)[1]");g.evaluate("a=>app.walk.toAnimal(app.world.animals[a])",a);go(3)
     if how=='map':g.evaluate("()=>{app.map()}");until("app.state==='map'&&!!app.world",20);go(3)
-    if how in('focus','feed'):g.evaluate("()=>app.meet(Object.keys(app.world.animals)[0])");go(3)
+    if how in('focus','feed'):g.evaluate("()=>{app.meet(Object.keys(app.world.animals)[0])}");go(3)
     if how=='feed':g.click('#acts [data-a=f]');until("app.feed.now?.set",10)
-    if how=='lost':g.evaluate("()=>app.meet('lost')");go(4);g.click(f"#homes [data-w={g.evaluate('()=>app.lost.guest.home')}]");go(1)
+    if how=='lost':g.evaluate("()=>{app.meet('lost')}");go(4);g.click(f"#homes [data-w={g.evaluate('()=>app.lost.guest.home')}]");go(1)
     print(w,how,f'{W}x{Hh}','ready, textures',tex,f'{time.time()-t0:.0f}s',flush=True);g.evaluate("()=>app.bed.soon()");go(.5)
     if how not in('focus','feed','lost'):
         for k,q in enumerate((.15,.4,.6,1)):until(f"app.bed.u>={q}",70);snap(f'dusk{k}') if pics or k==3 else 0
@@ -52,11 +53,15 @@ with sync_playwright() as p:
         for _ in range(32):
             go(2.5)
             if g.evaluate("()=>app.bed.phase==='bed'"):break
+            if 'idle' in z:continue
             if how=='feed':g.evaluate("()=>app.feed.on?app.feed.tap(innerWidth/2,innerHeight/2):app.learn('f')")
             elif how=='focus':g.evaluate("()=>{if(!app.world.animals[app.who?.id]?.trick)app.learn('sb'[Math.random()*2|0])}")
             else:g.evaluate("()=>app.lost.next()")
         busy=g.evaluate("()=>app.bed.phase==='bed'");print('  busy with',g.evaluate("()=>app.state+' '+app.lost.phase+(app.feed.on?' feeding':'')"),'and bedtime cuts in:',busy);
-    if how=='map':[g.wait_for_timeout(30) for _ in range(300) if not g.evaluate("()=>GO(6,()=>app.state==='ride')")];print('  the train takes the child to a place');
+    if how=='map': # the train takes the child to a place. Loading that place takes real time
+        for _ in range(600):
+            if g.evaluate("()=>GO(6,()=>app.bed.phase==='bed')"):break
+            g.wait_for_timeout(30)
     until("app.bed.phase==='bed'",90 if how!='lost' else 120)
     until("app.world&&app.C&&true",1);go(4);snap('night');until("app.bed.rolling||!!app.sail",25);go(2.5);snap('leaves');go(3);snap('leaves2');n=0;seen=None
     until("!app.who&&app.bed.level>.06",25);snap('tired');order=[]
