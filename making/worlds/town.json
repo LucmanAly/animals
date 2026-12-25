@@ -119,6 +119,10 @@
   "firetruck": [
    "Fire truck",
    "This is the fire truck. It has a long ladder."
+  ],
+  "guide": [
+   "Hello!",
+   "Hello! Do you want to come along? Tap a picture down there!"
   ]
  },
  "extra": {

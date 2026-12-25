@@ -42,7 +42,7 @@ export async function live(ctx, w, mat, solids) {
 
   // ---- doors: one at a time
   const doors = {}; for (const n in PLOTS) doors[n] = { busy: null, line: 0 };
-  const out3 = {}; for (const n in PLOTS) out3[n] = at(n, ...out(n)); const take = (d, p, ok) => until(() => !d.busy && (!ok || ok()) && (d.busy = p)), free = (n, p) => !folk.some(q => q !== p && q.m.out && !q.ride && hypot(q.x - out3[n][0], q.z - out3[n][1]) < .95);
+  const out3 = {}; for (const n in PLOTS) out3[n] = at(n, ...out(n)); const free = (n, p) => !folk.some(q => q !== p && q.m.out && !q.ride && hypot(q.x - out3[n][0], q.z - out3[n][1]) < .95);
   async function leave(p, n) { // out of a house, when nobody stands before the door
     if (p.at !== n) return; const d = doors[n], [ox] = out(n); await take(d, p, () => free(n, p)); ajar[n] = 1; tone('door', p, .25); await sec(.7); const [x, z] = at(n, ox, SILL[n] - .62); p.carry(p.takes || null); p.takes = null; p.place(x, z, PLOTS[n].a); p.root.visible = true; p.inDoor = n; await until(() => free(n, p)); p.m.out = true; await p.m.straight(...out3[n], .75); p.inDoor = null; p.at = 'street'; d.busy = null; ajar[n] = 0;
   }
@@ -59,20 +59,24 @@ export async function live(ctx, w, mat, solids) {
   // ---- walking, looking, waving
   const go = (p, x, z, o) => p.m.to(x, z, o), near = (p, x, z, d = .5) => hypot(p.x - x, p.z - z) < d, look = (p, q) => { p.look = q || null; }, face = (p, x, z) => { p.face = atan2(x - p.x, z - p.z); }, wave = (p, q, s = 2.4) => { if (q && !p.sitting && !p.inDoor && !p.bus && !p.ride && !p.m.goal && !p.to) face(p, q.x, q.z); /* whoever sits down or walks does not turn round */ look(p, q); p.p.smile = 1; p.wave(s); sec(s + .6).then(() => { if (p.look === q) p.look = null; p.p.smile = .5; }); return sec(s); };
   const passing = (p, x, z, r = 2.6) => until(() => !folk.some(q => q !== p && q.m.out && !q.ride && q.speed > .05 && near(q, x, z, r))); // before somebody gets up: let those who walk by pass
-  const talk = async (p, s = 1.6) => { const e = clock + s; while (clock < e) { p.p.jaw = .15 + .45 * random(); await sec(.13); } p.p.jaw = 0; };
+  // ---- buses: where somebody stands to get in, and the way inside. Everything in the measures of the bus
+  const INTO = { bus: { door: 'middle', W: 1.15, z: -.12, F: .5, way: { a: [[-.45, -.12], [.1, .2]], c: [[-.45, .1], [-.12, .75], [.2, 1.1]], d: [[-.45, -.12], [-.05, -.9], [.05, -1.7]], e: [[-.45, -.12], [-.05, -.9], [-.12, -1.7]] } }, schoolbus: { door: 'front', W: 1.10, z: 1.19, F: .56, way: { a: [[-.45, 1.12], [.25, .55]], b: [[-.5, 1.1], [-.5, .55]] } } }, spotIn = (v, x, z) => { const q = v.root.position, y = v.yaw; return [q.x + cos(y) * x + sin(y) * z, q.z - sin(y) * x + cos(y) * z]; };
+  const step = v => { const I = INTO[v.kind], y = v.yaw, q = v.root.position; return (x, z) => { const dx = x - q.x, dz = z - q.z, X = dx * cos(y) - dz * sin(y); return lerp(floor(x, z), q.y + I.F, ease(-I.W - .12, -I.W + .22, X)); }; }, kerb = (v, k = .72) => spotIn(v, -INTO[v.kind].W - k, INTO[v.kind].z);
+  // the things that need time to do. They are made for somebody's own clock, so that a game that stops half-way (plays.js) leaves nothing behind that wakes up later
+  const skills = (sec, until) => {
+  const take = (d, p, ok) => until(() => !d.busy && (!ok || ok()) && (d.busy = p)), talk = async (p, s = 1.6) => { const e = clock + s; while (clock < e) { p.p.jaw = .15 + .45 * random(); await sec(.13); } p.p.jaw = 0; };
   // take a child by the hand: the grown-up stands, the child comes to the hand
   async function hand(p, c, side = -1) {
     p.m.stop(); look(p, c); await sec(.3); const w = p.m.hand(c), spot = () => [p.x + cos(p.yaw) * w * side, p.z - sin(p.yaw) * w * side]; let s = side; { const r = q => P.room(p.x + cos(p.yaw) * w * q, p.z - sin(p.yaw) * w * q); if (r(side) < r(-side) - .15) s = -side; } side = s; let [x, z] = spot(); if (!near(c, p.x, p.z, 1.7)) await go(c, p.x + (x - p.x) * 2.4, p.z + (z - p.z) * 2.4, { near: .35 }); [x, z] = spot(); c.joining = p; { const e = clock + 7; await until(() => clock > e || !folk.some(q => q !== p && q !== c && q.m.out && !q.ride && [.35, .7, 1].some(k => near(q, lerp(c.x, x, k), lerp(c.z, z, k), .78)))); } await c.m.straight(x, z, .8); c.face = p.yaw; await until(() => abs(turn(c.yaw, p.yaw)) < .3); p.lead(c, side); c.joining = null; look(p, null);
   }
-  // ---- buses: where somebody stands to get in, and the way inside. Everything in the measures of the bus
-  const INTO = { bus: { door: 'middle', W: 1.15, z: -.12, F: .5, way: { a: [[-.45, -.12], [.1, .2]], c: [[-.45, .1], [-.12, .75], [.2, 1.1]] } }, schoolbus: { door: 'front', W: 1.10, z: 1.19, F: .56, way: { a: [[-.45, 1.12], [.25, .55]], b: [[-.5, 1.1], [-.5, .55]] } } }, spotIn = (v, x, z) => { const q = v.root.position, y = v.yaw; return [q.x + cos(y) * x + sin(y) * z, q.z - sin(y) * x + cos(y) * z]; };
-  const step = v => { const I = INTO[v.kind], y = v.yaw, q = v.root.position; return (x, z) => { const dx = x - q.x, dz = z - q.z, X = dx * cos(y) - dz * sin(y); return lerp(floor(x, z), q.y + I.F, ease(-I.W - .12, -I.W + .22, X)); }; }, kerb = (v, k = .72) => spotIn(v, -INTO[v.kind].W - k, INTO[v.kind].z);
   async function getIn(p, v, s) {
     const I = INTO[v.kind]; await take(v, p); await go(p, ...kerb(v)); p.H = step(v); p.bus = v; for (const q of I.way[s]) await p.m.straight(...spotIn(v, ...q), .8); const [x, y, z] = v.seats[s], [X, Z] = spotIn(v, x, z); await p.sit({ x: X, y: v.root.position.y + y, z: Z, yaw: v.yaw }); p.m.out = false; v.board(p, s); p.at = v.name; p.bus = null; v.busy = null;
   }
   async function getOut(p, v) {
     const s = Object.keys(v.people).find(n => v.people[n] === p), I = INTO[v.kind]; await take(v, p); await until(() => !folk.some(q => q !== p && q.m.out && !q.ride && near(q, ...kerb(v), .85))); const [x, y, z] = v.seats[s], d = .30 * p.scale, [X, Z] = spotIn(v, x, z), [x0, z0] = spotIn(v, x, z + d); v.leave(p); scene.add(p.root); p.H = step(v); p.place(x0, z0, v.yaw); p.seat = { x: X, y: v.root.position.y + y, z: Z, yaw: v.yaw, x0, z0 }; p.p.sit = p.q.sit = 1; p.fresh = true; p.bus = v; p.m.out = true; await p.rise(); for (const q of I.way[s].slice().reverse()) await p.m.straight(...spotIn(v, ...q), .8); await p.m.straight(...kerb(v), .8); p.H = floor; p.bus = null; p.at = 'street'; v.busy = null;
   }
+  return { take, talk, hand, getIn, getOut };
+  }, { take, talk, hand, getIn, getOut } = skills(sec, until);
   const putIn = (p, v, s) => { p.root.visible = true; p.m.out = false; v.board(p, s); p.at = v.name; };
   // a sound from somebody or something: softer when it is far from what the child looks at
   const tone = (id, o, vol = .4, more) => { const c = ctx.cam.position, x = o.root.getWorldPosition(tv); const d = c.distanceTo(x); if (over || d > 60) return null; return play(id, { vol: vol * clamp(1.25 - d / 48, .12, 1), ...more }); }, tv = V();
@@ -116,7 +120,7 @@ export async function live(ctx, w, mat, solids) {
   const SIT = { shopkeeper: [-13.35, 'a'], nurse: [-12.35, 'c'] }, bySeat = Object.keys(SIT).map(n => who[n]);
   const commute = async (p, x) => { await go(p, x, BUS.z - .53); p.sitting = true; await p.m.straight(x, BUS.z - .1, .6); await p.sit({ x, y: .64, z: BUS.z + .22, yaw: PI }); p.queues = true; await until(() => V_.bus.stands && !V_.bus.full); p.queues = false; await passing(p, x, BUS.z - .8); await p.rise(); await passing(p, x, BUS.z - .8, 1.5); await p.m.straight(x, BUS.z - .63, .6); p.sitting = false; await getIn(p, V_.bus, SIT[p.name][1]); };
   (async () => { const v = V_.bus; for (const p of bySeat) putIn(p, v, SIT[p.name][1]); await sec(1.5); for (;;) {
-    if (day.part === 3 && bySeat.every(p => p.at === 'bus' || p.at === 'away')) { await home(v); await until(() => day.part !== 3); continue; } await returns(v); await halt(v, LEN + BUS.x); if (dayTime()) for (const p of bySeat) if (p.at === 'bus') { await getOut(p, v); sec(.6).then(() => { if (p.at === 'street' && !p.m.goal && !p.to) go(p, BUS.x + 7.6, 12.35); }); } /* nobody stays before the door */ v.stands = true; await sec(3.2); await until(() => !bySeat.some(p => p.sitting && !p.queues || p.bus === v || v.busy)); await sec(.3); await until(() => !bySeat.some(p => p.bus === v || v.busy === p || p.at === 'street' && near(p, BUS.x, 11.6, 2.4) && p.leavesNow)); v.stands = false; await drive(v); } })();
+    if (day.part === 3 && !day.rider && bySeat.every(p => p.at === 'bus' || p.at === 'away')) { await home(v); await until(() => day.part !== 3 || day.rider); continue; } await returns(v); await halt(v, LEN + BUS.x); if (dayTime()) for (const p of bySeat) if (p.at === 'bus') { await getOut(p, v); sec(.6).then(() => { if (p.at === 'street' && !p.m.goal && !p.to) go(p, BUS.x + 7.6, 12.35); }); } /* nobody stays before the door */ v.stands = true; await sec(3.2); await until(() => !day.rider?.holds && !bySeat.some(p => p.sitting && !p.queues || p.bus === v || v.busy)); await sec(.3); await until(() => !bySeat.some(p => p.bus === v || v.busy === p || p.at === 'street' && near(p, BUS.x, 11.6, 2.4) && p.leavesNow)); v.stands = false; await drive(v); } })();
   // ---- the shop
   round(async (part, n) => { const p = who.shopkeeper; if (part < 2) {
       await until(() => p.at !== 'bus' || day.part > 1); if (p.at === 'bus') return; if (!p.open) { if (p.at === 'street') await enter(p, 'shop'); await sec(1); lit.shop = 1; await sec(1.5); tone('bell', p, .3); await leave(p, 'shop'); p.open = true; }
@@ -131,7 +135,7 @@ export async function live(ctx, w, mat, solids) {
   (async () => { const v = V_.red; for (;;) { await until(() => day.part === 3); await sec(6); await home(v); await until(() => day.part !== 3); await sec(20); await returns(v); } })();
 
   // ---- everybody and everything that drives answers a tap. Whoever holds a hand waves with the other one
-  const hello = p => { p.p.smile = 1; p.wave(2.4, p.child ? -p.leadSide : p.parentHand ? p.parentHand.leadSide : -1); play('pop1', { vol: .4 }); sec(3).then(() => { p.p.smile = .5; }); };
+  const hello = day.hello = p => { p.p.smile = 1; p.wave(2.4, p.child ? -p.leadSide : p.parentHand ? p.parentHand.leadSide : -1); play('pop1', { vol: .4 }); sec(3).then(() => { p.p.smile = .5; }); };
   for (const p of folk) w.things.push({ id: p.name, obj: p.root, at: V(0, .75 * p.K.eye.at[1] * p.scale, 0), r: p.K.eye.at[1] * p.scale < 1.2 ? .62 : .72, act: () => hello(p), gone: () => !p.root.visible || !!p.ride });
   for (const n in V_) { const v = V_[n]; w.things.push({ id: v.kind, obj: v.root, at: V(0, v.kind === 'car' ? .8 : 1.3, 0), r: v.kind === 'car' ? 1.5 : 2.2, act: () => { if (v.parked) play('button', { vol: .4 }); else rev = 1.2; }, gone: () => !v.root.visible }); }
   // ---- one engine to hear: the nearest vehicle that drives, softly. It is silent when nothing is near
@@ -143,7 +147,7 @@ export async function live(ctx, w, mat, solids) {
 
   // ============ every moment
   const start = n => { day.n = n; day.part = n % 4; day.t = 0; }, tellTime = say_ => { const p = day.part, me = day.n; ambience(p === 3 ? 'amb_night' : w.amb, p === 3 ? .9 : .8); if (p === 0) play('bell', { vol: .5 }); if (say_) wait(p === 0 ? 900 : 150).then(() => day.n === me && !over && say('t_town_' + PARTS[p])); day.changed(p); };
-  day.next = () => { if (wrote === null) { level = w.night; wrote = level; } start(day.n + 1); fast = 1; tellTime(true); return day.part; }; day.who = who; day.cars = V_; day.paths = P; day.folk = folk; day.doors = doors;
+  day.next = () => { if (wrote === null) { level = w.night; wrote = level; } start(day.n + 1); fast = 1; tellTime(true); return day.part; }; day.who = who; day.cars = V_; day.paths = P; day.folk = folk; day.doors = doors; Object.assign(day, { skills, floor, kerb, step, spotIn, tone, scene, now: () => clock, traffic: () => cars.cars }); /* for plays.js */
   day.tick = (dt, t) => {
     clock += dt; if (level === null) { level = w.night; wrote = w.night; if (level > .5) start(3); else level = 0; } // the first moment: it is night here if it was night where the child came from
     if (wrote !== null && abs(w.night - wrote) > 1e-6) wrote = null; // somebody else makes it dark (bedtime): the town follows, and its own clock rests
@@ -153,9 +157,10 @@ export async function live(ctx, w, mat, solids) {
     // homes are bright in the evening, and dark when everybody is asleep
     for (const [n, L] of [['home1', ['mum', 'dad', 'son', 'baby']], ['home2', ['grandma', 'grandpa', 'girl', 'boy']]]) { const all = L.every(k => who[k].at === n); doors[n].asleep = i === 3 && all && !doors[n].busy ? (doors[n].asleep || 0) + dt : 0; lit[n] = doors[n].asleep > 14 ? 0 : 1; } if (who.shopkeeper.at === 'bus' && i === 3) lit.shop = 0; lit.school = who.teacher.at === 'school' && i > 1 ? 0 : 1;
     { const L = waits; waits = []; for (const q of L) if (q[0]()) q[1](); else waits.push(q); }
-    P.update(dt); cars.people = P.count[2]; cars.asks = P.asks; cars.update(dt, t); for (const n of ['ambulance', 'firetruck']) { const v = V_[n]; v.night = w.n > .5 ? 1 : 0; if (n === 'firetruck') v.root.visible = (w.doors.fire.hall1.o.position.y > .1); if (v.root.visible) v.update(dt, t, 0); }
+    day.plays?.tick(dt, t); P.update(dt); cars.people = P.count[2]; cars.asks = P.asks; cars.update(dt, t); for (const n of ['ambulance', 'firetruck']) { const v = V_[n]; v.night = w.n > .5 ? 1 : 0; if (n === 'firetruck') v.root.visible = (w.doors.fire.hall1.o.position.y > .1); if (v.root.visible) v.update(dt, t, 0); }
     for (const p of folk) if (!p.ride && p.root.visible) p.update(dt, t); day.flies?.(); engine(dt);
   };
-  day.close = async () => { over = true; waits = []; motor?.stop(.2); for (const p of [...folk, ...Object.values(drivers)]) p.dispose(); for (const n in V_) V_[n].dispose(); forgetCars(); await forgetPeople(); };
+  day.plays = w.plays = await (await import('./plays.js')).plays(ctx, w, day);
+  day.close = async () => { over = true; waits = []; day.plays?.close(); motor?.stop(.2); for (const p of [...folk, ...Object.values(drivers)]) p.dispose(); for (const n in V_) V_[n].dispose(); forgetCars(); await forgetPeople(); };
   return day;
 }
