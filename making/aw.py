@@ -50,11 +50,12 @@ elif cmd=='scenery':
 elif cmd=='sound':
     import numpy as np,soundfile as sf;R=32000;s=spec(a[1]);w=a[1];P={};K=[None];os.makedirs('tts/out',exist_ok=True)
     enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+    kb=s.get('voice','56k') # a lower number (40k) makes the voice lines smaller
     def say(t,sp=.92):
-        p='tts/out/'+hashlib.md5((t+str(sp)).encode()).hexdigest()[:12]+'.mp3'
+        p='tts/out/'+hashlib.md5((t+str(sp)+(kb if kb!='56k' else '')).encode()).hexdigest()[:12]+'.mp3'
         if not os.path.exists(p):
             if not K[0]:from kokoro_onnx import Kokoro;K[0]=Kokoro('tts/kokoro-v1.0.onnx','tts/voices-v1.0.bin')
-            x,r=K[0].create(t,voice='af_heart',speed=sp,lang='en-us');i=np.flatnonzero(abs(x)>.01);x=x[max(0,i[0]-int(.04*r)):i[-1]+int(.12*r)];sf.write('out/a.wav',x/abs(x).max()*.86,r);run('ffmpeg -y -loglevel error -i out/a.wav -ac 1 -ar 24000 -b:a 56k '+p)
+            x,r=K[0].create(t,voice='af_heart',speed=sp,lang='en-us');i=np.flatnonzero(abs(x)>.01);x=x[max(0,i[0]-int(.04*r)):i[-1]+int(.12*r)];sf.write('out/a.wav',x/abs(x).max()*.86,r);run('ffmpeg -y -loglevel error -i out/a.wav -ac 1 -ar 24000 -b:a '+kb+' '+p)
         return enc(p)
     for n,c in s['clips'].items(): # name: {file, from, for, loop, rate, low, high}
         f='recordings/'+c['file'];x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(c.get('from',0)),'-t',str(c.get('for',4)),'-i',f,'-ac','1','-ar',str(R),'-af',f"highpass=f={c.get('low',60)},lowpass=f={c.get('high',12000)}",'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
