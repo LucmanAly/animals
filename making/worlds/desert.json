@@ -1,0 +1,27 @@
+{
+ "title": "Desert",
+ "hi": "Welcome to the desert! Look, sand everywhere!",
+ "animals": [],
+ "things": {
+  "oasis": ["Oasis", "This is an oasis. Here there is water in the desert!"],
+  "datePalm": ["Date palm", "This is a date palm. Dates are sweet and good to eat!"],
+  "rockArch": ["Rock arch", "Wind, sand and water made this big hole in the rock."],
+  "tent": ["Tent", "This is a tent. It gives cool shade in the hot sun."],
+  "well": ["Well", "This is a well. The bucket brings up water from deep down."],
+  "swirl": ["Dust swirl", "Whoosh! The hot wind spins the sand round and round."],
+  "desertFlowers": ["Desert flowers", "After the rain, flowers open in the desert!"],
+  "footprints": ["Footprints", "Look, footprints! Somebody walked here on the sand."],
+  "campfire": ["Campfire", "A campfire keeps us warm. The desert is cold at night."],
+  "dune": ["Sand dune", "This hill is a sand dune. The wind made it from sand!"]
+ },
+ "extra": {},
+ "models": [],
+ "bake": {},
+ "scenery": {
+  "dArch": 9000, "dRock0": 1300, "dRock1": 2200, "dTrunk": 2600, "dTrunkf": 800, "dTent": 16000, "dWell": 8000, "dBucket": 900, "dFire": 3600,
+  "dRose": 6500, "dBloom0": 2000, "dBloom1": 2000, "dBloom2": 2000, "dShrub": 1900, "drygrass0": 420, "drygrass1": 420, "reed": 420, "lily1": 700
+ },
+ "like": {"dTrunkf": "dTrunk"},
+ "clips": { "amb_desert": { "file": "air-wind.flac", "for": 16, "low": 120, "high": 3200, "loop": true } },
+ "pics": {}
+}
