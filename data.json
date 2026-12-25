@@ -77,7 +77,8 @@
   "ycrab": 221542,
   "yhermit": 178892,
   "hermit": 287055,
-  "slpup": 242018
+  "slpup": 242018,
+  "dino": 968933
  },
  "total": {
   "farm": 6754942,
@@ -88,7 +89,8 @@
   "air": 4725518,
   "desert": 6048275,
   "town": 1816721,
-  "beach": 5929912
+  "beach": 5929912,
+  "dino": 2053369
  },
  "labels": {
   "berg": "Iceberg",
@@ -201,7 +203,17 @@
   "lighthouse": "Lighthouse",
   "coconutPalm": "Coconut palm",
   "umbrella": "Beach umbrella",
-  "beachBall": "Beach ball"
+  "beachBall": "Beach ball",
+  "volcano": "Volcano",
+  "warmLake": "Warm lake",
+  "hotSpring": "Hot spring",
+  "treeFern": "Tree fern",
+  "fern": "Fern",
+  "footprint": "Giant footprint",
+  "dinoNest": "Nest with eggs",
+  "dragonfly": "Dragonfly",
+  "firstFlowers": "First flowers",
+  "timeTunnel": "Time tunnel"
  },
  "worlds": {
   "farm": {
@@ -407,6 +419,10 @@
      "name": "Hermit crab"
     }
    ]
+  },
+  "dino": {
+   "title": "Long ago",
+   "animals": []
   }
  }
 }

@@ -102,9 +102,11 @@ static M shrimp(V p){M m;float t;float d=bez(p,{0,.02f,.22f},{0,.30f,.05f},{0,-.
 static M seagrass(V p){M m;for(int i=0;i<9;i++){float a=i*2.4f,r=.018f*i;V o=p;o.x+=.05f*sinf(p.y*7+i);float t;float d=capt(o,{cosf(a)*r,0,sinf(a)*r},{cosf(a)*r*1.8f,.62f+.2f*rn(i),sinf(a)*r*1.8f},t);V e=ry(o,a);(void)e;d-=.034f*sinf(cl(t*.8f+.2f)*3.1f);m.add(d,FULL?mix(hex(0x1f8f56),hex(0x8fe07a),t):hex(0x1f8f56),.5f,0,.008f);}return m;}
 #include "env2.h"
 #include "env3.h"
+#include "env4.h"
 struct It{const char*n;M(*f)(V);V lo,hi;float H,S;int var;};
 int main(int ac,char**av){static const It L[]={
  ENV3
+ ENV4
  {"barn",barn,{-4.4f,-.12f,-5.6f},{4.4f,11.0f,6.2f},.042f,5,0},{"barndoor",barndoor,{-.15f,-.1f,-.2f},{1.65f,3.2f,.2f},.02f,3,0},{"silo",silo,{-2.0f,-.12f,-2.0f},{2.1f,9.0f,2.0f},.034f,4,0},{"house",house,{-3.6f,-.25f,-2.7f},{3.6f,5.9f,3.9f},.028f,4,0},{"mill",mill,{-1.4f,-.1f,-2.7f},{1.4f,9.2f,1.4f},.024f,3,0},{"millfan",millfan,{-1.95f,-1.95f,-.4f},{1.95f,1.95f,.4f},.016f,2.5f,0},
  {"tractor",tractor,{-1.4f,.3f,-1.95f},{1.4f,2.95f,2.1f},.02f,3,0},{"wheel",wheel_,{-.32f,-1.1f,-1.1f},{.32f,1.1f,1.1f},.017f,2.5f,0},{"coop",coop,{-1.35f,-.1f,-1.15f},{1.35f,2.8f,2.1f},.018f,3,0},{"fence",fence,{-1.3f,-.12f,-.15f},{1.3f,1.3f,.15f},.014f,2.5f,0},{"gate",gate_,{-.1f,0,-.12f},{2.0f,1.1f,.12f},.014f,2.5f,0},{"hayroll",hayroll,{-.8f,-.1f,-.9f},{.8f,1.6f,.9f},.018f,2.5f,0},{"haystack",haystack,{-1.5f,-.1f,-1.4f},{1.5f,1.4f,.7f},.018f,2.5f,0},
  {"apple",apple_,{-2.1f,-.2f,-2.1f},{2.1f,4.6f,2.1f},.030f,4,0},{"oak",apple_,{-2.1f,-.2f,-2.1f},{2.1f,4.6f,2.1f},.034f,4,1},{"poplar",poplar,{-1.4f,-.2f,-1.4f},{1.4f,6.5f,1.4f},.034f,4,0},{"bush",bush_,{-1.15f,-.2f,-.85f},{1.15f,1.1f,.85f},.022f,3,0},{"sunflower",sunflower,{-.62f,-.1f,-.3f},{.62f,2.3f,.5f},.013f,2,0},{"corn",corn_,{-.75f,-.1f,-.75f},{.75f,2.35f,.75f},.016f,2.5f,0},{"cabbage",cabbage,{-.42f,-.05f,-.42f},{.42f,.45f,.42f},.011f,1.5f,0},{"carrot",carrot,{-.32f,-.06f,-.32f},{.32f,1.28f,.32f},.011f,1.5f,0},{"pumpkin",pumpkin_,{-.5f,-.05f,-.5f},{.5f,.9f,.5f},.014f,2,0},

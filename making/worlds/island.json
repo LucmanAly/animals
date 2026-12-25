@@ -24,7 +24,8 @@
   "iIgloo": 700,
   "iSnowrock": 160,
   "iRock": 140,
-  "iCloud": 700
+  "iCloud": 700,
+  "iGate": 2600
  },
  "take": {
   "iSub": ["sea", "subm", 7000],
@@ -47,6 +48,7 @@
   "iIgloo": "igloo",
   "iSnowrock": "snowrock",
   "iRock": "rock",
-  "iCloud": "airCloud0"
+  "iCloud": "airCloud0",
+  "iGate": "pGate"
  }
 }
