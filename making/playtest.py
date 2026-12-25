@@ -1,6 +1,6 @@
 # The games of the town (island/plays.js) from start to end, with pictures. Run from making/:
-#   python3 playtest.py cross|ride [390x844] [night] [alone] [real]      -> out/play-GAME-SIZE[-night].jpg
-# alone: nobody taps, the grown-up does every step.   real: with the voice and the clock of the computer, no pictures except the last (about 90 seconds)
+#   python3 playtest.py cross|ride [390x844] [night] [alone] [real] [pic]      -> out/play-GAME-SIZE[-night].jpg
+# pic: makes the picture for its round button, ../pic/g-GAME.webp (with 700x700).   alone: nobody taps, the grown-up does every step.   real: with the voice and the clock of the computer, no pictures except the last (about 90 seconds)
 import sys,os,io,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -38,7 +38,12 @@ with sync_playwright() as p:
         s=js("[app.world.plays.step||'',app.world.plays.talking,app.world.plays.pair.some(p=>p.bus)?1:0,window.SAID?SAID.length:0]")
         key=s[0]+str(s[3])
         if not real and key!=last:
-            last=key;js("()=>RUN(34,true)");pic(s[0]);continue
+            last=key
+            if 'pic' in z:
+                if s[0]==('go' if G=='cross' else 'bye'):
+                    js("()=>{RUN(45,true).then(()=>{app.draw();window.OK=1})}");g.wait_for_function('window.OK');g.add_style_tag(content='button,nav,#top,#point{display:none!important}');js('()=>app.draw()');i=Image.open(io.BytesIO(g.screenshot()));i.convert('RGB').resize((256,256),Image.LANCZOS).save(f'../pic/g-{G}.webp',quality=82,method=6);print('../pic/g-'+G+'.webp');sys.exit()
+                continue
+            js("()=>RUN(34,true)");pic(s[0]);continue
         if s[0] and not alone and not s[1] and pressed!=s[0]:pressed=s[0];g.click('#deeds button.now',force=True)
     pic('end')
     print(G,f'{W}x{Hh}','night' if night else 'day','| seconds in the game',round(js('TOT')),'| state',js('app.state'),'| done',js("[...app.world.plays.done]"),'| most triangles',most,'| textures',js("app.gl.info.memory.textures"))

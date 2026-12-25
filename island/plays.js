@@ -13,7 +13,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, asin, exp } = Math, V = (x = 
 
 export const LIST = [{ id: 'cross', name: 'Cross the road', steps: ['red', 'left', 'right', 'hand', 'go'] }, { id: 'ride', name: 'Ride the bus', steps: ['wave', 'in', 'bell', 'out', 'bye'] }];
 const HINT = 5, ALONE = 13; // seconds of rest until a hand points, and until the grown-up does it
-const HOME = [[1.9, 14.3], [.95, 14.35]], KERB = [[.95, 11.7], [.05, 11.65]], WAIT = [[-10.2, 12.0], [-9.35, 12.0]]; // the grown-up, the child: on the platform, before the crossing, at the bus stop
+const HOME = [[1.9, 14.3], [.95, 14.35]], KERB = [[.95, 11.7], [.05, 11.65]], WAIT = [[-9.0, 12.3], [-8.2, 11.85]]; // the grown-up, the child: on the platform, before the crossing, at the bus stop
 const STOP = LEN + BUS.x; // here the town bus stops
 
 export async function plays(ctx, w, day) {
@@ -24,10 +24,14 @@ export async function plays(ctx, w, day) {
   // ---- time, for this game only. Whatever comes from outside goes through live(): when the game has stopped it never comes back
   const until = ok => new Promise(f => { ok() ? f() : waits.push([ok, f]); }), sec = s => { const e = clock + s; return until(() => clock >= e); };
   const live = q => { const me = run; return new Promise((f, no) => q.then(v => { if (me === run) f(v); }, e => { if (me === run) no(e); })); }, able = day.skills(sec, until);
+  // walks somewhere, but never for ever: when somebody stands in the way for long, the game goes on without the last step
+  const walk = (p, x, z, s = 8) => { const e = clock + s; let ok = false; p.m.to(x, z).then(() => { ok = true; }); return until(() => { if (!ok && clock > e && !P.zoneAt(p.x, p.z)) p.m.stop(), ok = true; return ok; }); }, slow = (p, q) => { const e = clock + 5; let ok = false; p.m.straight(...q, .8).then(() => { ok = true; }); return until(() => ok || clock > e && (p.m.stop(), true)); };
   const tell = async id => { hush(); line = id; const me = run, n = ++said; talking = true; idle = 0; const ok = await live(api.say(id)); if (me === run && n === said) { talking = false; idle = 0; } return ok; }; let said = 0;
   const home = () => { pair.forEach((p, i) => { p.place(...HOME[i], .12 - .2 * i); p.face = null; p.look = null; }); };
 
   // ---- away from whatever they are doing. Only while the picture is covered, or before anybody has seen them
+  // puts the two somewhere while the picture is covered, a little to the side if somebody stands there
+  const put = (L, yaw) => { const open = q => L.every(([x, z]) => P.room(x + q, z) > .45 && !folk.some(o => !pair.includes(o) && o.m.out && !o.ride && near(o, x + q, z, 1.0))), q = [0, .5, -.5, 1, 1.6, 2.4, 3.2].find(open) ?? 0; pair.forEach((p, i) => p.place(L[i][0] + q, L[i][1], yaw)); };
   const halt = p => { const m = p.m; m.goal = null; p.to = p.stopGo = p.waits = p.next = p.waving = null; p.face = p.look = p.joining = p.bus = null; if (p.child) p.letGo(); if (p.ride) { p.ride.leave(p); scene.add(p.root); } p.seat = null; p.p.sit = p.q.sit = 0; Object.assign(p.p, { jaw: 0, nod: 0, look: 0, smile: .5 }); p.H = day.floor; p.root.visible = true; m.out = true; m.wait = m.yields = 0; m.atGate = 0; p.at = 'street'; if (bus.busy === p) bus.busy = null; };
   function clear() {
     run++; waits = []; talking = false; step = null; traffic.hold = null; day.rider = null; said++; pair.forEach(halt);
@@ -40,13 +44,13 @@ export async function plays(ctx, w, day) {
   const behind = (e, t) => { const m = mid(), k = tall(); e.set(m.x + (k ? .2 : -.4), k ? 2.5 : 2.3, min(15.3, m.z + (k ? 4.0 : 3.6))); t.set(m.x * .5 - (k ? .1 : .2), k ? 1.15 : 1.2, m.z - 5); };
   const looks = side => (e, t) => { e.set(kid.x - .1, 1.45, kid.z - .55); const y = PI + side * 1.18; t.set(e.x + sin(y) * 6, 1.05, e.z + cos(y) * 6); }; // through the eyes of the child. side 1: to the left
   const faces = (e, t) => { const m = mid(), k = tall(); e.set(m.x + 1.5, 1.6, m.z - (k ? 4.6 : 3.9)); t.set(m.x, k ? 1.0 : 1.15, m.z); };
-  const atStop = (e, t) => { const k = tall(); e.set(k ? -5.2 : -5.6, k ? 2.6 : 2.4, k ? 11.7 : 11.6); t.set(-11.4, k ? 1.15 : 1.25, k ? 11.0 : 10.9); };
+  const atStop = (e, t) => { const k = tall(); e.set(k ? -4.3 : -4.7, k ? 2.7 : 2.4, k ? 11.6 : 11.5); t.set(-11.4, k ? 1.0 : 1.2, 11.2); };
   const seen = { yaw: -1.25, at: null }; // in the bus, seen from the bus: 0 to the front, below 0 to the window on the right
-  const inBus = (e, t, dt) => { kid.eyeAt(e); const y = bus.yaw; let a = -1.25; if (seen.at && turnBy.t > 3) { const q = atan2(seen.at.x - e.x, seen.at.z - e.z); a = clamp(turn(y, q), -1.85, -.85); } seen.yaw += (a - seen.yaw) * (1 - exp(-dt * 1.6)); const f = y + seen.yaw; e.y = bus.root.position.y + 2.0; e.x += sin(y) * .30 - cos(y) * .10; e.z += cos(y) * .30 + sin(y) * .10; /* a little higher and nearer to the window than the child sits, or all one sees is the seat in front */ t.set(e.x + sin(f) * 6, e.y - .1, e.z + cos(f) * 6); };
+  const inBus = (e, t, dt) => { kid.eyeAt(e); const y = bus.yaw; let a = -1.25; if (seen.at && turnBy.t > 3) { const q = atan2(seen.at.x - e.x, seen.at.z - e.z); a = clamp(turn(y, q), -1.85, -.6); } seen.yaw += (a - seen.yaw) * (1 - exp(-dt * 1.6)); const f = y + seen.yaw; e.y = bus.root.position.y + 2.0; e.x += sin(y) * .30 - cos(y) * .10; e.z += cos(y) * .30 + sin(y) * .10; /* a little higher and nearer to the window than the child sits, or all one sees is the seat in front */ t.set(e.x + sin(f) * 6, e.y - .1, e.z + cos(f) * 6); };
   function camera(cam, dt, W, H) {
     if (!shot) return; shot(e1, t1, dt); turnBy.t += dt; const eyes = shot.eyes; { const d = t1.clone().sub(e1), r = d.length(), y = atan2(d.x, d.z) + turnBy.yaw, q = asin(clamp(d.y / r, -1, 1)) + turnBy.pitch, n = V(sin(y) * cos(q), sin(q), cos(y) * cos(q)).multiplyScalar(r); if (eyes) t1.copy(e1).add(n); else { e1.copy(t1).sub(n); e1.y = max(e1.y, .5); } }
     if (quick || shot === inBus) { quick = false; eye.copy(e1); to.copy(t1); } else { const k = 1 - exp(-dt * pace); eye.lerp(e1, k); to.lerp(t1, k); }
-    const fov = shot === inBus ? tall() ? 74 : 56 : tall() ? 64 : 44; if (cam.fov !== fov || cam.near !== .12) { cam.fov = fov; cam.near = .12; } cam.position.copy(eye); cam.lookAt(to); cam.setViewOffset(W, H, 0, shot === inBus ? 0 : H * .03, W, H); cam.updateProjectionMatrix();
+    const fov = shot === inBus ? tall() ? 74 : 56 : tall() ? 64 : 44; if (cam.fov !== fov || cam.near !== .12) { cam.fov = fov; cam.near = .12; } cam.position.copy(eye); cam.lookAt(to); cam.setViewOffset(W, H, 0, shot === inBus ? 0 : H * (tall() ? .03 : .10), W, H); cam.updateProjectionMatrix();
   }
   inBus.eyes = true;
 
@@ -64,8 +68,8 @@ export async function plays(ctx, w, day) {
 
   // ============ crossing the road: stop at red, look both ways, hold hands, walk
   async function cross() {
-    pair.forEach((p, i) => p.place(KERB[i][0], KERB[i][1] + 1.6, PI)); film(behind, { cut: true }); tell('c_hi'); await veil(false);
-    await sec(1.2); await both((p, i) => p.m.to(...KERB[i])); for (const p of pair) p.face = PI; await until(() => { const c = traffic.cars; if (c === 'stop') traffic.t = max(traffic.t % 24.5, 21.4); else if (c === 'slow') traffic.t = 0; return c === 'go'; }); /* it turns red for people soon. Who is on the crossing gets over in peace, see town.js; at yellow nobody has begun to cross */ traffic.hold = 'go'; if (talking) await until(() => !talking);
+    put(KERB.map(([x, z]) => [x, z + 1.6]), PI); film(behind, { cut: true }); tell('c_hi'); await veil(false);
+    await sec(1.2); await both((p, i) => walk(p, ...KERB[i])); for (const p of pair) p.face = PI; await until(() => { const c = traffic.cars; if (c === 'stop') traffic.t = max(traffic.t % 24.5, 21.4); else if (c === 'slow') traffic.t = 0; return c === 'go'; }); /* it turns red for people soon. Who is on the crossing gets over in peace, see town.js; at yellow nobody has begun to cross */ traffic.hold = 'go'; if (talking) await until(() => !talking);
     await deed('red', 'c_red', V(-2.5, 2.4, 4.9)); day.tone('pop0', guide, .4);
     for (const [id, side] of [['left', 1], ['right', -1]]) {
       await deed(id, 'c_' + id); const f = looks(side); f.eyes = true; film(f, { pace: 3 }); kid.root.visible = false; for (const p of pair) p.p.look = side * .95; await sec(1.3);
@@ -75,25 +79,28 @@ export async function plays(ctx, w, day) {
     kid.root.visible = true; await sec(.5);
     await deed('hand', 'c_hand'); const h = able.hand(guide, kid, 1); await h; smile(); hearts(); play('star1', { vol: .5 });
     traffic.hold = null; traffic.t = 13; await until(() => traffic.cars === 'stop'); traffic.hold = 'stop'; await until(() => P.may(1, guide.m)); await sec(.3);
-    await deed('go', 'c_go', V(-2.5, 2.4, 4.9)); await guide.m.to(.9, 2.7); traffic.hold = null; film(faces, { pace: 1.7 }); smile(); await sec(1.2); play('win', { vol: .5 }); spark(guide, 2.4); spark(kid, 1.7); kid.look = guide; await tell('c_end'); kid.look = null; await sec(.4); await tell('c_zoo'); await sec(.8);
+    await deed('go', 'c_go', V(-2.5, 2.4, 4.9)); await walk(guide, .9, 2.7, 16); traffic.hold = null; film(faces, { pace: 1.7 }); smile(); await sec(1.2); play('win', { vol: .5 }); spark(guide, 2.4); spark(kid, 1.7); kid.look = guide; await tell('c_end'); kid.look = null; await sec(.4); await tell('c_zoo'); await sec(.8);
   }
 
   // ============ a ride on the town bus: wait, get in, look out of the window, press the bell, get out, say thank you
-  // the bus is brought nearer while the picture is covered, so that nobody waits long. Only when it really drives and there is room
-  function soon() { const v = bus, S = STOP - 19; if (v.leaving && !v.way) v.leaving = false; if (v.away || v.way || v.leaving || !v.closed || v.v < .4 || v.busy || w.cars.gate || v.s > S - 26 && v.s < STOP + 1) return; if (w.cars.cars.some(c => c !== v && c.dir > 0 && (c.way || c.s > S - 14 && c.s < S + 11))) return; const a = v.v; v.place(S, 1); v.v = a; }
+  // the bus is brought nearer while the picture is covered, so that nobody waits long: from wherever it drives or stands at a light, or out of the tunnel. Only when there is room on the road
+  function soon() {
+    const v = bus, T_ = w.cars; if (v.stands || v.busy || !v.closed || !v.way && !v.away && past(STOP) > -21 && past(STOP) < 1) return; const g = T_.gate && T_.gate !== v ? T_.gate : null, S = [19, 16.5, 14, 12, 10].map(q => STOP - q).find(s => (!g || s > STOP - 13) && !T_.cars.some(c => c !== v && c.dir > 0 && abs(((c.s - s + LEN * 1.5) % LEN) - LEN / 2) < (c.s < s ? 9.5 : 8.5))); if (S === undefined) return;
+    if (T_.gate === v) T_.gate = null; T_.queue = T_.queue.filter(c => c !== v); if (!T_.cars.includes(v)) T_.add(v); v.place(S, 1); v.v = 2; v.turned = false; v.root.visible = true;
+  }
   const nearest = (x, z) => { let b = 0, bd = 1e9; for (let s = 0; s < LEN; s += .5) { const [X, Z] = lane(s, 1.4), d = hypot(X - x, Z - z); if (d < bd) { bd = d; b = s; } } return b; }, past = s => ((bus.s - s + LEN * 1.5) % LEN) - LEN / 2; // below 0: the bus is not there yet
   const SIGHTS = ['home2', 'hospital', 'fire', 'school', 'home1', 'shop'].map(n => ({ n, at: V(PLOTS[n].x, 2, PLOTS[n].z), s: nearest(PLOTS[n].x, PLOTS[n].z) }));
   async function ride() {
-    day.rider = { holds: true }; soon(); pair.forEach((p, i) => p.place(WAIT[i][0] + 2.6, WAIT[i][1] + .1, -PI / 2)); film(atStop, { cut: true }); tell('r_hi'); await veil(false);
-    await both((p, i) => p.m.to(...WAIT[i])); for (const p of pair) p.face = PI + .5; await until(() => !talking);
+    day.rider = { holds: true }; soon(); put([[WAIT[0][0] + 2.6, 12.0], [WAIT[1][0] + 2.9, 11.9]], -PI / 2); film(atStop, { cut: true }); tell('r_hi'); await veil(false);
+    await both((p, i) => walk(p, ...WAIT[i])); for (const p of pair) p.face = PI + .5; await until(() => !talking);
     const comes = () => bus.stands || !bus.away && !bus.way && past(STOP) > -21 && past(STOP) < .6 && bus.halt; for (const p of pair) p.look = { get x() { return bus.root.position.x; }, y: 1.8, get z() { return bus.root.position.z; } }; await until(comes);
     await deed('wave', bus.stands ? 'r_here' : 'r_comes', bus); kid.p.smile = guide.p.smile = 1; guide.wave(2.4); kid.wave(2.4); greet(); play('pop1', { vol: .4 }); await sec(1.6); await until(() => bus.stands); for (const p of pair) p.look = null; if (talking) await until(() => !talking);
-    await deed('in', 'r_in', bus); able.getIn(kid, bus, 'e'); await until(() => kid.bus && kid.y > .45); guide.m.to(...day.kerb(bus)); await sec(1.4);
+    await deed('in', 'r_in', bus); able.getIn(kid, bus, 'e'); { const e = clock + 9; await until(() => clock > e || kid.bus && kid.y > .45); } guide.m.to(...day.kerb(bus)); await sec(1.4);
     await veil(true); pair.forEach((p, i) => { halt(p); p.m.out = false; bus.board(p, 'de'[i]); p.at = 'bus'; }); /* the way to the seats is long: they sit when the picture is back */ kid.root.visible = false; seen.at = null; seen.yaw = -1.25; film(inBus, { cut: true }); day.rider.holds = false; tell('r_sit'); await veil(false); await until(() => past(STOP) > 4); let red = false;
-    for (const q of SIGHTS) { await until(() => { if (!red && !talking && bus.v < .05 && bus.closed && traffic.cars === 'stop' && abs(bus.root.position.z - CROSS[1]) < 3) { red = true; tell('r_red'); } return past(q.s) > -10; }); seen.at = q.at; if (turnBy.t > 3) tell('r_' + q.n); await until(() => past(q.s) > (q.n === 'shop' ? -5 : 5)); if (seen.at === q.at) seen.at = null; }
+    for (const q of SIGHTS) { await until(() => { if (!red && !talking && bus.v < .05 && bus.closed && traffic.cars === 'stop' && abs(bus.root.position.z - CROSS[1]) < 3) { red = true; tell('r_red'); } return past(q.s) > -6.5; }); seen.at = q.at; if (turnBy.t > 3) tell('r_' + q.n); await until(() => past(q.s) > (q.n === 'shop' ? -3 : 5)); if (seen.at === q.at) seen.at = null; }
     until(() => past(STOP) > -4.5).then(() => { if (step?.id === 'bell') step.hit = true; }); /* the grown-up presses it in time */ await deed('bell', 'r_bell'); play('bell', { vol: .6 }); if (day.rider) day.rider.holds = true; await until(() => bus.stands);
     await deed('out', 'r_out', bus); await able.take(bus, guide); await veil(true); kid.root.visible = true; film(atStop, { cut: true });
-    pair.forEach((p, i) => { halt(p); p.bus = bus; p.H = day.step(bus); p.place(...day.spotIn(bus, -.1, -.75 - .95 * i), bus.yaw); }); bus.busy = guide; const down = async p => { for (const q of [day.spotIn(bus, -.45, -.12), day.kerb(bus)]) await p.m.straight(...q, .8); p.H = day.floor; p.bus = null; }; await veil(false); await down(guide); guide.m.to(...WAIT[0]).then(() => { guide.face = PI; }); await sec(.8); await down(kid); bus.busy = null; await kid.m.to(...WAIT[1]); for (const p of pair) { p.face = PI + .5; p.look = { get x() { return bus.root.position.x; }, y: 1.8, get z() { return bus.root.position.z; } }; }
+    pair.forEach((p, i) => { halt(p); p.bus = bus; p.H = day.step(bus); p.place(...day.spotIn(bus, -.1, -.75 - .95 * (1 - i)), bus.yaw); }); bus.busy = guide; const down = async p => { for (const q of [day.spotIn(bus, -.45, -.12), day.kerb(bus)]) await slow(p, q); p.H = day.floor; p.bus = null; }; await veil(false); await down(kid); walk(kid, ...WAIT[1]).then(() => { kid.face = PI; }); /* the child first, to the farther place: nobody stands in the other's way */ await sec(.8); await down(guide); bus.busy = null; await walk(guide, ...WAIT[0]); for (const p of pair) { p.face = PI + .5; p.look = { get x() { return bus.root.position.x; }, y: 1.8, get z() { return bus.root.position.z; } }; }
     await deed('bye', 'r_bye', bus); guide.wave(3); kid.wave(3); greet(); smile(); day.rider = null; await sec(2.6); play('win', { vol: .5 }); spark(guide, 2.4); spark(kid, 1.7); for (const p of pair) { p.look = null; p.face = .75; } await sec(.8); await until(() => !talking); await tell('r_zoo'); await sec(.8);
   }
   let undo = null; const greet = () => { const d = bus.people.driver, R = d.grips.R; if (!R) return; d.p.smile = 1; d.grips.R = null; d.wave(2.4, -1); undo = () => { if (d.grips) d.grips.R = R; d.p.smile = .5; undo = null; }; sec(2.6).then(() => undo?.()); }; // the driver waves back: one hand leaves the wheel for a moment, and the bus stands
@@ -115,6 +122,8 @@ export async function plays(ctx, w, day) {
     focus: v => shot === inBus ? v.copy(bus.root.position) : v.copy(mid()),
     tick(dt) { clock += dt; const q = waits; waits = []; const me = run; for (let i = 0; i < q.length; i++) { if (me !== run) break; q[i][0]() ? q[i][1]() : waits.push(q[i]); } if (now) return point(dt); if ((rest -= dt) < 0) { rest = 9 + Math.random() * 8; const p = pair[Math.random() * 2 | 0]; p.p.smile = 1; p.wave(2.2); } }
   };
+  // seen from above, the two say what they are there for
+  for (const p of pair) w.things.push({ id: 'guide', obj: p.root, at: V(0, .75 * p.K.eye.at[1] * p.scale, 0), r: .62, act: () => { p.p.smile = 1; p.wave(2.4); }, gone: () => !!now });
   home(); return L;
 }
 const NAMES = { red: 'Stop at red', left: 'Look one way', right: 'Look the other way', hand: 'Hold hands', go: 'Walk at green', wave: 'Wave to the driver', in: 'Get in', bell: 'Press the bell', out: 'Get out', bye: 'Thank you, driver' };
