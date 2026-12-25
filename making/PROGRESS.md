@@ -15,7 +15,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 7 | Air on the mountain top | done |
 | 8 | Sea as a stop | done |
 | L1 | Who is lost? | done |
-| L2 | Bedtime ending | |
+| L2 | Bedtime ending | done |
 | T1 | Town: ground, roads, outsides of the buildings | |
 | T2 | Town: people | |
 | T3 | Town: vehicles | |
@@ -269,3 +269,30 @@ Not checked: a real iPhone.
 - Idea: the shadow has a second picture of 16.8 MB that nothing reads. The main game also keeps the helper picture of the light (6.3 MB).
 - Step L2: do not start bedtime while `app.lost.phase` is anything but empty or `here`, or finish the story first.
 - Every step that adds a place on the ring may add a guest: see `ISLAND.md`.
+
+## Step L2, bedtime ending (24 December 2026, game commit 19e5b41)
+**Done**
+- After 11 minutes the sun goes down in one minute, while the child plays on. At the next free moment the train goes home (the balloon on the mountain, the submarine in the sea), all animals yawn, each family gets a good night, and then it slowly gets darker and darker while the last family yawns. A sleeping moon stays. How it works: `ISLAND.md`, "Bedtime". The code is `island/bed.js`.
+- It does not cut in while the child feeds, plays with an animal or is in "Who is lost?". Only if nobody has touched anything for 15 seconds (an open animal) or 45 (feeding, "Who is lost?") does it begin there too.
+- The whale, the octopus and the turtle have no jaw: they stretch, shut their eyes and let bubbles go. Owl and bat wake up. Zebra, horse, elephant and giraffe sleep on their feet, their little ones lie down.
+- 9 general spoken lines and a good night for each family, in the same voice.
+- A grown-up holds the moon for 2 seconds to play again. `/island/?bed=1` shows bedtime after one minute.
+- Mended on the way: at night the far edge of the sea was a white band behind the train. It now has the colour of the night.
+
+**Measured** (390x844 and 844x390)
+- `bedtest.py`, from the sunset to the moon: all seven places both ways up, 25 good rounds, from above, on foot, from the map, with an animal open, while feeding and in "Who is lost?", by day and with night already on. No errors in the last round of each. Not every mix.
+- No jump of light: the sun moves at most 0.001 of the way in a step of 1/20 second, the darkness 0.0015. The sound of the day and of the night fade by the same slow numbers (read from the code, not listened to).
+- Most triangles in the good night: jungle 1,091,580, farm 1,002,949, savanna 988,489, sea 965,275, desert 864,881, air 815,593, ice 666,963, all sideways. The tiger's story that ends in the jungle 1,067,880.
+- To load at bedtime: 0.29 MB more than the place itself, so the farm comes to about 6.9 MB. Nothing of it is asked for before (looked at in a tour of all seven places). Picture memory is not touched, and at the end the place is let go (5 textures left, 7 on the map).
+- Moon: a tap and 1.3 seconds of holding do nothing, 2 seconds open the game again.
+- A tour of all seven places by train, balloon and submarine and `feedtest.py` on the farm and in the sea of the main game: no errors.
+
+**Not finished or not checked**
+- A real iPhone. Nobody has listened to the new lines. How it feels to a small child, and if 12 to 15 minutes is right, is a guess.
+- In the desert, sideways, leaves of a palm hang in front of the ostrich.
+- The main game (not the island) has no bedtime.
+
+**For later steps**
+- The full checks of the town, the beach and the dinosaurs (T8, S4, D4) must join bedtime: see `ISLAND.md`, "A new place joins".
+- The jungle has 8,000 triangles left at bedtime. Nothing more may be added there.
+- Ideas: a soft lullaby, or a place where a grown-up sets the time.

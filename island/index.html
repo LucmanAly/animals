@@ -103,6 +103,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
 <div id="dark" aria-hidden="true"><i></i><i></i></div>
+<style>
+#sleep{position:fixed;inset:0;z-index:5;pointer-events:none;background:#04060e;opacity:var(--dark,0)}#sleep.end{opacity:1;pointer-events:auto;display:grid;place-content:center;justify-items:center;gap:26px;color:#8f9bc4}#sleep button,#sleep p{opacity:0;visibility:hidden}#sleep.end button{visibility:visible;opacity:.75;transition:opacity 5s 1s}#sleep.end p{visibility:visible;opacity:.55;transition:opacity 4s 5s}
+#sleep button{position:relative;width:132px;height:132px;border-radius:50%}#sleep svg{width:88px;height:88px}#sleep button::after{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid #ffe9a8;opacity:0;transform:scale(.6)}#sleep button.held::after{opacity:.9;transform:none;transition:transform 2s linear,opacity .3s}#sleep p{margin:0;font-size:15px;font-weight:600;text-align:center;padding:0 24px}
+</style>
+<div id="sleep" hidden><button aria-label="Good night. Hold to play again"><svg viewBox="0 0 48 48"><path d="M31 5a20 20 0 1 0 12 29A17 17 0 0 1 31 5z" fill="#ffe9a8"/><circle cx="38" cy="12" r="1.600" fill="#fff"/><circle cx="44" cy="21" r="1.200" fill="#fff"/></svg></button><p>Grown-ups: hold the moon to play again</p></div>
 <button id="start">Animal Island<span><svg viewBox="0 0 40 40"><path d="M8 4v32l28-16z" fill="#2f86d8"/></svg></span></button>
 <script type="module" src="island/main.js"></script>
 </body></html>

@@ -37,6 +37,16 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - The open wagon behind the engine is `train.hitch(true)` in `land.js`. It is only there while somebody needs it.
 - **A new guest:** a line in `GUESTS`, its lines in `src/lost.py`, its light model. Its home must be a place on the ring where it has a little one that walks. Only add one where 45,000 triangles are free.
 
+## Bedtime (`island/bed.js`)
+- After `PLAY` (11) minutes the sun goes down while the child plays on (`FALL`, 60 seconds; the light of the night follows `world.night` between 0 and 1). Then it waits for a free moment and says good night, about 12 to 15 minutes from the start: the train, balloon or submarine goes home, everybody yawns, the camera visits one family after the other, and the picture gets darker and darker while the last family (the one the child was with last) yawns twice. At the end the place is let go and only a moon is left.
+- **It does not cut in.** A free moment (`free`) is a few seconds without a touch, on the map, above a place or on foot, with nobody speaking. While an animal is open it waits for 15 quiet seconds, while feeding or in "Who is lost?" for 45. From the map the train first takes the child to a place.
+- The moon: a tap says a short line, holding it for 2 seconds opens the game again (for a grown-up). If the page was away for more than half an hour the time starts again.
+- **Try it:** `/island/?bed=1` makes bedtime come after 1 minute. The number is minutes. In a test, `app.bed.soon()`.
+- `phase` is dusk → due → bed → asleep. In `main.js` the state is then `bed` and `asleep`. All animals are `held`, so the camera goes to a free side instead (`freeSide`).
+- `yawn(b)` and `doze(b)` work for every animal: the jaw opens as wide as in `WIDE`, the sleeping pose is in `REST`. Without a line there it lies down (four legs) or just shuts its eyes (sea). An animal without a jaw stretches, shuts its eyes and lets bubbles go. Owl and bat wake up instead (`AWAKE`). Flyers land beside their little one (`LAND`).
+- The lines are in `sound/bed.json` and `sound/bed-PLACE.json` (`making/src/bed.py`), loaded only when it is time.
+- **A new place joins** with its animals in `src/bed.py`, a line in `REST` for any animal that looks wrong lying down, and `python3 bedtest.py PLACE above pics`, `... foot`, `... map`, `... focus`, `... feed` at `390x844` and `844x390`. Look at the sheet in `making/out/`.
+
 ## Add a place
 1. Build and test it as a normal world with `ADD-A-WORLD.md`, up to and including its tests, but **do not** add it to the main menu in `index.html` unless asked. `app.open('name')` with `?test=1` opens it without a menu button. Keep everything that matters within 20 steps of the centre, and leave z > 13 free: the train is there.
 2. Its name must be in `PLACES`. Add it to `READY`, and to `FREE` in `balloon.js`.
@@ -51,6 +61,7 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - Every parent and baby can be fed: `cd making && python3 feedtest.py name above` and `... name foot`, at `390x844` and `844x390`.
 - `app.gl.info.memory.textures` back on the map is the same as before the trip (8 today). Triangles in the place: at most 1.1 million.
 - The guest of the place (`lost.js`) can be taken home from start to end, from above and on foot.
+- Bedtime works there: `bedtest.py`, see "Bedtime".
 - The other places and the main game still open without errors.
 
 ## Walking (`island/walk.js`)
