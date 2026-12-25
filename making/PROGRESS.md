@@ -12,7 +12,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 3 | Desert animals and babies | done |
 | 4 | Desert sounds, food, activities | done |
 | 5 | Desert: train, walking, night, full check | done, check point 2 |
-| 7 | Air on the mountain top | in progress |
+| 7 | Air on the mountain top | done |
 | 8 | Sea as a stop | |
 | T1 | Town: ground, roads, outsides of the buildings | |
 | T2 | Town: people | |
@@ -183,9 +183,30 @@ Not checked: a real iPhone.
 **For later steps**
 - The jungle has about 20,000 triangles left when the phone is sideways. Step 7 must not add far-away scenery that is drawn from the jungle.
 
-## Step 7, air on the mountain top (in progress)
-**Plan**
-- The mountain gets a terrace just below its peak: a green hollow with flowers, rocks and the snowy peak behind it keep the wind away, so butterfly and bee do not fly over snow. In front one looks down on the whole island.
-- The way up is a hot-air balloon. It comes down beside the station, the child stands in the basket and rises through a cloud; the cloud hides the loading, as the tunnel does for the train. The same balloon stands on the mountain and goes back down to any place. On the map a sixth picture stands on the peak.
-- `air.js` keeps its look in the main game. It lends its animals, tree, kite and balloon to `island/top.js`, which makes the new, larger ground. The nest is on a low ledge, so a child on foot can see into it.
-- Finished places get nothing new that is drawn all the time; the balloon is only there during a ride.
+## Step 7, air on the mountain top (24 December 2026, game commit 4997a62)
+**Done**
+- The mountain has a green hollow just below its peak (`island/top.js`): a flower meadow for butterfly and bee, rocks and the snowy peak behind it against the wind, the tree of owl and bat, the eagle's nest on a low ledge, a kite, clouds, a rainbow, at night a moon. In front one looks down on the whole island.
+- The way up and back is a hot-air balloon (`island/balloon.js`). It comes down in the place where the child is, and a white cloud hides the loading, as the tunnel does for the train. Every ring place has its landing spot in `FREE`. On the map one taps the mountain or its picture.
+- `air.js` lends its animals, tree, kite and balloon to the hollow. In the main game it looks the same as before: same triangles, same positions.
+- Walking on the mountain: `WALKS.air` in `island/walk.js`, with the new setting `edge` (nobody walks over the edge). Flyers come to a place where a child on foot can meet and feed them.
+- New sound: the burner of the balloon, a real recording (Heigh-hoo, freesound 167896, CC BY 3.0). Its page was opened, the credit is in `island/index.html`, the file is `making/recordings/air-burner.mp3`.
+- New start picture `island/cover.webp`, with the hollow and the balloon.
+
+**Measured** (at 390x844 and 844x390)
+- Most triangles on the mountain: 734,457 upright, 787,719 sideways, day and night, from above and on foot. Most on a balloon ride: 1,057,400, going up from the jungle, sideways.
+- Picture memory, own count: 28 pictures, 84 MB, and 10 MB of shapes. Textures on the map 8 before and 8 after.
+- To load for the mountain, not compressed: 4,725,518 bytes, without the island itself.
+- `feedtest.py air`: from above and on foot, both ways up, every parent and baby by tap and by drag, no errors. `aw.py test air`: OK for all five.
+- On foot: all five families reached by joystick, everything to tap by day answers, and so does the balloon. A random walk of 6,000 moments each way up: never inside anything solid, an animal or over the edge.
+- Balloon up and down with farm, savanna, desert, ice and jungle, no errors. All older worlds open in the main game, no errors.
+
+**Not finished or not checked**
+- A real iPhone. How easy the balloon and the walking are for a small child is a guess.
+- Nobody has listened to the burner; it was chosen by its page and a picture of the sound.
+- The moon on the mountain was looked at, but not tapped in a test.
+- Seen from the other places the mountain still has its old pointed peak, so that nothing is added to what they draw.
+
+**For later steps**
+- A new place on the ring needs a line in `FREE` in `balloon.js`, on open ground, and a look at the landing.
+- The jungle has about 40,000 triangles left on a balloon ride and 20,000 when one looks round, sideways.
+- Step 8: the sea can use the same way in as the mountain, the `high` branch in `travel` and `enter` in `island/main.js`.
