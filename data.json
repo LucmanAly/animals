@@ -78,7 +78,17 @@
   "yhermit": 178892,
   "hermit": 287055,
   "slpup": 242018,
-  "dino": 968933
+  "dino": 968933,
+  "stegkid": 260464,
+  "trike": 513190,
+  "brachkid": 218921,
+  "brachio": 416248,
+  "trex": 536677,
+  "rexkid": 196123,
+  "trikekid": 263337,
+  "stego": 477746,
+  "ankylo": 498495,
+  "ankykid": 272108
  },
  "total": {
   "farm": 6754942,
@@ -90,7 +100,7 @@
   "desert": 6048275,
   "town": 1816721,
   "beach": 5929912,
-  "dino": 2053369
+  "dino": 5706678
  },
  "labels": {
   "berg": "Iceberg",

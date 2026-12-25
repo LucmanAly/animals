@@ -46,7 +46,7 @@ elif cmd=='bake':
     build('studio');os.makedirs('rawst',exist_ok=True)
     for n,o in spec(a[1])['bake'].items():
         if len(a)<3 or n in a[2].split(','):
-            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085)),'EVEN':'1' if o.get('even') else '','FINE':str(o.get('fine',84))}).strip().split('\n')[-2],flush=True)
+            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085)),'EVEN':'1' if o.get('even') else '','FINE':str(o.get('fine',84)),'COLOUR':str(o.get('colour',82))}).strip().split('\n')[-2],flush=True)
 elif cmd=='people':
     import re;from concurrent.futures import ThreadPoolExecutor
     build('people');os.makedirs('rawst',exist_ok=True);os.makedirs('../models/p',exist_ok=True);L=a[1].split(',') if len(a)>1 else re.findall(r'(?:HEAD|BODY)\((\w_\w+)',open('sculpt/peoplelist.h').read())
