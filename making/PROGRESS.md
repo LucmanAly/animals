@@ -211,10 +211,31 @@ Not checked: a real iPhone.
 - The jungle has about 40,000 triangles left on a balloon ride and 20,000 when one looks round, sideways.
 - Step 8: the sea can use the same way in as the mountain, the `high` branch in `travel` and `enter` in `island/main.js`.
 
-## Step 8, the sea as a stop (24 December 2026, in progress)
-**Plan**
-- Way down: a small yellow submarine. It comes up in the sea in front of the place where the child is, the child sits inside, and it sinks slowly. Bubbles hide the loading, as the cloud does for the balloon. On the map one taps the submarine or its picture.
-- Down there: `sea.js` as it is, with a night of its own, set up for the island in `island/deep.js`. The submarine waits on the sand in the middle and is always in view from above. A tap on it, or the round button, goes back up to any place.
-- Swimming instead of walking: slowly, a little above the sand, inside a ring of rocks and coral, so nobody gets lost.
-- Weight: smaller pictures for the nine sea models, better packed shapes, shorter voice files. Goal: under 7 MB and under 115 MB of pictures.
-- Checks: down and up with every place, five families by tap, by joystick and by feeding, day and night, both ways up, older places.
+## Step 8, the sea as a stop (24 December 2026, game commit GAME)
+**Done**
+- A small yellow submarine (`island/submarine.js`) goes from the shore of every place, and from the mountain, to the bottom of the sea and back. It comes up in front of the place, the child sits inside under the glass, it sinks slowly past the old ship and stops on the sand. Bubbles hide the loading. On the map one taps the submarine or its picture.
+- The sea on the island (`island/deep.js`): `sea.js` with a night, the submarine always in view from above with its lamp on at night, and a tap on it or on the round button shows all places to go back to.
+- Swimming in first person, slower than walking, inside a ring of rocks and coral. Nobody can swim out of it. The whale comes lower while the child swims, so that it can be met too.
+- The sea was made lighter: from 10.7 to 6.6 MB. The five animals have pictures of 1024 instead of 1536, seahorse, jelly, crab and reef fish have 512 and fewer triangles, shapes are better packed, the voice lines were made again at a lower rate. The recordings are untouched. The main game uses the same lighter files.
+- The voices of shark, octopus and turtle: the game says that they have none. The motor and the bubbles are made by computer, as before; the credits say so.
+- New start picture `island/cover.webp`, with the submarine.
+
+**Measured** (at 390x844 and 844x390)
+- Most triangles in the sea: 908,000 from above, 977,461 while swimming. Most on a submarine ride: 1,089,360, coming up in front of the jungle, sideways.
+- Picture memory in the sea, own count: 29 pictures, 90 MB, and 8 MB of shapes. Textures on the map 8 before and 8 after every trip.
+- To load for the sea, not compressed: 6,594,644 bytes, without the island itself.
+- `feedtest.py sea`: from above and swimming, both ways up, every parent and baby by tap and by drag, no errors. All four activities of all five families finished, above and swimming, some by day and some by night.
+- All five families reached by tap and by joystick, both ways up. A random swim of 6,000 moments each way up: never inside anything solid or over the edge.
+- Down and up with farm, desert, savanna, jungle, ice and the mountain, no errors. Balloon and train look as before. All older worlds open in the main game, no errors.
+
+**Not finished or not checked**
+- A real iPhone. How easy the submarine and swimming are for a small child is a guess.
+- Whale, octopus and turtle have no jaw, so their mouths stay shut when they eat.
+- Nobody has listened to the new voice lines (`i_sea`, `i_swim`) and the sea lines that were made again.
+- `aw.py test sea` calls the whale incomplete: its song is longer than the test waits. It did so before this step. With a longer wait it finishes.
+- Tapped only while swimming, not from above: the reef fish and the anemones.
+
+**For later steps**
+- The jungle has about 10,000 triangles left on a submarine ride, 20,000 when one looks round, sideways. Nothing may be added to it, nor to what is seen from it.
+- A new place on the ring needs nothing for the submarine, but look at it once from the water.
+- Bedtime can use the night of the sea (`w.n`), which is there now.
