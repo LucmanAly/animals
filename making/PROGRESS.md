@@ -28,7 +28,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T11 | Town: hospital and ambulance | done |
 | T12 | Town: fire station, fire truck, full check | done, check point 4 |
 | S1 | Beach scenery | done |
-| S2 | Beach animals and babies | |
+| S2 | Beach animals and babies | done |
 | S3 | Beach sounds, food, activities | |
 | S4 | Beach: train, walking, night, full check | check point 5 |
 | D1 | Dinosaur land and the way in | |
@@ -660,3 +660,31 @@ Not checked: a real iPhone.
 - S2: `SPOTS` in `beach.js` keeps five places free: sea lion at the edge of the water, flamingo in the shallow water, pelican by the jetty, crab and hermit crab on the sand in front. Swap them if the animals change. `shore(x, z)` says how far a spot is from the edge of the water (below 0 is water): use it for `free`. The water stands at -.34.
 - S3: the sounds `amb_beach` and `wave` come from the same recording, in `clips` of `making/worlds/beach.json`.
 - S4: `w.edge` is there already: a child may wade a little, but not go deeper. In `WALKS` this worked in the test: `beach: { start: [-.4, 12.2, PI + .1], soft: ['sGrass0', 'sGrass1', 'sVine', 'sShell0', 'sStar0', 'sStar1'] }`. The flamingo will need a `reach`. One cannot walk on the jetty. The balloon needs a line in `FREE`; [3.6, 13] is free ground.
+
+## Step S2, beach animals and babies (25 December 2026, game commit dd4d980)
+**Done**
+- Ten new models, sculpted in `making/sculpt/beasts5.h`: sea lion and pup, flamingo and chick, pelican and chick, crab and small crab, hermit crab and small hermit crab. Two more flamingos stand in the bay (same model). The five suggested animals were kept.
+- Facts looked up for the looks: flamingo chicks are grey-white with a nearly straight bill and turn pink only after some years; pelican chicks have white down; young crabs of this kind are nearly black; sea lion pups are darker than the mother, and sea lions have small ears on the outside; hermit crabs live in empty snail shells.
+- New in `core.js`: crabs walk with every toe planted, the crab sideways (`scuttle()`); the bill of the flamingo reaches the water upside down, as in life; `room` keeps a baby from standing inside its mother. `LOOK` in `land.js` has the five.
+- The shell of the hermit crab is a mesh of its own (`sHome0`, `sHome1`) on the bone `house`.
+
+**Measured** (on the island, most triangles in the views tried)
+- 844x390: 803,948. 390x844: 680,363. Limit 1,100,000. In the main game sideways: 593,041.
+- To load: 5.0 MB with the sounds that are there now. Picture memory 81 MB by a count that gives 94 MB for the desert. Pictures on the map after a visit: 7 each time, three visits.
+- 6,000 moments of roaming, four times: nobody in deep water, in the castle, the rock pool, the umbrella or the lighthouse.
+- On foot (switched on only for the test) all five are reached, the flamingo with `reach: { flamingo: 5 }`.
+- All eight older places of the island and the seven worlds of the main game open, no errors.
+- Looked at: all ten from three sides, mouth shut, half and wide open, walking, eating from the ground, cheering, day and night, both ways up.
+
+**Not finished or not checked**
+- A real iPhone.
+- `animals` in `making/worlds/beach.json` is still empty, so a tap on an animal gives an error until S3 writes the names. For the tests the names were put in by the test itself. Feeding is not tested: there is no food yet.
+- Sizes next to each other are chosen for a child to see them well: the crabs are far too large beside the sea lion.
+- The baby sometimes stands behind its mother when she is looked at from near, as in the other places.
+
+**For later steps**
+- S3: fill `animals` with `sealion`, `flamingo`, `pelican`, `redcrab`, `hermit` (the crab is `redcrab`, because `crab` is a thing in the sea). About 2 MB are left to load and about 295,000 triangles sideways.
+- S3: young crabs and hermit crabs hatch in the sea and are not raised by the mother. Say "a small crab", not that she looks after it. Foods to check: sea lion and pelican fish, flamingo small shrimps and algae, crab mostly algae.
+- S3: the pictures of the hermit crab for the buttons need the shell added in `src/_thumb.html`.
+- S3 ideas: the crab walks sideways and snaps (`b.snap`), the flamingo stands on one leg, the pelican fills its pouch, the sea lion barks, the hermit crab moves into a larger shell (move `b.shell`).
+- S4: the `WALKS` line of S1 needs `reach: { flamingo: 5 }`.
