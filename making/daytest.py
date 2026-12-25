@@ -30,7 +30,7 @@ WATCH="""async([start,hurry,games,only,foot])=>{const K=await import('/island/to
       if(wait<0&&(act!=='thing'||R()<dt/60)){k.stick.x=k.stick.y=0;t=0;const q=R();
         if(q<.09||f.held&&q<.3){if(f.held)G.midway++;G.stops++;A.stopWalk();act='';wait=R()*R()*40;return}
         if(f.held){wait=2+R()*20;return}
-        if(q<.55){goal=T[R()*T.length|0];name=goal.id;act='thing';k.toThing(goal);if(!k.goal){act='';wait=1}else wait=5}
+        if(q<.55){goal=T[R()*T.length|0];name=goal.id;act='thing';k.toThing(goal);if(!k.goal){G.far=(G.far||0)+1;act='';wait=1}else wait=5}
         else if(q<.8){act='spot';name='';G.spots++;const a=R()*6.283,d=2+R()*14;k.to(me.x+Math.sin(a)*d,me.z+Math.cos(a)*d);wait=2+R()*10}
         else{act='joystick';name='';G.joystick++;if(Math.abs(me.x)<6&&R()<.6)me.yaw=me.z>8?Math.PI:0;k.stick.y=-1+R()*.4;k.stick.x=(R()-.5)*(R()<.5?.2:1.4);wait=1+R()*9}}
       k.tick(dt);G.walked+=Math.min(1,Math.hypot(me.x-x,me.z-z));x=me.x;z=me.z;

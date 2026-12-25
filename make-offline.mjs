@@ -1,7 +1,7 @@
 // Writes sw.js, the file that lets the game work without internet.
 // Run "node make-offline.mjs" after changing any game file, before pushing.
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
-const skip = /^(making|\.git|README\.md|island\/|models\/island\.json|sound\/island\.json|sound\/lost-|sound\/play-|pic\/g-|pic\/s-|models\/shop\.json|sound\/bed|models\/p\/|models\/a\/guest-|\.ignore|make-offline\.mjs|sw\.js|\.nojekyll|lib\/.*LICENSE)/, files = {};
+const skip = /^(making|\.git|README\.md|island\/|models\/island\.json|sound\/island\.json|sound\/lost-|sound\/play-|pic\/g-|pic\/s-|(models|sound)\/town\.json|pic\/town\.webp|models\/shop\.json|sound\/bed|models\/p\/|models\/a\/guest-|\.ignore|make-offline\.mjs|sw\.js|\.nojekyll|lib\/.*LICENSE)/, files = {};
 (function walk(d) { for (const f of fs.readdirSync(d).sort()) { const p = path.posix.join(d, f); if (skip.test(p)) continue; if (fs.statSync(p).isDirectory()) walk(p); else files[p] = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0, 10); } })('.');
 fs.writeFileSync('sw.js', `// Made by make-offline.mjs. Do not edit by hand.
 const CACHE = 'animal-worlds', FILES = ${JSON.stringify(files, null, 1)};

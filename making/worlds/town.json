@@ -165,6 +165,7 @@
  },
  "like": {},
  "clips": {
+  "amb_town": { "file": "town-street.mp3", "from": 1.5, "for": 24, "low": 380, "high": 9000, "loop": true },
   "motor": {
    "file": "town-engine.mp3",
    "from": 1,
