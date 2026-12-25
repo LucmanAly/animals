@@ -1,5 +1,6 @@
 // What every room inside a house of the town needs: walls, the wall with the door, light, things that fly in a bow, and giving everything back.
 //   walls(k, { X0, X1, Z0, Z1, H, wall, low, floor })     one more room in the same scene, far enough to the side. R.move(x) takes the light there (home.js has three rooms)
+//                     bare: no rail on the wall at the back, because the camera looks through it.   R.move(x, [[x, y, z], [x, y, z]])  the two lamps somewhere else
 //   R.dim(u)     1: as always, 0: night, only a little blue light
 // Used by school.js and home.js; the next ones (hospital, fire station) can take it too. The shop is older and has its own copy of this.
 //   const R = shell(ctx, w, { X0, X1, Z0, Z1, H, wall, low, floor, door })     R.k, R.wood: put things in; R.done() makes the shapes; R.scene, R.mat
@@ -15,7 +16,7 @@ const { sin, cos, PI } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, 
 export function walls(k, o) {
   const { X0, X1, Z0, Z1, H, wall, low, floor } = o, XM = (X0 + X1) / 2, ZM = (Z0 + Z1) / 2;
   k.quad([[X0, 0, Z1], [X1, 0, Z1], [X1, 0, Z0], [X0, 0, Z0]], floor, o.floorKind ?? PLANKS); k.quad([[X0, H, Z0], [X1, H, Z0], [X1, H, Z1], [X0, H, Z1]], '#fff8ea');
-  for (const [x, z, a, L] of [[XM, Z0, 0, X1 - X0], [X0, ZM, PI / 2, Z1 - Z0], [X1, ZM, -PI / 2, Z1 - Z0], [XM, Z1, PI, X1 - X0]]) k.at(x, 0, z, a, q => { q.quad([[-L / 2, 0, 0], [L / 2, 0, 0], [L / 2, H, 0], [-L / 2, H, 0]], wall); q.quad([[-L / 2, 0, .012], [L / 2, 0, .012], [L / 2, .92, .012], [-L / 2, .92, .012]], low, PLANKS); if (a !== PI) q.box(L, .07, .05, 0, .92, .02, WHITE, { bev: .015 }); });
+  for (const [x, z, a, L] of [[XM, Z0, 0, X1 - X0], [X0, ZM, PI / 2, Z1 - Z0], [X1, ZM, -PI / 2, Z1 - Z0], [XM, Z1, PI, X1 - X0]]) k.at(x, 0, z, a, q => { q.quad([[-L / 2, 0, 0], [L / 2, 0, 0], [L / 2, H, 0], [-L / 2, H, 0]], wall); q.quad([[-L / 2, 0, .012], [L / 2, 0, .012], [L / 2, .92, .012], [-L / 2, .92, .012]], low, PLANKS); if (a !== PI && !(o.bare && !a)) q.box(L, .07, .05, 0, .92, .02, WHITE, { bev: .015 }); });
 }
 export function shell(ctx, w, o) {
   const { Z1, H, door: paint, lamps, back = '#fff1d6', panes = [[-2.9, 2.5], [2.9, 2.5]], glass: pane = '#b9e6f6' } = o, scene = new T.Scene(), mat = material(), wood = new Kit(), k = new Kit();
@@ -25,11 +26,11 @@ export function shell(ctx, w, o) {
   for (const [x, z, c] of lamps) { k.bar([x, H, z], [x, 2.92, z], .012, '#3a4552', 5); k.lathe([[.26, 0], [.10, .20], [.03, .24], [0, .24]], 16, x, 2.70, z, c); k.lathe([[0, .02], [.24, .02]], 16, x, 2.69, z, '#ffe2a0', { kind: BULB, lamp: 15 }); k.ball(.09, x, 2.70, z, '#ffe9b8', 10, { kind: BULB, lamp: 15 }); }
   // light: a window behind the camera, and the lamps. As many as outside, so that nothing has to be made ready anew
   const sun = new T.DirectionalLight('#fff0d8', 2.1), c = sun.shadow.camera; sun.position.set(-2.6, 7.5, 6.5); sun.target.position.set(.6, .6, -3.6); sun.castShadow = true; sun.shadow.mapSize.setScalar(ctx.low ? 512 : 1024); sun.shadow.normalBias = .03; sun.shadow.bias = -.0008; sun.shadow.radius = 4; Object.assign(c, { left: -6, right: 6, top: 5, bottom: -5, near: 1, far: 18 });
-  const l1 = new T.PointLight('#ffd9a0', 7, 9, 1.4), l2 = l1.clone(); [l1, l2].forEach((l, i) => { const [x, z] = lamps[i]; l.position.set(x, 2.5, z + .2); }); const hemi = new T.HemisphereLight('#fff6e6', '#d8b98c', 1.35), all = [sun, sun.target, l1, l2], from = all.map(l => l.position.x), day = [sun, hemi, l1, l2].map(l => [l, l.intensity, l.color.clone()]), blue = new T.Color('#7f96e0'); scene.add(sun, sun.target, hemi, l1, l2);
+  const l1 = new T.PointLight('#ffd9a0', 7, 9, 1.4), l2 = l1.clone(); [l1, l2].forEach((l, i) => { const [x, z] = lamps[i]; l.position.set(x, 2.5, z + .2); }); const hemi = new T.HemisphereLight('#fff6e6', '#d8b98c', 1.35), all = [sun, sun.target, l1, l2], from = all.map(l => l.position.clone()), day = [sun, hemi, l1, l2].map(l => [l, l.intensity, l.color.clone()]), blue = new T.Color('#7f96e0'); scene.add(sun, sun.target, hemi, l1, l2);
   let flies = []; const a = V(), last = V();
   return {
     scene, mat, k, wood, door, done() { scene.add(k.mesh(mat), wood.mesh(mat)); },
-    move(x) { all.forEach((l, i) => { l.position.x = from[i] + x; }); }, dim(u) { for (const [l, i, c] of day) { l.intensity = i * (l.isPointLight ? u : .16 + .84 * u); l.color.copy(blue).lerp(c, l.isPointLight ? 1 : u); } scene.environmentIntensity = .34 * (.22 + .78 * u); },
+    move(x, L) { all.forEach((l, i) => { l.position.copy(from[i]); if (L && i > 1) l.position.set(...L[i - 2]); l.position.x += x; }); }, dim(u) { for (const [l, i, c] of day) { l.intensity = i * (l.isPointLight ? u : .16 + .84 * u); l.color.copy(blue).lerp(c, l.isPointLight ? 1 : u); } scene.environmentIntensity = .34 * (.22 + .78 * u); },
     fly(o, to, d = .8, up = .7) { const from = o.getWorldPosition(V()); scene.attach(o); const f = { o, from, to, d, up, t: 0, done: false }; flies.push(f); return f; },
     tick(dt) { flies = flies.filter(f => { f.t += dt; const u = clamp(f.t / f.d), e = u * u * (3 - 2 * u); last.copy(typeof f.to === 'function' ? f.to(a) : f.to); f.o.position.lerpVectors(f.from, last, e); f.o.position.y += sin(u * PI) * f.up; if (u >= 1) f.done = true; return u < 1; }); },
     dispose(people, things) { flies = []; for (const p of people) p.root.removeFromParent(); /* their eyes are shared with everybody outside */ const seen = new Set([mat]), take = q => { if (q.isInstancedMesh || q.isLight) q.dispose(); if (q.geometry) seen.add(q.geometry); for (const m of [].concat(q.material || [])) seen.add(m); }; scene.traverse(take); for (const t of things) { t.removeFromParent(); t.traverse(take); } for (const p of people) p.dispose(); scene.environment = null; for (const s of seen) if (!s.keep) s.dispose(); },
