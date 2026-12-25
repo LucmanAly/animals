@@ -73,7 +73,7 @@ async function map() {
   world = w; wname = 'map'; who = null; pan.x = pan.z = 0; pan.k = 1; pan.yaw = -.25; isl.train.dir = 1; state = 'map'; Object.assign(C, { x: 0, y: 0, z: 0, d: (W < HH ? 360 : 206) * 1.35, yaw: -.6, p: .85 }); $('row').innerHTML = ''; showNight(); step(.016); await gl.compileAsync(w.scene, cam).catch(() => {}); gl.render(w.scene, cam); $('wait').hidden = true; ui(); ambience(night ? 'amb_night' : 'amb_sea', .9); await dark(false); if (me === job && state === 'map') say('i_hi');
 }
 const pinAt = i => { const a = angle(i); return tv.set(sin(a) * (RING + 2), 9, cos(a) * (RING + 2)); };
-function pins() { for (const b of $('pins').children) { const s = pinAt(+b.dataset.i).project(cam), back = cos(angle(+b.dataset.i) - C.yaw) < -.55; b.style.transform = `translate(${(s.x * .5 + .5) * W}px,${(.5 - s.y * .5) * HH}px) translate(-50%,-100%) scale(${back ? .72 : 1})`; b.style.zIndex = Math.round((1 - s.z) * 1e4); } }
+function pins() { for (const b of $('pins').children) { const s = pinAt(+b.dataset.i).project(cam), back = cos(angle(+b.dataset.i) - C.yaw) < -.55; b.style.transform = `translate(${clamp((s.x * .5 + .5) * W, 46, W - 46)}px,${(.5 - s.y * .5) * HH}px) translate(-50%,-100%) scale(${back ? .72 : 1})`; b.style.zIndex = Math.round((1 - s.z) * 1e4); } }
 
 // ---------- a ride: out of this place, into a tunnel, out of it in the next place. Only one place is in memory at a time
 async function travel(name) {
