@@ -76,7 +76,7 @@
   "jungle": 6396224,
   "air": 4725518,
   "desert": 6048275,
-  "town": 1488938
+  "town": 1605974
  },
  "labels": {
   "berg": "Iceberg",
@@ -179,7 +179,8 @@
   "ambulance": "Ambulance",
   "firetruck": "Fire truck",
   "guide": "Hello!",
-  "van": "Delivery van"
+  "van": "Delivery van",
+  "doorSoon": "Opening soon!"
  },
  "worlds": {
   "farm": {

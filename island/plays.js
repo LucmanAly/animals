@@ -14,7 +14,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, asin, exp } = Math, V = (x = 
 
 export const LIST = [{ id: 'cross', name: 'Cross the road', steps: ['red', 'left', 'right', 'hand', 'go'] }, { id: 'ride', name: 'Ride the bus', steps: ['wave', 'in', 'bell', 'out', 'bye'] }, { id: 'shop', name: 'Go shopping', pack: 'shop' /* its steps are the picture list: three foods, others every time, then pay and thank you */ }, { id: 'school', name: 'Go to school', pack: 'school', steps: ['bus', 'bag', 'hello', 'sing', 'share', 'home'] }];
 const HINT = 5, ALONE = 13; // seconds of rest until a hand points, and until the grown-up does it
-const HOME = [[1.9, 14.3], [.95, 14.35]], KERB = [[.95, 11.7], [.05, 11.65]], WAIT = [[-9.0, 12.3], [-8.2, 11.85]], TRIP = [[13.9, 12.7], [14.45, 11.8]]; // the grown-up, the child: on the platform, before the crossing, at the bus stop, where the school bus comes
+export const HOME = [[1.9, 14.3], [.95, 14.35]], KERB = [[.95, 11.7], [.05, 11.65]], WAIT = [[-9.0, 12.3], [-8.2, 11.85]], TRIP = [[13.9, 12.7], [14.45, 11.8]]; // the grown-up, the child: on the platform, before the crossing, at the bus stop, where the school bus comes
 const STOP = LEN + BUS.x; // here the town bus stops
 
 export async function plays(ctx, w, day) {
@@ -36,7 +36,7 @@ export async function plays(ctx, w, day) {
   const put = (L, yaw, ux = 1, uz = 0) => { const open = q => L.every(([x, z]) => P.room(x + q * ux, z + q * uz) > .45 && !folk.some(o => !pair.includes(o) && o.m.out && !o.ride && near(o, x + q * ux, z + q * uz, 1.0))), q = [0, .5, -.5, 1, 1.6, 2.4, 3.2].find(open) ?? 0; pair.forEach((p, i) => p.place(L[i][0] + q * ux, L[i][1] + q * uz, yaw)); };
   const halt = p => { const m = p.m; m.goal = null; p.to = p.stopGo = p.waits = p.next = p.waving = null; p.face = p.look = p.joining = p.bus = null; if (p.child) p.letGo(); if (p.ride) p.ride.leave(p); if (p.load) p.carry(null); if (p.root.parent !== scene) scene.add(p.root); p.seat = null; p.p.sit = p.q.sit = 0; Object.assign(p.p, { jaw: 0, nod: 0, look: 0, smile: .5 }); p.H = day.floor; p.root.visible = true; m.out = true; m.wait = m.yields = 0; m.atGate = 0; p.at = 'street'; for (const v of [bus, day.trip.car]) if (v.busy === p) v.busy = null; };
   function clear() {
-    run++; waits = []; talking = false; step = null; traffic.hold = null; day.rider = null; day.van.wait = day.rests = false; said++; pair.forEach(halt); goOut(); coach = bus; for (const [n, p] of [['shop', guide], ['school', kid]]) if (day.doors[n].busy === p) { day.doors[n].busy = null; w.ajar[n] = 0; } song?.stop(.3); song = null; bag?.dispose(); bag = null; day.trip.end();
+    w.foot?.drop(); run++; waits = []; talking = false; step = null; traffic.hold = null; day.rider = null; day.van.wait = day.rests = false; said++; pair.forEach(halt); goOut(); coach = bus; for (const [n, p] of [['shop', guide], ['school', kid]]) if (day.doors[n].busy === p) { day.doors[n].busy = null; w.ajar[n] = 0; } song?.stop(.3); song = null; bag?.dispose(); bag = null; day.trip.end();
     if (bus.people.driver) bus.people.driver.waving = null; home();
   }
 
@@ -191,15 +191,15 @@ export async function plays(ctx, w, day) {
     },
     // the end, or the child goes back: covered for a moment, then the view from above. The two are on the platform again
     async stop() { if (!now || now.ends) return; now.ends = true; run++; waits = []; step = null; hide(); hush(); await api.veil(true); if (!api) return; undo?.(); clear(); for (const k of voices) delete snd.buf[k]; voices = []; const id = now.id; now = null; shot = null; box.innerHTML = ''; api.done(id); await api.veil(false); },
-    close() { run++; waits = []; goOut(); api = null; now = null; hide(); box.innerHTML = ''; for (const p of pair) if (p.ride) p.ride.leave(p); },
+    close() { w.foot?.drop(); run++; waits = []; goOut(); api = null; now = null; hide(); box.innerHTML = ''; for (const p of pair) if (p.ride) p.ride.leave(p); },
     camera, press, look(dx, dy) { turnBy.t = 0; const wide = shot?.eyes ? 1.2 : .5; turnBy.yaw = clamp(turnBy.yaw + dx * (shot?.eyes ? 1 : -1), -wide, wide); turnBy.pitch = clamp(turnBy.pitch + dy * (shot?.eyes ? 1 : -.5), -.35, .35); },
     // a tap on the picture: the thing of this step, or in the bus a house that goes by
     tap(x, y) { if (step?.find && shelfTap(x, y)) return; if (step?.at) { const a = step.at, p = a.isVector3 ? a : a.root.position.clone().setY(1.5); if (api.hit(x, y, p, a.isVector3 ? 1.3 : 2.8) < 1) return press(step.id); } if (room?.sings != null) { sparkle(); return; } if (step?.id === 'hand' && pair.some(p => api.hit(x, y, V(p.x, 1, p.z), .9) < 1)) return press('hand'); play('pop1', { vol: .4 }); idle = max(idle, step ? HINT - .5 : 0); if (shot !== inBus) { smile(); if (!kid.child && !kid.to && !kid.bus && !kid.ride) kid.wave(1.6, kid.parentHand ? guide.leadSide : -1); } },
     focus: v => w.inside ? v.set(PLOTS[now?.id]?.x || 0, 0, PLOTS[now?.id]?.z || 0) : shot === inBus ? v.copy(coach.root.position) : v.copy(mid()),
-    tick(dt, t) { clock += dt; room?.update(dt, t); const q = waits; waits = []; const me = run; for (let i = 0; i < q.length; i++) { if (me !== run) break; q[i][0]() ? q[i][1]() : waits.push(q[i]); } if (now) return point(dt); if ((rest -= dt) < 0) { rest = 9 + Math.random() * 8; const p = pair[Math.random() * 2 | 0]; p.p.smile = 1; p.wave(2.2); } }
+    tick(dt, t) { clock += dt; w.foot?.tick(dt); room?.update(dt, t); const q = waits; waits = []; const me = run; for (let i = 0; i < q.length; i++) { if (me !== run) break; q[i][0]() ? q[i][1]() : waits.push(q[i]); } if (now) return point(dt); if ((rest -= dt) < 0 && !w.foot?.held) { rest = 9 + Math.random() * 8; const p = pair[Math.random() * 2 | 0]; p.p.smile = 1; p.wave(2.2); } }
   };
   // seen from above, the two say what they are there for
-  for (const p of pair) w.things.push({ id: 'guide', obj: p.root, at: V(0, .75 * p.K.eye.at[1] * p.scale, 0), r: .62, act: () => { p.p.smile = 1; p.wave(2.4); }, gone: () => !!now });
+  for (const p of pair) w.things.push({ id: 'guide', obj: p.root, at: V(0, .75 * p.K.eye.at[1] * p.scale, 0), r: .62, act: () => { p.p.smile = 1; p.wave(2.4); }, gone: () => !!now || p.ghost });
   home(); return L;
 }
 const NAMES = { red: 'Stop at red', left: 'Look one way', right: 'Look the other way', hand: 'Hold hands', go: 'Walk at green', wave: 'Wave to the driver', in: 'Get in', bell: 'Press the bell', out: 'Get out', bye: 'Thank you, driver', pay: 'Pay', thanks: 'Thank you', bus: 'Get into the school bus', bag: 'Hang up the bag', hello: 'Say hello', sing: 'Sing together', share: 'Share the toy', home: 'Go home' };

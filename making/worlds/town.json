@@ -127,13 +127,21 @@
   "guide": [
    "Hello!",
    "Hello! Do you want to come along? Tap a picture down there!"
+  ],
+  "doorSoon": [
+   "Opening soon!",
+   "Knock, knock! Opening soon!"
   ]
  },
  "extra": {
   "t_town_morning": "Good morning! The town wakes up.",
   "t_town_midday": "It is the middle of the day. The children play at school, and people go shopping.",
   "t_town_evening": "It is evening. The children come home, and the shop closes.",
-  "t_town_night": "It is night. The windows light up, and the families go to sleep. Good night!"
+  "t_town_night": "It is night. The windows light up, and the families go to sleep. Good night!",
+  "t_town_stop": "Stop! Here is the road. Give me your hand. We look to both sides, and we wait for green.",
+  "t_town_stop2": "Stop! Here is the road again. Give me your hand, and we wait for green.",
+  "t_town_green": "Green! Now we walk over together.",
+  "t_town_road": "That is the road. The cars drive there. We stay on the pavement."
  },
  "models": [],
  "bake": {},

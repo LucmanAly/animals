@@ -24,11 +24,12 @@ export const WALKS = {
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] },
   air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
-  sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } }
+  sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } },
+  town: { start: [-.9, 13.6, PI + .1], soft: [] } // it brings its own map (w.grid) and somebody who helps over the road (w.foot): see foot.js
 };
 
 // ---------- the map of squares
-const X0 = -27, Z0 = -23, S = .2, NX = 270, NZ = 210, LOW = .45, HIGH = 1.5, cell = (x, z) => floor((z - Z0) / S) * NX + floor((x - X0) / S), off = (x, z) => x < X0 + S || z < Z0 + S || x > X0 + (NX - 1) * S || z > Z0 + (NZ - 1) * S, cx = i => X0 + (i % NX + .5) * S, cz = i => Z0 + (floor(i / NX) + .5) * S;
+const FIELD = { X0: -27, Z0: -23, S: .2, NX: 270, NZ: 210 }; let { X0, Z0, S, NX, NZ } = FIELD; const LOW = .45, HIGH = 1.5, cell = (x, z) => floor((z - Z0) / S) * NX + floor((x - X0) / S), off = (x, z) => x < X0 + S || z < Z0 + S || x > X0 + (NX - 1) * S || z > Z0 + (NZ - 1) * S, cx = i => X0 + (i % NX + .5) * S, cz = i => Z0 + (floor(i / NX) + .5) * S;
 // points on the surface of a shape, close enough together that no square is missed
 function points(g) {
   const p = g.attributes.position, ix = g.index, n = (ix ? ix.count : p.count) / 3, seen = new Set(), out = [], a = V(), b = V(), c = V();
@@ -46,36 +47,36 @@ function distances(taken) {
 
 // api: what walk.js needs from main.js { cam, state(), meet(animal), fire(thing), train(), distance(animal) }
 export function walker(api) {
-  const me = { x: 0, z: 0, yaw: PI, pitch: -.05, v: 0, y: 0, step: 0 }, stick = { x: 0, y: 0 }, keys = {}; let w = null, name = '', D = null, solid = null, ok = null, movers = [], gate = null, meshes = [], ring = null, goal = null, path = null, hand = 0, glide = 1, from = null, now = 0, rest = new Map();
+  const me = { x: 0, z: 0, yaw: PI, pitch: -.05, v: 0, y: 0, step: 0 }, stick = { x: 0, y: 0 }, keys = {}; let w = null, name = '', D = null, solid = null, ok = null, movers = [], gate = null, meshes = [], ring = null, goal = null, path = null, hand = 0, kerb = 0, glide = 1, from = null, now = 0, rest = new Map();
   const pace = () => W.slow > 1 ? W.slow : WALKS[name].speed || SPEED, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const W = { on: false, base: 0, slow: 1, /* slow: above 1, steps a second beside an animal that comes along, see lost.js */ me, stick, can: n => !!WALKS[n], get goal() { return goal; }, get path() { return path; }, get map() { return { D, ok, solid }; }, get gate() { return gate; } };
+  const W = { on: false, base: 0, slow: 1, /* slow: above 1, steps a second beside an animal that comes along, see lost.js */ me, stick, can: n => !!WALKS[n], get goal() { return goal; }, get held() { return !!w?.foot?.held; }, get path() { return path; }, get map() { return { D, ok, solid }; }, get gate() { return gate; } };
 
   // what is under the feet: the ground, the top of the water, or a bridge
   const onBridge = (x, z, side = 0) => { for (const b of w.bridges || []) { const [d, a] = b.at(x, z); if (d > -.1 && d < b.len + .1 && abs(a) < b.half + side) return b.y(d); } return null; };
-  const level = (x, z) => { let y = w.H(x, z); for (const q of w.waters) if (q.position.y > y && hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x) y = q.position.y; return y; };
+  const level = (x, z) => { let y = (w.grid?.floor || w.H)(x, z); for (const q of w.waters) if (q.position.y > y && hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x) y = q.position.y; return y; };
   W.floor = (x, z) => w ? onBridge(x, z) ?? level(x, z) + (WALKS[name]?.swim || 0) : 0;
 
   // ---- read the scenery
   function study(world, geo, isl) {
-    w = world; const K = WALKS[name], taken = new Uint8Array(NX * NZ), names = new Map(Object.entries(geo).map(([n, g]) => [g, n])), cache = new Map(), beasts = new Set(api.beasts().map(b => b.root)), moving = new Set(w.things.filter(t => t.obj).map(t => t.obj)), m4 = new T.Matrix4(), p = V(); meshes = []; movers = []; gate = null; solid = new Uint8Array(NX * NZ);
+    w = world; ({ X0, Z0, S, NX, NZ } = w.grid || FIELD); cost = new Float32Array(NX * NZ); back = new Int32Array(NX * NZ); extra = new Float32Array(NX * NZ); const K = WALKS[name], taken = new Uint8Array(NX * NZ), names = new Map(Object.entries(geo).map(([n, g]) => [g, n])), cache = new Map(), beasts = new Set(api.beasts().map(b => b.root)), moving = new Set(w.things.filter(t => t.obj).map(t => t.obj)), m4 = new T.Matrix4(), p = V(); meshes = []; movers = []; gate = null; solid = new Uint8Array(NX * NZ);
     const stamp = (L, m) => { for (let i = 0; i < L.length; i += 3) { p.set(L[i], L[i + 1], L[i + 2]).applyMatrix4(m); if (off(p.x, p.z)) continue; const y = p.y - level(p.x, p.z); if (y > LOW && y < HIGH) solid[cell(p.x, p.z)] = 1; } };
     const visit = o => { if (o === isl.root || beasts.has(o) || o.isLight) return; if (moving.has(o)) { meshes.push(o); return mover(o); } const n = o.isMesh && names.get(o.geometry); if (n && !n.startsWith('f_')) {
       if (n === K.gate) { o.geometry.computeBoundingBox(); gate = { o, x: o.position.x, z: o.position.z, a: o.rotation.y, len: o.geometry.boundingBox.max.x * o.scale.x, k: 0, want: 0 }; meshes.push(o); return; }
       meshes.push(o); if (!K.soft.includes(n)) { if (!cache.has(n)) cache.set(n, points(o.geometry)); const L = cache.get(n), sw = K.swing?.[n]; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); stamp(L, m4.premultiply(o.matrixWorld)); } else if (sw) { const h = o.parent, a = h.rotation.y; for (const q of sw) { h.rotation.y = -q * Math.sign(o.scale.x); h.updateMatrixWorld(true); stamp(L, o.matrixWorld); } h.rotation.y = a; h.updateMatrixWorld(true); } else stamp(L, o.matrixWorld); } }
       o.children.forEach(visit); };
-    w.scene.updateMatrixWorld(true); w.scene.children.forEach(visit);
-    for (let i = 0; i < taken.length; i++) { const x = cx(i), z = cz(i); taken[i] = solid[i] || (w.edge ? w.edge(x, z) : hypot(x * .85, z) > 20.5 || hypot(x, z + RING) > TRACK - 2.7) ? 1 : 0; if (!taken[i]) for (const q of w.waters) if (hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x && w.H(x, z) < q.position.y - .1) taken[i] = 1;
+    w.scene.updateMatrixWorld(true); if (w.grid) { solid = w.grid.solid; meshes = w.grid.meshes; taken.set(w.grid.shut); } else w.scene.children.forEach(visit);
+    if (!w.grid) for (let i = 0; i < taken.length; i++) { const x = cx(i), z = cz(i); taken[i] = solid[i] || (w.edge ? w.edge(x, z) : hypot(x * .85, z) > 20.5 || hypot(x, z + RING) > TRACK - 2.7) ? 1 : 0; if (!taken[i]) for (const q of w.waters) if (hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x && w.H(x, z) < q.position.y - .1) taken[i] = 1;
       for (const [hx, hz, hr] of K.holes || []) if (hypot(x - hx, z - hz) < hr) taken[i] = 1;
       for (const b of w.bridges || []) { const [d, a] = b.at(x, z); if (d < -.05 || d > b.len + .05) continue; if (abs(a) < b.half) taken[i] = solid[i] = 0; else if (abs(a) < b.half + .2) taken[i] = 1; } }
     for (const b of w.bridges || []) meshes.push(b.o);
-    D = distances(taken); ok = new Uint8Array(NX * NZ); const q = [cell(K.start[0], K.start[1])]; ok[q[0]] = 1; while (q.length) { const i = q.pop(); for (const j of [i - 1, i + 1, i - NX, i + NX]) if (!ok[j] && D[j] > BODY + .03) { ok[j] = 1; q.push(j); } } // ok: every square a child can get to
+    D = distances(taken); ok = new Uint8Array(NX * NZ); (w.grid?.seeds || [K.start]).forEach(([x, z], n) => { const q = [cell(x, z)]; ok[q[0]] = n + 1; while (q.length) { const i = q.pop(); for (const j of [i - 1, i + 1, i - NX, i + NX]) if (!ok[j] && D[j] > BODY + .03) { ok[j] = n + 1; q.push(j); } } }); // ok: every square a child can get to. In the town 1 on this side of the road, 2 on the other
     for (const b of api.beasts()) { b.mesh.computeBoundingBox(); const B = b.mesh.boundingBox; b.shape = { r: (B.max.x - B.min.x) * .46, z0: B.min.z, z1: B.max.z }; }
     ring = new T.Group(); const m = new T.Mesh(new T.TorusGeometry(.40, .055, 10, 44).rotateX(PI / 2), new T.MeshBasicMaterial({ color: '#ffd23f' })), dot = new T.Mesh(new T.SphereGeometry(.11, 16, 10), m.material); dot.scale.y = .5; ring.add(m, dot); ring.visible = false; w.scene.add(ring);
   }
   function mover(o) { const B = new T.Box3(), q = new T.Box3(), inv = o.matrixWorld.clone().invert(), m = new T.Matrix4(); o.traverse(c => { if (!c.isMesh) return; c.geometry.computeBoundingBox(); B.union(q.copy(c.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, c.matrixWorld))); }); movers.push({ o, r: (B.max.x - B.min.x) * .46 * o.scale.x, z0: B.min.z * o.scale.x, z1: B.max.z * o.scale.x }); }
   const up = b => b.still && b.pos.y > w.H(b.x, b.z) + .8 || WALKS[name].swim && b.pos.y - .5 * b.scale > w.H(b.x, b.z) + 2.1; // in a tree, or high in the water: a child goes under it
   // everything that moves, as a rounded bar from (ax, az) to (bx, bz), r thick
-  function bars(but, plan) { const L = [], add = (x, z, yaw, z0, z1, r, b) => { const s = sin(yaw), c = cos(yaw), a = min(z0 + r, 0), e = max(z1 - r, 0); L.push({ ax: x + s * a, az: z + c * a, bx: x + s * e, bz: z + c * e, r, b, pad: b && b.scale < .7 ? BODY : SHY }); }; for (const b of api.beasts()) if (b !== but && b.shape && !up(b) && !(plan && b.guest)) add(b.x, b.z, b.yaw, b.shape.z0 * b.scale, b.shape.z1 * b.scale, b.shape.r * b.scale, b); for (const m of movers) add(m.o.position.x, m.o.position.z, m.o.rotation.y, m.z0, m.z1, m.r, null); return L; }
+  function bars(but, plan) { const L = [], add = (x, z, yaw, z0, z1, r, b) => { const s = sin(yaw), c = cos(yaw), a = min(z0 + r, 0), e = max(z1 - r, 0); L.push({ ax: x + s * a, az: z + c * a, bx: x + s * e, bz: z + c * e, r, b, pad: b && b.scale < .7 ? BODY : SHY }); }; for (const b of api.beasts()) if (b !== but && b.shape && !up(b) && !(plan && b.guest)) add(b.x, b.z, b.yaw, b.shape.z0 * b.scale, b.shape.z1 * b.scale, b.shape.r * b.scale, b); for (const m of movers) add(m.o.position.x, m.o.position.z, m.o.rotation.y, m.z0, m.z1, m.r, null); for (const [x, z, r] of w.foot?.bodies() || []) L.push({ ax: x, az: z, bx: x, bz: z, r, b: null, pad: .55 }); return L; }
   const near = (x, z, q) => { const dx = q.bx - q.ax, dz = q.bz - q.az, t = clamp(((x - q.ax) * dx + (z - q.az) * dz) / (dx * dx + dz * dz || 1)), ex = x - q.ax - dx * t, ez = z - q.az - dz * t, d = hypot(ex, ez) || .001; return { d: d - q.r, nx: ex / d, nz: ez / d }; };
   const room = (x, z) => { if (off(x, z)) return 0; const u = (x - X0) / S - .5, v = (z - Z0) / S - .5, i = floor(u), j = floor(v), a = u - i, b = v - j, k = j * NX + i; return lerp(lerp(D[k], D[k + 1], a), lerp(D[k + NX], D[k + NX + 1], a), b); };
   const free = (ax, az, bx, bz, q = BODY + .02) => { const n = ceil(hypot(bx - ax, bz - az) / .15); for (let i = 1; i <= n; i++) if (room(lerp(ax, bx, i / n), lerp(az, bz, i / n)) < q) return false; return true; };
@@ -84,12 +85,12 @@ export function walker(api) {
   W.clear = (ax, az, bx, bz) => { const n = ceil(hypot(bx - ax, bz - az) / .12); for (let i = 1; i < n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (!off(x, z) && solid[cell(x, z)]) return false; } return true; };
   W.open = (x, z) => { for (const [i, j] of [[0, 0], [.3, 0], [-.3, 0], [0, .3], [0, -.3]]) if (off(x + i, z + j) || solid[cell(x + i, z + j)]) return false; return true; }; // room for a little one
   const faces = g => { const l = hypot(g.x - me.x, g.z - me.z); for (let t = .12; t < l; t += .12) { const x = lerp(me.x, g.x, t / l), z = lerp(me.z, g.z, t / l); if (!off(x, z) && solid[cell(x, z)]) return l - t < g.thing.r + 1; } return true; }; // the first thing in front is the thing itself, not a fence or a bush
-  const closest = (x, z) => { let b = -1, bd = 1e9; for (let i = 0; i < ok.length; i++) if (ok[i]) { const d = (cx(i) - x) ** 2 + (cz(i) - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
+  const closest = (x, z, on = 0) => { let b = -1, bd = 1e9; for (let i = 0; i < ok.length; i++) if (on ? ok[i] === on : ok[i]) { const d = (cx(i) - x) ** 2 + (cz(i) - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
 
   // ---- the way there: round fences, houses, the pond and whoever stands about
-  const cost = new Float32Array(NX * NZ), back = new Int32Array(NX * NZ), extra = new Float32Array(NX * NZ);
+  let cost, back, extra;
   function plan(x, z, but, ax = me.x, az = me.z) {
-    const a = closest(ax, az), b = closest(x, z), tx = b % NX, tz = floor(b / NX), h = i => { const p = abs(i % NX - tx), q = abs(floor(i / NX) - tz); return max(p, q) + .414 * min(p, q); }; extra.fill(0); for (const q of bars(but, true)) { const R = q.r + q.pad + .12, i0 = max(1, floor((min(q.ax, q.bx) - R - X0) / S)), i1 = min(NX - 2, ceil((max(q.ax, q.bx) + R - X0) / S)), j0 = max(1, floor((min(q.az, q.bz) - R - Z0) / S)), j1 = min(NZ - 2, ceil((max(q.az, q.bz) + R - Z0) / S)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * NX + i; if (near(cx(k), cz(k), q).d < q.pad + .12) extra[k] = 14; } }
+    const a = closest(ax, az), b = closest(x, z, ok[a]), tx = b % NX, tz = floor(b / NX), h = i => { const p = abs(i % NX - tx), q = abs(floor(i / NX) - tz); return max(p, q) + .414 * min(p, q); }; extra.fill(0); for (const q of bars(but, true)) { const R = q.r + q.pad + .12, i0 = max(1, floor((min(q.ax, q.bx) - R - X0) / S)), i1 = min(NX - 2, ceil((max(q.ax, q.bx) + R - X0) / S)), j0 = max(1, floor((min(q.az, q.bz) - R - Z0) / S)), j1 = min(NZ - 2, ceil((max(q.az, q.bz) + R - Z0) / S)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * NX + i; if (near(cx(k), cz(k), q).d < q.pad + .12) extra[k] = 14; } }
     cost.fill(1e9); cost[a] = 0; back[a] = -1; const Hk = [h(a)], Hi = [a], push = (k, i) => { let c = Hk.length; Hk.push(k); Hi.push(i); while (c) { const p = (c - 1) >> 1; if (Hk[p] <= k) break; Hk[c] = Hk[p]; Hi[c] = Hi[p]; c = p; } Hk[c] = k; Hi[c] = i; }, pop = () => { const t = Hi[0], k = Hk.pop(), i = Hi.pop(), n = Hk.length; if (n) { let c = 0; for (;;) { let q = 2 * c + 1; if (q >= n) break; if (q + 1 < n && Hk[q + 1] < Hk[q]) q++; if (Hk[q] >= k) break; Hk[c] = Hk[q]; Hi[c] = Hi[q]; c = q; } Hk[c] = k; Hi[c] = i; } return t; };
     const N8 = [[-1, 1], [1, 1], [-NX, 1], [NX, 1], [-NX - 1, 1.414], [-NX + 1, 1.414], [NX - 1, 1.414], [NX + 1, 1.414]], done = new Uint8Array(NX * NZ); while (Hk.length) { const i = pop(); if (i === b) break; if (done[i]) continue; done[i] = 1; for (const [d, l] of N8) { const j = i + d; if (!ok[j] || done[j]) continue; const c = cost[i] + l * (1 + max(0, 1 - D[j]) * 1.3 + extra[j]); if (c < cost[j]) { cost[j] = c; back[j] = i; push(c + h(j), j); } } }
     if (cost[b] >= 1e9) return null; const L = []; for (let i = b; i >= 0; i = back[i]) L.push([cx(i), cz(i)]); return L.reverse();
@@ -99,20 +100,22 @@ export function walker(api) {
   // ---- where to go. kind: 'spot', 'animal', 'thing', 'train'
   function release() { const b = goal?.beast; if (b && goal.kind === 'animal' && !goal.a.trick && api.state() === 'walk') { b.held = false; b.face = null; b.timer = 1.5; } }
   // the spot to walk to: the thing itself, or for an animal in a tree a spot in front of it
-  const front = a => WALKS[name].front?.[a.id], stand = g => g.kind === 'thing' ? WALKS[name].stand?.[g.thing.id] : null, aim = g => { if (stand(g)) return stand(g); const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
-  function head(g) { release(); goal = g; g.t = 0; g.stuck = 0; g.last = [me.x, me.z]; path = plan(...aim(g), g.beast); if (!path) { release(); goal = null; ring.visible = false; return; } path.i = 0; hand = 0; ring.visible = g.kind !== 'animal'; if (ring.visible) { const e = g.kind === 'spot' && path ? path[path.length - 1] : [g.x, g.z]; if (g.kind === 'spot') { g.x = e[0]; g.z = e[1]; } ring.position.set(e[0], W.floor(e[0], e[1]) + .1 - (WALKS[name].swim || 0), e[1]); if (g.kind === 'thing') ring.visible = false; } }
+  const front = a => WALKS[name].front?.[a.id], stand = g => g.kind === 'thing' ? g.thing.stand || WALKS[name].stand?.[g.thing.id] : null, aim = g => { if (g.over) return w.foot.kerb(g.over); if (stand(g)) return stand(g); const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
+  function head(g) { release(); goal = g; g.t = 0; g.stuck = 0; g.last = [me.x, me.z]; if (w.foot) { const mine = ok[closest(me.x, me.z)]; g.over = 0; g.over = ok[closest(...aim(g))] === mine ? 0 : mine; } path = plan(...aim(g), g.beast); if (!path) { release(); goal = null; ring.visible = false; return; } path.i = 0; hand = 0; ring.visible = g.kind !== 'animal'; if (ring.visible) { const e = g.kind === 'spot' && path ? g.over ? (i => [cx(i), cz(i)])(closest(g.x, g.z, 3 - g.over)) : path[path.length - 1] : [g.x, g.z]; if (g.kind === 'spot') { g.x = e[0]; g.z = e[1]; } ring.position.set(e[0], W.floor(e[0], e[1]) + .1 - (WALKS[name].swim || 0), e[1]); if (g.kind === 'thing') ring.visible = false; } }
   W.stop = () => { release(); goal = path = null; if (ring) ring.visible = false; };
-  W.to = (x, z) => head({ kind: 'spot', x, z });
+  W.to = (x, z) => { const here = w.foot && ok[closest(me.x, me.z)]; if (here && w.foot.onCrossing(x, z)) [x, z] = w.foot.other(here); else if (here && w.road?.(x, z)) { w.foot.road(); const i = closest(x, z, here); x = cx(i); z = cz(i); } head({ kind: 'spot', x, z }); }; // in the town: a tap on the crossing means over it, a tap on the road goes only up to it
+  const cross = n => { const g = goal; stick.x = stick.y = 0; path = null; w.foot.over(n).then(there => { if (there && g && goal === g) { hand = 0; head(g); } }); };
   W.toAnimal = (a, beast = a.beast) => { if (!a.trick) { beast.stopGo?.(); beast.held = true; beast.mode = 'stand'; } head({ kind: 'animal', a, beast, x: beast.x, z: beast.z }); };
-  W.toThing = t => { const p = t.obj ? t.obj.position : t.at; head({ kind: 'thing', thing: t, x: p.x, z: p.z }); };
+  W.toThing = t => { if (t.cross) return W.to(t.at.x, t.at.z); const p = t.obj ? t.obj.position : t.at; head({ kind: 'thing', thing: t, x: p.x, z: p.z }); };
   W.way = (ax, az, x, z, but) => plan(x, z, but, ax, az); // the way for an animal
   W.toTrain = p => head({ kind: 'train', x: p.x, z: p.z });
 
   // ---- in and out
   W.ready = (world, n, geo, isl) => { if (w === world) return; name = n; study(world, geo, isl); const s = WALKS[n].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
+  const home = () => { const s = WALKS[name].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
   W.put = (x, z, yaw) => { const c = closest(x, z); Object.assign(me, { x: cx(c), z: cz(c), yaw }); };
-  W.start = (world, n, geo, isl, C) => { W.ready(world, n, geo, isl); W.on = true; goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
-  W.end = () => { W.stop(); W.on = false; stick.x = stick.y = 0; if (gate) gate.want = 0; };
+  W.start = (world, n, geo, isl, C, anew) => { /* anew: from the first spot */ W.ready(world, n, geo, isl); W.on = true; if (w.foot) { if (anew || ok[closest(me.x, me.z)] !== 1) home(); w.foot.start(W); } goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
+  W.end = () => { if (W.on) w?.foot?.end(); W.stop(); W.on = false; stick.x = stick.y = 0; if (gate) gate.want = 0; };
   W.drop = () => { W.on = false; w = goal = path = null; ring = gate = D = ok = solid = null; meshes = []; movers = []; stick.x = stick.y = 0; };
   const blend = C => { from = { ...C }; glide = 0; };
   // how close opens the four activities, and the place to stand while they are open: near where the child came from, with nothing in between
@@ -127,8 +130,8 @@ export function walker(api) {
   // ---- one moment of walking
   W.tick = dt => {
     now += dt; if (!w) return; if (gate) { const mx = gate.x + cos(gate.a) * gate.len / 2, mz = gate.z - sin(gate.a) * gate.len / 2, open = W.on && hypot(me.x - mx, me.z - mz) < 2.9 ? 1 : 0; if (open !== gate.want) { gate.want = open; if (W.on) play(open ? 'swish3' : 'snap', { vol: .4 }); } gate.k += clamp(gate.want - gate.k, -dt * 1.2, dt * 1.8); gate.o.rotation.y = gate.a + 2.92 * ease(0, 1, gate.k); }
-    if (!W.on || api.state() !== 'walk') return; const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0), sx = clamp(stick.x + kx, -1, 1), sy = clamp(stick.y + ky, -1, 1), push = hypot(sx, sy) > .12; let vx = 0, vz = 0, want = 0;
-    if (push) { if (goal) W.stop(); me.yaw -= sx * abs(sx) * 2.1 * dt; want = -sy * (sy < 0 ? pace() : pace() * .5); vx = sin(me.yaw); vz = cos(me.yaw); }
+    if (!W.on || api.state() !== 'walk') return; if (w.foot?.held) { me.dx = sin(me.yaw); me.dz = cos(me.yaw); me.step += abs(me.v) * dt; me.y += (W.floor(me.x, me.z) - me.y) * (1 - exp(-dt * 10)); return; } const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0), sx = clamp(stick.x + kx, -1, 1), sy = clamp(stick.y + ky, -1, 1), push = hypot(sx, sy) > .12; let vx = 0, vz = 0, want = 0;
+    if (push) { if (goal) W.stop(); me.yaw -= sx * abs(sx) * 2.1 * dt; want = -sy * (sy < 0 ? pace() : pace() * .5); vx = sin(me.yaw); vz = cos(me.yaw); const n = want > .5 && w.foot ? w.foot.at(me.x, me.z) : 0; kerb = n && cos(me.yaw) * (n === 1 ? -1 : 1) > .7 && me.v < 1.2 ? kerb + dt : 0; if (kerb > .35) { kerb = 0; return cross(n); } }
     else if (goal && path) {
       const g = goal; if (g.beast) { g.x = g.beast.x; g.z = g.beast.z; } else if (g.thing?.obj) { g.x = g.thing.obj.position.x; g.z = g.thing.obj.position.z; }
       if ((g.t += dt) > .8) { g.t = 0; const m = hypot(me.x - g.last[0], me.z - g.last[1]); g.last = [me.x, me.z]; g.stuck = m < .12 && abs(turn(me.yaw, g.way ?? me.yaw)) < .8 ? g.stuck + 1 : 0; path = plan(...aim(g), g.beast) || path; path.i ??= 0; }
@@ -137,6 +140,7 @@ export function walker(api) {
       const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && !stand(g) && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g); if (close) g.way = atan2(g.x - me.x, g.z - me.z); // near enough: turn to it, not along the way round it
       if (now - hand > 1.4 || !hand) me.yaw += clamp(turn(me.yaw, g.way) * (1 - exp(-dt * 4)), -2.6 * dt, 2.6 * dt);
       const there = hypot(e[0] - me.x, e[1] - me.z) < .22;
+      if (g.over) { if (there || g.stuck > 3) return cross(g.over); } else
       if (g.kind === 'animal') { if (there || g.stuck > 2) { want = 0; W.stop(); if (hypot(g.x - me.x, g.z - me.z) < reach(g.a) * 1.7) return api.meet(g.a); } }
       else if (there || close || g.stuck > 2) { if (g.kind === 'spot' || g.stuck > 2) W.stop(); else { const face = atan2(g.x - me.x, g.z - me.z); want = 0; if (abs(turn(me.yaw, face)) < .25) { W.stop(); g.kind === 'thing' ? api.fire(g.thing) : api.train(); } else me.yaw += clamp(turn(me.yaw, face), -2.4 * dt, 2.4 * dt); } }
     }
@@ -164,7 +168,7 @@ export function walker(api) {
   const ray = new T.Raycaster(), v2 = new T.Vector2(); W.pick = (nx, ny) => {
     ray.setFromCamera(v2.set(nx, ny), api.cam); const o = ray.ray.origin, r = ray.ray.direction, hit = ray.intersectObjects(meshes, true)[0], p = V(); let g = 0; for (let t = .4; t < 60; t += .2) { p.copy(o).addScaledVector(r, t); if (p.y < w.H(p.x, p.z)) { g = t; break; } } if (hit && (!g || hit.distance < g + .1)) return { far: hit.distance, at: hit.point, solid: hit.object }; if (g) return { far: g, at: p.clone() }; return null; };
   W.tapGround = (nx, ny) => { const h = W.pick(nx, ny); ray.setFromCamera(v2.set(nx, ny), api.cam); const r = ray.ray.direction, l = hypot(r.x, r.z) || 1, q = min(h ? hypot(h.at.x - me.x, h.at.z - me.z) : 7, 17); W.to(me.x + r.x / l * q, me.z + r.z / l * q); };
-  W.thing = h => { if (!h || h.solid && w.bridges?.some(b => h.solid.parent === b.o)) return null; let best = null, bd = 1e9; for (const t of w.things) { const p = t.obj ? t.obj.position : t.at, d = hypot(h.at.x - p.x, h.at.z - p.z), flat = !h.solid && t.at.y > .65, R = h.solid ? t.r * 1.2 + .5 : t.r; if (flat || d > R || d / R > bd) continue; bd = d / R; best = t; } return best; };
+  W.thing = h => { if (!h || h.solid && w.bridges?.some(b => h.solid.parent === b.o)) return null; let best = null, bd = 1e9; for (const t of w.things) { if (t.gone?.() || w.foot && t.obj) continue; const p = t.obj ? t.obj.position : t.at, d = hypot(h.at.x - p.x, h.at.z - p.z), flat = !h.solid && t.at.y > .65, R = h.solid ? t.r * 1.2 + .5 : t.r; if (flat || d > R || d / R > bd) continue; bd = d / R; best = t; } return best; };
 
   addEventListener('keydown', e => { if (e.key.length === 1) keys[e.key.toLowerCase()] = true; else keys[e.key] = true; }); addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   return W;
