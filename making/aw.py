@@ -2,7 +2,7 @@
 """Workshop for Animal Worlds. Run from making/. W = world name, A = animal name; everything about a new world is in worlds/W.json.
   setup              install tools, build the sculptors, download the voice (once, about 350 MB)
   start W            copy the template: ../W.js and worlds/W.json
-  look A[,B]         quick picture of a sculpt                        -> out/look.png
+  look A[,B] [R]     quick picture of a sculpt (R: only the head, .4) -> out/look.png
   bake W [A]         sculpt -> finished animal model (1-2 min each)   -> ../models/a/
   mouths W | A,B     every mouth shut, half and wide open               -> out/mouths.png
   people [A,B]       heads and bodies of the town's people          -> ../models/p/ (all: 2 min). Then peopletest.py
@@ -41,12 +41,12 @@ elif cmd=='start':
     if os.path.exists(f'../{w}.js'):sys.exit(f'../{w}.js already exists')
     open(f'../{w}.js','w').write(open('template/world.js').read().replace('amb_demo','amb_'+w));open(f'worlds/{w}.json','w').write(open('template/world.json').read().replace('amb_demo','amb_'+w).replace('"Demo"',f'"{w.title()}"').replace('the demo!',f'the {w}!'));print(f'made ../{w}.js and worlds/{w}.json')
 elif cmd=='look':
-    build('view');run(['./view',a[1],'420','out/look.ppm','3']);from PIL import Image;Image.open('out/look.ppm').save('out/look.png');os.remove('out/look.ppm');print('out/look.png: one column per animal; three-quarter, side and front views')
+    build('view');run(['./view',a[1],'420','out/look.ppm','3',a[2] if len(a)>2 else '0']);from PIL import Image;Image.open('out/look.ppm').save('out/look.png');os.remove('out/look.ppm');print('out/look.png: one column per animal; three-quarter, side and front views')
 elif cmd=='bake':
     build('studio');os.makedirs('rawst',exist_ok=True)
     for n,o in spec(a[1])['bake'].items():
         if len(a)<3 or n in a[2].split(','):
-            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085)),'EVEN':'1' if o.get('even') else ''}).strip().split('\n')[-2],flush=True)
+            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085)),'EVEN':'1' if o.get('even') else '','FINE':str(o.get('fine',84)),'COLOUR':str(o.get('colour',82))}).strip().split('\n')[-2],flush=True)
 elif cmd=='people':
     import re;from concurrent.futures import ThreadPoolExecutor
     build('people');os.makedirs('rawst',exist_ok=True);os.makedirs('../models/p',exist_ok=True);L=a[1].split(',') if len(a)>1 else re.findall(r'(?:HEAD|BODY)\((\w_\w+)',open('sculpt/peoplelist.h').read())

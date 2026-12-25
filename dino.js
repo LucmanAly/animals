@@ -2,12 +2,12 @@
 // No grass grows here: there was hardly any then. The time tunnel, the way in on the island, is in island/past.js.
 import * as T from 'three';
 import { U, paint, ground, many, pond, seed, r, rr, clamp, lerp, ease, wait, play } from './core.js';
-import { outdoors } from './land.js';
+import { outdoors, stand } from './land.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, exp, floor } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
 const LAKE = [2.2, -12.4, 9.6, 5.0], LEVEL = -.36, SPRING = [11.8, -9.2], NEST = [-3.3, 7.9], LOG = [9.6, 10.0];
 // the places of the dinosaurs: [x, z, how much room]. The long neck by the lake and the high trees, the others in front
-export const SPOTS = { brachio: [-11.2, -8.8, 4.4], trex: [9.8, -2.6, 3.4], trike: [-4.9, -.8, 3.0], stego: [6.2, 4.6, 2.8], ankylo: [-10.6, 5.6, 2.6] };
+export const SPOTS = { brachio: [-11.8, -8.9, 4.4], trex: [9.8, -2.6, 3.4], trike: [-4.9, -.8, 3.0], stego: [6.2, 4.6, 2.8], ankylo: [-10.6, 5.6, 2.6] };
 // giant footprints from the front to the lake, left and right in turn: [x, z, which way the toes point]
 const STEPS = [[2.3, 10.9, 3.30], [.65, 8.3, 3.20], [2.2, 5.7, 3.08], [.55, 3.1, 3.05], [1.95, .5, 3.10], [.5, -2.1, 3.22], [1.8, -4.7, 3.16]], FOOT = 1.12;
 
@@ -168,6 +168,17 @@ export async function build(ctx) {
   flyers.forEach(f => T_('dragonfly', V(0, 0, 0), .95, () => { if (now() - f.t < 4.2) return; f.t = now(); play('swish2', { vol: .5, rate: 1.4 }); bits.burst('star', 8, f.o.position.clone(), { col: ['#9fe8ff', '#ffffff', '#ffe27a'], size: .13, v: 1, s: .9, g: -.8 }); }, f.o));
   BL.forEach((o, i) => T_('firstFlowers', local(o, 0, .45, 0), 1.0, () => { last.bloom[i] = now(); play('star1', { vol: .5 }); bits.burst('drop', 10, local(o, 0, .75, 0), { col: ['#fff6ee', '#ffb8d2', '#ffe08a'], size: .10, v: 1.3, s: 1, g: -1.2, life: 1.9, jit: .4 }); }));
 
+  // ---- the dinosaurs, each with a baby
+  const mk = stand(ctx, w, H), A = {}, at = k => ({ x: SPOTS[k][0], z: SPOTS[k][1] }), off = (x, z, a, b, q) => hypot(x - a, z - b) > q;
+  // where they may go: not into the lake, the spring, the nest, the log and the thick trunks. q: how much room the body needs
+  const open = (x, z, q) => shore(x, z) > .5 + q && z < 12.2 - q && off(x, z, NEST[0], NEST[1], 1.7 + q) && off(x, z, SPRING[0], SPRING[1], 2.2 + q) && off(x, z, LOG[0], LOG[1], 1.7 + q) && TF.every(f => off(x, z, f.x, f.z, .6 + q)) && CY.every(f => off(x, z, f.x, f.z, .8 + q)) && curl.every(f => off(x, z, f.x, f.z, .5 + q)) && BL.every(o => off(x, z, o.position.x, o.position.z, .4 + q));
+  A.trex = await mk('trex', { ...at('trex'), yaw: -.75, size: 1.62, home: 1.3, baby: 'rexkid', bs: .66, bh: 1.12, ka: 1.2, kd: 1.5 });
+  A.trike = await mk('trike', { ...at('trike'), yaw: .55, size: 1.50, home: 1.2, baby: 'trikekid', bs: .64, bh: 1.08, ka: 1.5, kd: 1.5 });
+  A.brachio = await mk('brachio', { ...at('brachio'), yaw: .85, size: 2.30, home: 1.2, baby: 'brachkid', bs: .88, bh: 1.10, ka: .1, kd: 1.3 });
+  A.stego = await mk('stego', { ...at('stego'), yaw: -.65, size: 1.46, home: 1.1, baby: 'stegkid', bs: .64, bh: 1.12, ka: -.9, kd: 1.5 });
+  A.ankylo = await mk('ankylo', { ...at('ankylo'), yaw: .75, size: 1.40, home: 1.1, baby: 'ankykid', bs: .62, bh: 1.08, ka: 1.3, kd: 1.5 });
+  for (const f of Object.values(A)) { f.beast.free = (x, z) => open(x, z, f.size * .7); for (const k of f.kids) k.free = (x, z) => open(x, z, .5); }
+
   const p1 = V(0, 0, 0), HOVER = 2.6, DART = .7;
   w.tick = (dt, t) => {
     const n = w.n; { const s = t - last.smoke, k = s < 9 ? ease(0, 1.2, s) * (1 - ease(5, 9, s)) : 0; smoke.userData.u.k.value = 1 + 1.5 * k; }
@@ -181,5 +192,5 @@ export async function build(ctx) {
   };
   // where a child on foot cannot go: the lake, the hot spring, the nest, and the outside
   const edge = (x, z) => hypot(x * .85, z) > 20.5 || shore(x, z) < -.35 || hypot(x - SPRING[0], z - SPRING[1]) < 1.5 || hypot(x - NEST[0], z - NEST[1]) < 1.5;
-  return Object.assign(w, { animals: {}, H, shore, edge, soil, steps: STEPS, view: { at: V(0, 2.4, -2.6), dist: 26, tall: 34, pitch: .215, up: .06, rise: 1.8, x: [-12, 13], z: [-7, 3] }, amb: 'amb_dino', morning: 'star1' });
+  return Object.assign(w, { animals: A, H, shore, edge, soil, steps: STEPS, view: { at: V(0, 2.4, -2.6), dist: 26, tall: 34, pitch: .215, up: .06, rise: 1.8, x: [-12, 13], z: [-7, 3] }, amb: 'amb_dino', morning: 'star1' });
 }
