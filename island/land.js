@@ -93,7 +93,16 @@ function engine(geo, mat) {
   const t = { root, cars, at: 0, dir: 1, speed: 0, run: 0, puff: 0, lamp, gap: [0, 4.55, 8.35, 12.15],
     set() { t.cars.forEach((o, i) => { const a = t.at - t.dir * t.gap[i] / TRACK, bob = t.speed > .2 ? sin(t.run * 2.2 + i * 1.7) * .022 : 0; o.position.set(sin(a) * TRACK, .42 + bob, cos(a) * TRACK); o.rotation.set(0, a + PI / 2 * t.dir, bob * .35); }); },
     go(dt) { t.at += t.dir * t.speed * dt / TRACK; t.run += t.speed * dt; for (const [w, s] of W) w.rotation.x = t.run / s; t.set(); },
-    chimney(v) { return t.cars[0].localToWorld(v.set(0, 3.0, 1.62)); } }; t.set(); return t;
+    chimney(v) { return t.cars[0].localToWorld(v.set(0, 3.0, 1.62)); },
+    // an open wagon behind the engine, for an animal that goes home: see lost.js
+    flat: null, hitch(on) { if (on === !!t.flat?.parent) return; t.flat ??= flatWagon(geo, mat, W); if (on) { root.add(t.flat); cars.splice(1, 0, t.flat); t.gap.push(15.95); } else { t.flat.removeFromParent(); cars.splice(1, 1); t.gap.pop(); } t.set(); } }; t.set(); return t;
+}
+export const DECK = 1.02; // how high its floor is
+function flatWagon(geo, mat, W) {
+  const o = new T.Group(), M = c => new T.MeshStandardMaterial({ color: c, roughness: .75 }), wood = M('#d79a5c'), dark = M('#2b2f3a'), red = M('#d8322f'), cream = M('#fff1d6'), box = (w, h, d, m, x, y, z) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; o.add(q); };
+  box(1.16, .18, 3.1, dark, 0, .60, 0); box(1.84, .20, 3.3, red, 0, .82, 0); for (let i = 0; i < 9; i++) box(1.74, .08, .33, wood, 0, DECK - .04, (i - 4) * .355); box(.18, .12, .5, dark, 0, .52, 1.8);
+  for (const x of [-.86, .86]) { for (const z of [-1.56, 0, 1.56]) box(.09, .46, .09, cream, x, 1.2, z); box(.07, .07, 3.2, cream, x, 1.40, 0); } for (const z of [-1.56, 1.56]) box(1.7, .07, .07, cream, 0, 1.40, z);
+  for (const [x, z] of [[.62, -.95], [-.62, -.95], [.62, .95], [-.62, .95]]) { const w = new T.Mesh(geo.iWheel, mat); w.position.set(x, .36, z); w.scale.setScalar(.36); w.castShadow = true; o.add(w); W.push([w, .36]); } return o;
 }
 
 // ---------- a wooden bridge, for a place that a river cuts in two. from, to: the two ends (x, z); half: half as wide as the deck; rise: how much it bends up

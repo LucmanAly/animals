@@ -171,8 +171,8 @@ export async function model(id) { return packs[id] ||= (async () => { const [, g
 export async function forget(but = []) { for (const k in packs) { if (but.includes(k)) continue; const p = await packs[k].catch(() => 0); delete packs[k]; for (const t of p?.mat || []) { t.dispose(); t.source.data = null; } } }
 export let SIZE = {}; export const sizes = s => { SIZE = s; };
 export class Beast {
-  // o: size, head (babies have bigger heads), baby
-  static async make(id, o = {}) { const p = await model(id), b = new Beast(); b.id = id; b.o = o; b.scale = o.size || 1; const scene = await parse(p.glb); b.root = new T.Group(); b.body = new T.Group(); b.root.add(b.body); b.body.add(scene); b.b = {}; b.mat = studio(...p.mat); b.sea = !!SWIM[id];
+  // o: size, head (babies have bigger heads), baby, file (another model of the same animal)
+  static async make(id, o = {}) { const p = await model(o.file || id), b = new Beast(); b.id = id; b.o = o; b.scale = o.size || 1; const scene = await parse(p.glb); b.root = new T.Group(); b.body = new T.Group(); b.root.add(b.body); b.body.add(scene); b.b = {}; b.mat = studio(...p.mat); b.sea = !!SWIM[id];
     scene.traverse(n => { n.frustumCulled = false; if (n.isSkinnedMesh) { n.material = b.mat; n.castShadow = n.receiveShadow = true; b.mesh = n; } if (n.isBone) { b.b[n.name] = n; n.userData.y = n.position.y; n.userData.p = n.position.clone(); } });
     const L = EYES[id]; b.eyes = []; scene.updateMatrixWorld(true); for (const s of [1, -1]) { const e = eye(id), w = new T.Vector3(), bn = b.b[L.bone || 'head']; bn.getWorldPosition(w); e.position.set(L.at[0] * s - w.x, L.at[1] - w.y, L.at[2] - w.z); e.rotation.y = (L.turn || 0) * s; e.traverse(m => { m.frustumCulled = false; }); bn.add(e); b.eyes.push(e.userData); }
     if (o.head && b.b.head) b.b.head.scale.setScalar(o.head); if (b.sea) { b.mid = MID[id] || 0; scene.position.y = -b.mid; }

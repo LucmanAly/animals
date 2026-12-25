@@ -47,8 +47,8 @@ function distances(taken) {
 // api: what walk.js needs from main.js { cam, state(), meet(animal), fire(thing), train(), distance(animal) }
 export function walker(api) {
   const me = { x: 0, z: 0, yaw: PI, pitch: -.05, v: 0, y: 0, step: 0 }, stick = { x: 0, y: 0 }, keys = {}; let w = null, name = '', D = null, solid = null, ok = null, movers = [], gate = null, meshes = [], ring = null, goal = null, path = null, hand = 0, glide = 1, from = null, now = 0, rest = new Map();
-  const pace = () => WALKS[name].speed || SPEED, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const W = { on: false, base: 0, me, stick, can: n => !!WALKS[n], get goal() { return goal; }, get path() { return path; }, get map() { return { D, ok, solid }; }, get gate() { return gate; } };
+  const pace = () => W.slow > 1 ? W.slow : WALKS[name].speed || SPEED, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const W = { on: false, base: 0, slow: 1, /* slow: above 1, steps a second beside an animal that comes along, see lost.js */ me, stick, can: n => !!WALKS[n], get goal() { return goal; }, get path() { return path; }, get map() { return { D, ok, solid }; }, get gate() { return gate; } };
 
   // what is under the feet: the ground, the top of the water, or a bridge
   const onBridge = (x, z, side = 0) => { for (const b of w.bridges || []) { const [d, a] = b.at(x, z); if (d > -.1 && d < b.len + .1 && abs(a) < b.half + side) return b.y(d); } return null; };
@@ -88,8 +88,8 @@ export function walker(api) {
 
   // ---- the way there: round fences, houses, the pond and whoever stands about
   const cost = new Float32Array(NX * NZ), back = new Int32Array(NX * NZ), extra = new Float32Array(NX * NZ);
-  function plan(x, z, but) {
-    const a = closest(me.x, me.z), b = closest(x, z), tx = b % NX, tz = floor(b / NX), h = i => { const p = abs(i % NX - tx), q = abs(floor(i / NX) - tz); return max(p, q) + .414 * min(p, q); }; extra.fill(0); for (const q of bars(but)) { const R = q.r + q.pad + .12, i0 = max(1, floor((min(q.ax, q.bx) - R - X0) / S)), i1 = min(NX - 2, ceil((max(q.ax, q.bx) + R - X0) / S)), j0 = max(1, floor((min(q.az, q.bz) - R - Z0) / S)), j1 = min(NZ - 2, ceil((max(q.az, q.bz) + R - Z0) / S)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * NX + i; if (near(cx(k), cz(k), q).d < q.pad + .12) extra[k] = 14; } }
+  function plan(x, z, but, ax = me.x, az = me.z) {
+    const a = closest(ax, az), b = closest(x, z), tx = b % NX, tz = floor(b / NX), h = i => { const p = abs(i % NX - tx), q = abs(floor(i / NX) - tz); return max(p, q) + .414 * min(p, q); }; extra.fill(0); for (const q of bars(but)) { const R = q.r + q.pad + .12, i0 = max(1, floor((min(q.ax, q.bx) - R - X0) / S)), i1 = min(NX - 2, ceil((max(q.ax, q.bx) + R - X0) / S)), j0 = max(1, floor((min(q.az, q.bz) - R - Z0) / S)), j1 = min(NZ - 2, ceil((max(q.az, q.bz) + R - Z0) / S)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * NX + i; if (near(cx(k), cz(k), q).d < q.pad + .12) extra[k] = 14; } }
     cost.fill(1e9); cost[a] = 0; back[a] = -1; const Hk = [h(a)], Hi = [a], push = (k, i) => { let c = Hk.length; Hk.push(k); Hi.push(i); while (c) { const p = (c - 1) >> 1; if (Hk[p] <= k) break; Hk[c] = Hk[p]; Hi[c] = Hi[p]; c = p; } Hk[c] = k; Hi[c] = i; }, pop = () => { const t = Hi[0], k = Hk.pop(), i = Hi.pop(), n = Hk.length; if (n) { let c = 0; for (;;) { let q = 2 * c + 1; if (q >= n) break; if (q + 1 < n && Hk[q + 1] < Hk[q]) q++; if (Hk[q] >= k) break; Hk[c] = Hk[q]; Hi[c] = Hi[q]; c = q; } Hk[c] = k; Hi[c] = i; } return t; };
     const N8 = [[-1, 1], [1, 1], [-NX, 1], [NX, 1], [-NX - 1, 1.414], [-NX + 1, 1.414], [NX - 1, 1.414], [NX + 1, 1.414]], done = new Uint8Array(NX * NZ); while (Hk.length) { const i = pop(); if (i === b) break; if (done[i]) continue; done[i] = 1; for (const [d, l] of N8) { const j = i + d; if (!ok[j] || done[j]) continue; const c = cost[i] + l * (1 + max(0, 1 - D[j]) * 1.3 + extra[j]); if (c < cost[j]) { cost[j] = c; back[j] = i; push(c + h(j), j); } } }
     if (cost[b] >= 1e9) return null; const L = []; for (let i = b; i >= 0; i = back[i]) L.push([cx(i), cz(i)]); return L.reverse();
@@ -105,10 +105,13 @@ export function walker(api) {
   W.to = (x, z) => head({ kind: 'spot', x, z });
   W.toAnimal = (a, beast = a.beast) => { if (!a.trick) { beast.stopGo?.(); beast.held = true; beast.mode = 'stand'; } head({ kind: 'animal', a, beast, x: beast.x, z: beast.z }); };
   W.toThing = t => { const p = t.obj ? t.obj.position : t.at; head({ kind: 'thing', thing: t, x: p.x, z: p.z }); };
+  W.way = (ax, az, x, z, but) => plan(x, z, but, ax, az); // the way for an animal
   W.toTrain = p => head({ kind: 'train', x: p.x, z: p.z });
 
   // ---- in and out
-  W.start = (world, n, geo, isl, C) => { if (w !== world) { name = n; study(world, geo, isl); const s = WALKS[n].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); } W.on = true; goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
+  W.ready = (world, n, geo, isl) => { if (w === world) return; name = n; study(world, geo, isl); const s = WALKS[n].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
+  W.put = (x, z, yaw) => { const c = closest(x, z); Object.assign(me, { x: cx(c), z: cz(c), yaw }); };
+  W.start = (world, n, geo, isl, C) => { W.ready(world, n, geo, isl); W.on = true; goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
   W.end = () => { W.stop(); W.on = false; stick.x = stick.y = 0; if (gate) gate.want = 0; };
   W.drop = () => { W.on = false; w = goal = path = null; ring = gate = D = ok = solid = null; meshes = []; movers = []; stick.x = stick.y = 0; };
   const blend = C => { from = { ...C }; glide = 0; };
@@ -150,7 +153,7 @@ export function walker(api) {
   function greet(push) {
     for (const [a, t] of rest) if (WALKS[name].swim ? now - t > 8 : now - t > 5 || hypot(a.beast.x - me.x, a.beast.z - me.z) > reach(a) + 1) rest.delete(a); /* swimmers come and go by themselves: one that was just met does not open again at once */ if (goal?.kind === 'animal') { const b = goal.beast, d = hypot(b.x - me.x, b.z - me.z); if (d < 9 && !goal.a.trick) b.face = atan2(me.x - b.x, me.z - b.z); }
     let best = null, bd = 1e9; const L = []; for (const id in w.animals) { const a = w.animals[id]; L.push([a, a.beast, reach(a)]); for (const k of a.kids) L.push([a, k, a.beast.spot ? 2.5 : 1.0 + 1.2 * k.scale]); if (a.mum) L.push([a, a.mum, reach(a)]); } for (const b of w.extras) if (w.animals[b.id]) L.push([w.animals[b.id], b, reach(w.animals[b.id])]);
-    for (const [a, b, r] of L) { const d = hypot(b.x - me.x, b.z - me.z), mine = goal?.kind === 'animal' && goal.beast === b; if (d > r || d > bd || !(b.spot === undefined && a.beast.spot && b.pos.y > me.y + 1.2) && !W.clear(me.x, me.z, b.x, b.z)) continue; if (a.beast.spot && !mine && b.pos.y > me.y + (WALKS[name].swim ? 5.5 : 4)) continue; /* a nest on a ledge can be seen from below; a bird high in the sky is not met by walking under it */ const f = front(a); if (f != null && abs(turn(f, atan2(me.x - b.x, me.z - b.z))) > (mine ? .6 : 1.2)) continue; if (!mine) { if (goal && (goal.kind !== 'spot' || hypot(goal.x - b.x, goal.z - b.z) > r)) continue; if (rest.has(a) || !push && !goal || push && (me.v < .4 || d > r * .88)) continue; if (abs(turn(me.yaw, atan2(b.x - me.x, b.z - me.z))) > .6) continue; } best = a; bd = d; if (mine) break; }
+    for (const [a, b, r] of L) { if (b.guest) continue; /* it walks with the child */ const d = hypot(b.x - me.x, b.z - me.z), mine = goal?.kind === 'animal' && goal.beast === b; if (d > r || d > bd || !(b.spot === undefined && a.beast.spot && b.pos.y > me.y + 1.2) && !W.clear(me.x, me.z, b.x, b.z)) continue; if (a.beast.spot && !mine && b.pos.y > me.y + (WALKS[name].swim ? 5.5 : 4)) continue; /* a nest on a ledge can be seen from below; a bird high in the sky is not met by walking under it */ const f = front(a); if (f != null && abs(turn(f, atan2(me.x - b.x, me.z - b.z))) > (mine ? .6 : 1.2)) continue; if (!mine) { if (goal && (goal.kind !== 'spot' || hypot(goal.x - b.x, goal.z - b.z) > r)) continue; if (rest.has(a) || !push && !goal || push && (me.v < .4 || d > r * .88)) continue; if (abs(turn(me.yaw, atan2(b.x - me.x, b.z - me.z))) > .6) continue; } best = a; bd = d; if (mine) break; }
     if (best) { const b = goal?.beast; if (b && b !== best.beast) { b.held = false; b.face = null; } goal = path = null; stick.x = stick.y = 0; me.v = 0; api.meet(best); }
   }
 
