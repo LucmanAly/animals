@@ -40,7 +40,7 @@ Limits for a place: under 1.1 million triangles, about 100 to 115 MB of picture 
 23 models got a new mouth. Measured triangles: jungle 1,056,272, farm 976,592, savanna 905,883, ice 610,359.
 Not checked: a real iPhone.
 
-## Step B, set-up and feeding (24 December 2026, game commit f81c33c, tag check-1)
+## Step B, set-up and feeding (24 December 2026, game commit f81c33c, check point 1)
 **Done**
 - `feed.js` is the feeding for the game and the island: food goes to whoever it is dropped on or whoever is tapped, parent or baby (the lioness too). The nearest one opens its mouth and looks. Own bite size and own hearts, the food comes back, the hand points at somebody still hungry, a small happy moment when all are full. One fed counts as done. Home, or another button, stops it at any time.
 - Hen and chicks peck from the bowl. Every animal has an owner for its jaw, so two animals never wait on the same one.
@@ -54,6 +54,7 @@ Not checked: a real iPhone.
 - To load, not compressed: farm 7.8 MB, sea 10.7, savanna 6.4, jungle 6.4, ice 6.1, air 4.7. Farm and sea were over 7 MB before this step.
 
 **Not finished or not checked**
+- The tag `check-1` is not on GitHub: the workspace may push branches but was refused (403) for tags. Check point 1 is the commit named "Check point 1" on `next`.
 - A real iPhone. How easy it is for a small child is a guess.
 - Whale, octopus and turtle have no jaw bone: they turn to the food, but the mouth stays shut.
 - On foot the baby sloth is partly behind its mother's arm from some sides. It can still be fed.
