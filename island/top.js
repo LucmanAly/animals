@@ -70,7 +70,7 @@ export async function build(ctx, isl) {
   scene.add(ground(H, tint, SIZE, 180, .8));
 
   // ---- the island far below, with everything on it
-  isl.root.scale.setScalar(K); isl.root.position.set(0, -UP, -BACK); isl.root.rotation.y = 0; isl.root.updateMatrixWorld(true); isl.sink(true); isl.land.visible = isl.town.visible = true; for (const f of [...isl.far, ...isl.wild]) f.visible = true; scene.add(isl.root);
+  isl.root.scale.setScalar(K); isl.root.position.set(0, -UP, -BACK); isl.root.rotation.y = 0; isl.root.updateMatrixWorld(true); isl.sink(true); isl.land.visible = isl.town.visible = isl.bay.visible = true; for (const f of [...isl.far, ...isl.wild]) f.visible = true; scene.add(isl.root);
   isl.water.material.uniforms.haze.value.copy(scene.fog.color).convertLinearToSRGB(); isl.water.material.uniforms.far.value.set(180, 640);
 
   // ---- rocks: large ones with snow at the back and the sides, small ones with moss in front, so that nobody comes near the edge

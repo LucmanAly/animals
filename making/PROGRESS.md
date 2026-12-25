@@ -30,7 +30,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | S1 | Beach scenery | done |
 | S2 | Beach animals and babies | done |
 | S3 | Beach sounds, food, activities | done |
-| S4 | Beach: train, walking, night, full check | check point 5 |
+| S4 | Beach: train, walking, night, full check | done, check point 5 |
 | D1 | Dinosaur land and the way in | |
 | D2 | Five dinosaurs and babies | |
 | D3 | Dinosaur sounds, food, activities | |
@@ -712,3 +712,31 @@ Not checked: a real iPhone.
 **For later steps**
 - S4: about 1.2 MB is left to load. On foot, look at the sea lion's round, the pelican at the jetty and the empty shell (it is no obstacle for a child). Run `feedtest.py beach foot` both ways up.
 - S4: bedtime lines for the beach (`bed-beach.json`), see step L2.
+
+## Step S4, the beach joins the island (25 December 2026, game commit a1188d0). Check point 5
+**Done**
+- The beach is open: on the map, at the train stops, by balloon, by submarine, on foot and at bedtime.
+- On the map the beach is now sand, a bay and a lighthouse instead of a green field. New start picture, new button picture (`pic/beach.webp`).
+- On foot: new settings `side` and a third number in `stand` (see `ISLAND.md`). The two crabs can be met with the joystick; before, the child pushed them ahead for ever. The crab runs across the picture and turns its face to the child first.
+- Bedtime: all ten animals yawn and sleep, the grown flamingos on one leg, with new spoken lines.
+- Mended from S3: the bigger wave after a tap on the sea never came. Mended on all places: the name label lay over the pictures of the train stops.
+
+**Measured** (in a computer browser of phone size, 390x844 and 844x390)
+- Most triangles at the beach: 685,923 upright on foot, 825,878 sideways on foot, 824,710 at bedtime. Rides with the beach at one end: at most 1,080,676 (beach to jungle). Limit 1,100,000.
+- To load on the island: 6.3 MB (6,424 KB, about 20 pictures made by the page itself counted too), bedtime 0.1 MB more. Pictures on the map 7 before and 7 after every visit. Picture memory about 81 MB as counted in S2; nothing lasting was added, not counted again.
+- Feeding: every parent and baby by tap and by drag; from above, on foot and in the main game, both ways up. No errors.
+- On foot, day and night: all five families by tap and by joystick, all activities, 30 of 30 things, the train. Two random walks of 6,000 moments: never in anything solid, in an animal or in deep water.
+- Bedtime 11 rounds (above, foot, map, busy with an animal, feeding, phone put down, day and night): all asleep, no errors.
+- Rides from jungle, ice, farm and town, balloon and submarine, day and night: no errors.
+- Older places: farm, desert, savanna, jungle and ice on foot, each one way up; the town's running day; all eight worlds of the main game open. No errors, except the one below.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the waves, the sea lion, the flamingo and the new lines of S1 to S4.
+- Town: in 2 of 13 test days the grandma was on the crossing for about 6 seconds while the cars had green. No car touched her and the child was not on the road. Not seen in 14 test days of the version before; no line of the town was changed in this step. Cause not found.
+- When the submarine dives at the beach there is a wall of sand to be seen for a moment, half hidden by bubbles, as in the desert.
+
+**For later steps**
+- D1: the way in must not add triangles beside the jungle (about 20,000 are left on the ride, 8,000 at bedtime).
+- D4: bedtime lines, `REST` and the walking line in `walk.js`, as here. Look again at the grandma on the crossing.
+- Idea, not in the queue: a lost guest at the beach (`GUESTS` in `lost.js`).

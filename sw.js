@@ -1,7 +1,7 @@
 // Made by make-offline.mjs. Do not edit by hand.
 const CACHE = 'animal-worlds', FILES = {
  "air.js": "d78351e463",
- "beach.js": "3e5aaf3fd0",
+ "beach.js": "3c0b44bfcf",
  "core.js": "acc68498ac",
  "data.json": "5acd90c48d",
  "desert.js": "498c6b6ec1",
@@ -178,6 +178,7 @@ const CACHE = 'animal-worlds', FILES = {
  "pic/b-walrus.webp": "b9b9ff0a17",
  "pic/b-whale.webp": "57e7a866a5",
  "pic/b-zebra.webp": "f31f292d16",
+ "pic/beach.webp": "06b8f9fcb9",
  "pic/desert.webp": "bbe13c8fd3",
  "pic/f-bat.webp": "3acd803f90",
  "pic/f-bear.webp": "5f04b50009",

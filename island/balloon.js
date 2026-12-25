@@ -22,7 +22,7 @@ export function balloon() {
 
 // ---------- the ways. Each: d seconds, at(u, v) where the basket is, yaw(u), pitch(u) where the child looks, lean(u) how far it leans over the edge
 // Where the balloon comes down in a place: beside the railway, on free ground
-const FREE = { farm: [3.6, 13], desert: [3.6, 13], savanna: [3.6, 13], jungle: [-2, 13], ice: [3.6, 13], town: [-6, 21.2] }, seaward = PI;
+const FREE = { farm: [3.6, 13], desert: [3.6, 13], savanna: [3.6, 13], jungle: [-2, 13], beach: [3.6, 13], ice: [3.6, 13], town: [-6, 21.2] }, seaward = PI;
 export const comes = (n, w) => { const [x, z] = FREE[n], y = w.H(x, z) + .1; return { d: 3.6, watch: true, at: (u, v) => v.set(x + 1.2 * (1 - u), y + 21 * (1 - ease(0, 1, u) * .5 - u * .5), z) }; };
 export const waits = (n, w) => { const [x, z] = FREE[n], y = w.H(x, z) + .1; return { d: 2.5, at: (u, v) => v.set(x, y, z), yaw: () => seaward, pitch: () => -.04, lean: () => 0 }; };
 export const rises = (n, w) => { const [x, z] = FREE[n], y = w.H(x, z) + .1; return { d: 9.5, at: (u, v) => v.set(x, y + 27 * u ** 1.7, z + 2.5 * u), yaw: () => seaward, pitch: u => lerp(-.04, -.58, ease(.12, .6, u)), lean: u => ease(.08, .5, u) }; };

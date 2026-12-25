@@ -216,8 +216,8 @@ export async function build(ctx) {
   };
   // the crab runs to one side and to the other. The small one does the same
   A.redcrab.special = async b => {
-    const f = b.face, o = [b.x, b.z], k = A.redcrab.kids[0], c = [k.x, k.z], dash = async (x, sp) => { play('tick', { vol: .5, rate: 1.5 }); await Promise.all([b.go(x, o[1], sp), wait(180).then(() => k.go(x + (c[0] - o[0]), c[1], sp * .95))]); for (const q of [b, k]) q.snap = 1; play('snap', { vol: .5, rate: 1.2 }); await wait(260); play('snap', { vol: .5, rate: 1.35 }); await wait(420); for (const q of [b, k]) q.snap = 0; };
-    b.face = null; k.stopGo?.(); k.held = true; await dash(o[0] - 1.4, 2.6); await dash(o[0] + 1.9, 2.8); await dash(o[0], 2.6); k.held = false; b.face = f; await wait(300);
+    const f = b.face, o = [b.x, b.z], k = A.redcrab.kids[0], c = [k.x, k.z], y = ctx.walking?.() ? ctx.camYaw() : 0, ux = cos(y), uz = -sin(y) /* across the picture, so that one sees their faces */, dash = async (s, sp) => { play('tick', { vol: .5, rate: 1.5 }); await Promise.all([b.go(o[0] + ux * s, o[1] + uz * s, sp), wait(180).then(() => k.go(c[0] + ux * s, c[1] + uz * s, sp * .95))]); for (const q of [b, k]) q.snap = 1; play('snap', { vol: .5, rate: 1.2 }); await wait(260); play('snap', { vol: .5, rate: 1.35 }); await wait(420); for (const q of [b, k]) q.snap = 0; };
+    k.stopGo?.(); k.held = true; b.face = k.face = y; await wait(700); b.face = k.face = null; await dash(-1.4, 2.6); await dash(1.9, 2.8); await dash(0, 2.6); k.held = false; b.face = f; await wait(300);
   };
   // the hermit crab leaves its shell, runs over to the larger one and slips in backwards
   A.hermit.special = async b => {
@@ -233,7 +233,8 @@ export async function build(ctx) {
   // height of something that falls from h and jumps up again, each time lower: [height, how many times it has touched the ground]
   const jumps = (h, s, k) => { let t = sqrt(2 * h / G); if (s < t) return [h - G * s * s / 2, 0]; s -= t; let v = G * t * k; for (let i = 1; i < 6; i++) { const d = 2 * v / G; if (s < d) return [v * s - G * s * s / 2, i]; s -= d; v *= k; } return [0, 6]; };
   let wave = 0; w.tick = (dt, t) => {
-    const n = w.n; for (const f of soft) f(dt); if (settle && settle < 12) { settle += dt; const u = ease(1, 11, settle); A.hermit.beast.shell.scale.setScalar(A.hermit.beast.shell.userData.k = lerp(1.24, 1, u)); spare.userData.k = lerp(1, 1.24, u); lay(spare, lot); } // the crab grows into its new shell, and the old one waits as the larger one { const s = t - last.wave; wu.big.value = s < 6 ? ease(0, 1, s) * (1 - ease(3, 6, s)) : 0; }
+    const n = w.n; for (const f of soft) f(dt); if (settle && settle < 12) { settle += dt; const u = ease(1, 11, settle); A.hermit.beast.shell.scale.setScalar(A.hermit.beast.shell.userData.k = lerp(1.24, 1, u)); spare.userData.k = lerp(1, 1.24, u); lay(spare, lot); } // the crab grows into its new shell, and the old one waits as the larger one
+    { const s = t - last.wave; wu.big.value = s < 6 ? ease(0, 1, s) * (1 - ease(3, 6, s)) : 0; }
     { const s = t - last.lamp, k = max(ease(.3, .8, n), s < 7 ? .55 * ease(0, .5, s) * (1 - ease(5, 7, s)) : 0); lamp.visible = k > .01; lamp.rotation.y += dt * (s < 5 ? 1.5 : .45); for (const b of lamp.children) b.userData.k.value = k; glowL.intensity = n * 14; glowJ.intensity = n * 11 * (.95 + .05 * sin(t * 3)); }
     { const s = t - last.pool, k = s < 5 ? ease(0, .5, s) * (1 - ease(2.4, 4.6, s)) : 0; anem.forEach((o, i) => { const q = o.userData.s, b = .04 * sin(t * 1.3 + i * 2); o.scale.set(q * (1 - .52 * k + b), q * (1 - .35 * k - b * .5), q * (1 - .52 * k + b)); o.rotation.z = .07 * sin(t * .9 + i); }); }
     { const s = t - last.flag, v = s < 4 ? 1 + 1.6 * (1 - ease(2, 4, s)) : 1; wave += dt * 5 * v; for (let i = 0; i < flagAt.count; i++) { const x = flag0[i * 3]; flagAt.setZ(i, sin(x * 9 - wave) * .10 * x * 1.4 * (.7 + .3 * v)); } flagAt.needsUpdate = true; flag.rotation.y = -.35 + .12 * sin(t * .7); }
