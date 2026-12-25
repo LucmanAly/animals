@@ -794,3 +794,33 @@ Not checked: a real iPhone.
 - D2: the sculpts are in `making/sculpt/env4.h`. `aw.py test dino` needs at least one animal.
 - D3: "Nobody knows how it sounded" fits the `cry` lines; the land's own sounds are `amb_dino` and `geyser`.
 - D4: this worked for walking: `dino: { start: [3.6, 13, PI], soft: [] }`. The land across the railway is rather empty when one stands with the back to the lake. New start picture, new button picture with a dinosaur, bedtime. The balloon and the submarine never come here, so no line in `FREE`.
+
+## Step D2, five dinosaurs and their babies (25 December 2026, game commit b74a288)
+**Done**
+- T. rex with tiny arms, triceratops with three horns, brachiosaurus with a neck up into the conifers, stegosaurus with plates in two rows, ankylosaurus with a club tail. Each has a baby. All ten are sculpted for this game, no bought or copied model.
+- All ten mouths come from `mouth.h`. The T. rex has lips over its teeth, as researchers now think, so nothing sharp shows when its mouth is shut.
+- They live on their `SPOTS`, walk about, graze and look round. The babies stay with their parents. Nobody goes into the lake, the spring, the nest or the log.
+- Bedtime works in dinosaur land: T. rex and brachiosaurus sleep standing, the others lie down.
+- In the island a tap on a dinosaur makes it hop for joy until it has its words (D3).
+
+**Measured** (in a computer browser of phone size)
+- Ordinary view: 785,666 triangles upright, 872,081 sideways. Island 849,437, bedtime 863,045, close views 743,807 to 812,963. Train ride there from the farm 901,360, from the map 968,025. The ride to the jungle stays the highest number (1,082,850 seen today, limit 1.1 million).
+- To load: 5.6 MB, 3.6 MB of it the ten dinosaurs. Pictures in memory: about 78 MB, calculated from their sizes.
+- Every model looked at from three sides and from behind, standing, walking and eating; mouths shut, half and wide open; day and night, 390x844 and 844x390; and from the eye height of a child on the ground.
+- 9,000 steps of walking about (7.5 minutes): nobody in the water, the nest or the log, nobody inside another.
+- Bedtime both ways up to the end. All ten places of the island and eight worlds of the main game open, no errors.
+
+**Guesses**
+- All colours and patterns: nobody knows them for these animals. Baby stegosaurus plates: nothing found, so small ones.
+- They are friendly by looks; whether a child finds one frightening only a child can say.
+- Sizes are true in their order, not to scale: the brachiosaurus would be far larger.
+
+**Not finished or not checked**
+- A real iPhone.
+- Sounds, food, activities, names and the two round pictures per dinosaur (D3). Without the pictures there are messages about missing files (404), and `sound/bed-dino.json` is missing at bedtime (D4).
+- Upright one sees only the triceratops and part of the stegosaurus at first; the others after a wipe to the side, as in the other places.
+- The baby T. rex has a faint light line along its lip.
+
+**For later steps**
+- D3: fill `animals` in `making/worlds/dino.json` with `trex`, `trike`, `brachio`, `stego`, `ankylo`. `b.wag` swings the club, `Q.neck` lowers the long neck. About 1.4 MB are left for sounds, food and pictures. Do not use `p.sit` for the brachiosaurus.
+- D4: lines for `bed-dino.json`, walking, new pictures as noted in D1.
