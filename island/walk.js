@@ -13,9 +13,12 @@ export const EYE = 1.2, BODY = .42, SHY = .85, SPEED = 3.1, LENS = { tall: 66, w
 // The places that can be walked. start: x, z and which way to look. soft: plants to walk through.
 // holes: x, z and size of a hole in the ground. reach: from how far an animal can be met that a child cannot get close to (it stands in water)
 // front: an animal in a tree is only met from this side (0 = from the sea side), where nothing hides it
+// sight: spots that should be in view too while the activities are open (the ostrich runs a round there, and palms stand near)
+// stand: where to stand for a thing that is only nice from one side (the tent is open in front)
 // gate: opens by itself. swing: doors that move, and the angles they pass; the child stays clear of all of them
 export const WALKS = {
   farm: { start: [1.2, 12.2, PI + .12], soft: ['reed', 'lily0', 'lily1', 'cabbage', 'carrot'], gate: 'gate', swing: { barndoor: [.18, .7, 1.2, 1.9] } },
+  desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'], sight: { ostrich: [[12.4, -4.6], [10.9, -7.6], [13.9, -7.6], [12.4, -10.6]] }, stand: { tent: [-8.9, 3.0] } },
   savanna: { start: [-2.5, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1'], reach: { hippo: 5 } },
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] }
@@ -93,7 +96,7 @@ export function walker(api) {
   // ---- where to go. kind: 'spot', 'animal', 'thing', 'train'
   function release() { const b = goal?.beast; if (b && goal.kind === 'animal' && !goal.a.trick && api.state() === 'walk') { b.held = false; b.face = null; b.timer = 1.5; } }
   // the spot to walk to: the thing itself, or for an animal in a tree a spot in front of it
-  const front = a => WALKS[name].front?.[a.id], aim = g => { const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
+  const front = a => WALKS[name].front?.[a.id], stand = g => g.kind === 'thing' ? WALKS[name].stand?.[g.thing.id] : null, aim = g => { if (stand(g)) return stand(g); const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
   function head(g) { release(); goal = g; g.t = 0; g.stuck = 0; g.last = [me.x, me.z]; path = plan(...aim(g), g.beast); if (!path) { release(); goal = null; ring.visible = false; return; } path.i = 0; hand = 0; ring.visible = g.kind !== 'animal'; if (ring.visible) { const e = g.kind === 'spot' && path ? path[path.length - 1] : [g.x, g.z]; if (g.kind === 'spot') { g.x = e[0]; g.z = e[1]; } ring.position.set(e[0], W.floor(e[0], e[1]) + .1, e[1]); if (g.kind === 'thing') ring.visible = false; } }
   W.stop = () => { release(); goal = path = null; if (ring) ring.visible = false; };
   W.to = (x, z) => head({ kind: 'spot', x, z });
@@ -108,7 +111,7 @@ export function walker(api) {
   const blend = C => { from = { ...C }; glide = 0; };
   // how close opens the four activities, and the place to stand while they are open: near where the child came from, with nothing in between
   const reach = a => WALKS[name].reach?.[a.id] ?? clamp(api.distance(a) * .66, 1.25, 4.2);
-  W.spot = (a, d = api.distance(a)) => { const b = a.beast, f = front(a); let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0); if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
+  W.spot = (a, d = api.distance(a)) => { const b = a.beast, f = front(a), see = WALKS[name].sight?.[a.id] || []; let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0) + .9 * see.filter(q => !W.clear(x, z, ...q)).length; if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
   // how far to look up: only for the ones in a tree
   const tilt = a => { const b = a.beast; return up(b) ? clamp(atan2(b.pos.y + a.look[0] * b.scale - me.y - EYE, hypot(b.x - me.x, b.z - me.z)), -.05, .6) : -.05; };
   // after the activities the child stands where the picture was taken from
@@ -125,8 +128,9 @@ export function walker(api) {
       if ((g.t += dt) > .8) { g.t = 0; const m = hypot(me.x - g.last[0], me.z - g.last[1]); g.last = [me.x, me.z]; g.stuck = m < .12 && abs(turn(me.yaw, g.way ?? me.yaw)) < .8 ? g.stuck + 1 : 0; path = plan(...aim(g), g.beast) || path; path.i ??= 0; }
       let i = path.i; while (i < path.length - 1 && hypot(path[i][0] - me.x, path[i][1] - me.z) < .35) i++; for (let j = min(path.length - 1, i + 24); j > i; j--) if (free(me.x, me.z, ...path[j]) && open(...path[j])) { i = j; break; } path.i = i;
       const e = path[path.length - 1], left = length(), dx = path[i][0] - me.x, dz = path[i][1] - me.z, d = hypot(dx, dz) || 1; g.way = left > .5 ? atan2(dx, dz) : g.kind === 'spot' ? me.yaw : atan2(g.x - me.x, g.z - me.z); vx = dx / d; vz = dz / d; want = min(SPEED, .5 + left * 2.2) * (abs(turn(me.yaw, g.way)) > 1 ? .3 : 1);
+      const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && !stand(g) && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g); if (close) g.way = atan2(g.x - me.x, g.z - me.z); // near enough: turn to it, not along the way round it
       if (now - hand > 1.4 || !hand) me.yaw += clamp(turn(me.yaw, g.way) * (1 - exp(-dt * 4)), -2.6 * dt, 2.6 * dt);
-      const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g), there = hypot(e[0] - me.x, e[1] - me.z) < .22;
+      const there = hypot(e[0] - me.x, e[1] - me.z) < .22;
       if (g.kind === 'animal') { if (there || g.stuck > 2) { want = 0; W.stop(); if (hypot(g.x - me.x, g.z - me.z) < reach(g.a) * 1.7) return api.meet(g.a); } }
       else if (there || close || g.stuck > 2) { if (g.kind === 'spot' || g.stuck > 2) W.stop(); else { const face = atan2(g.x - me.x, g.z - me.z); want = 0; if (abs(turn(me.yaw, face)) < .25) { W.stop(); g.kind === 'thing' ? api.fire(g.thing) : api.train(); } else me.yaw += clamp(turn(me.yaw, face), -2.4 * dt, 2.4 * dt); } }
     }

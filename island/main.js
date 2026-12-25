@@ -40,7 +40,7 @@ function clearView(dt) { const f = state === 'focus'; if (state === 'map') retur
   if (world.sea_) return; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.still || b.still) continue; if (a.to || b.to || a.held && b.held) continue; const dx = b.x - a.x, dz = b.z - a.z, d = hypot(dx, dz) || .01, q = (a.scale + b.scale) * .82 * (a.o.baby || b.o.baby ? .8 : 1); if (d < q) { const m = min(.9 * dt, q - d), u = a.held ? 0 : b.held ? 1 : .5; a.x -= dx / d * m * u; a.z -= dz / d * m * u; b.x += dx / d * m * (1 - u); b.z += dz / d * m * (1 - u); } } }
 
 // ---------- the island, the railway, the sea
-const READY = ['farm', 'savanna', 'jungle', 'ice']; // the places the train can go to: see making/ISLAND.md
+const READY = ['farm', 'desert', 'savanna', 'jungle', 'ice']; // the places the train can go to: see making/ISLAND.md
 const tv = V(0, 0, 0), tw = V(0, 0, 0); let isl = null, ctx0 = null, chuff = null, night = 0, trip = null, prev = 0;
 const pods = []; const dark = on => new Promise(f => { $('dark').classList.toggle('on', on); setTimeout(f, 560); }), paintNow = () => new Promise(f => requestAnimationFrame(() => setTimeout(f, 30)));
 async function first() { const [list, lines, cries] = await Promise.all([getJSON('models/island.json', 7e5), getJSON('sound/island.json', 2.6e5), getJSON('sound/common.json', 3e5)]); keep(lines); keep(cries); isl = island(await scenery(list)); isl.train.at = .4; for (let i = 0; i < 2; i++) { const b = await Beast.make('dolphin', { size: 1.5 - i * .25 }); b.home = 0; isl.root.add(b.root); pods.push(b); } }
@@ -73,7 +73,7 @@ async function map() {
   world = w; wname = 'map'; who = null; pan.x = pan.z = 0; pan.k = 1; pan.yaw = -.25; isl.train.dir = 1; state = 'map'; Object.assign(C, { x: 0, y: 0, z: 0, d: (W < HH ? 360 : 206) * 1.35, yaw: -.6, p: .85 }); $('row').innerHTML = ''; showNight(); step(.016); await gl.compileAsync(w.scene, cam).catch(() => {}); gl.render(w.scene, cam); $('wait').hidden = true; ui(); ambience(night ? 'amb_night' : 'amb_sea', .9); await dark(false); if (me === job && state === 'map') say('i_hi');
 }
 const pinAt = i => { const a = angle(i); return tv.set(sin(a) * (RING + 2), 9, cos(a) * (RING + 2)); };
-function pins() { for (const b of $('pins').children) { const s = pinAt(+b.dataset.i).project(cam), back = cos(angle(+b.dataset.i) - C.yaw) < -.55; b.style.transform = `translate(${(s.x * .5 + .5) * W}px,${(.5 - s.y * .5) * HH}px) translate(-50%,-100%) scale(${back ? .72 : 1})`; b.style.zIndex = Math.round((1 - s.z) * 1e4); } }
+function pins() { for (const b of $('pins').children) { const s = pinAt(+b.dataset.i).project(cam), back = cos(angle(+b.dataset.i) - C.yaw) < -.55; b.style.transform = `translate(${clamp((s.x * .5 + .5) * W, 46, W - 46)}px,${(.5 - s.y * .5) * HH}px) translate(-50%,-100%) scale(${back ? .72 : 1})`; b.style.zIndex = Math.round((1 - s.z) * 1e4); } }
 
 // ---------- a ride: out of this place, into a tunnel, out of it in the next place. Only one place is in memory at a time
 async function travel(name) {

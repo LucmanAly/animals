@@ -11,8 +11,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 2 | Desert scenery | done |
 | 3 | Desert animals and babies | done |
 | 4 | Desert sounds, food, activities | done |
-| 5 | Desert: train, walking, night, full check | next, check point 2 |
-| 7 | Air on the mountain top | |
+| 5 | Desert: train, walking, night, full check | done, check point 2 |
+| 7 | Air on the mountain top | next |
 | 8 | Sea as a stop | |
 | T1 | Town: ground, roads, outsides of the buildings | |
 | T2 | Town: people | |
@@ -158,3 +158,27 @@ Not checked: a real iPhone.
 **For later steps**
 - Step 5: only about 60 KB is left to load in the desert. The cover picture is not in this number, but keep it small.
 - Step 5: look at the ostrich run, the camel at the water and the burrow on foot, and run `feedtest.py desert foot` both ways up.
+
+## Step 5, the desert joins the island (24 December 2026, game commit ab28c2a, check point 2)
+**Done**
+- The train stops in the desert: `READY` in `island/main.js`, the spoken line `i_desert`, `pic/desert.webp`. The other voice lines are untouched.
+- Walking in the desert: `WALKS` in `island/walk.js`, with two new settings, `sight` and `stand` (see `ISLAND.md`).
+- New start picture `island/cover.webp`, with all six places.
+- Mended: a child who went to a thing from behind could stop in front of it and nothing happened (seen at the tent, the same code for every place); the ostrich ran behind the palms when met on foot; the whirlwind could cover the whole picture on foot, now it fades close by; the place pictures on the map no longer stick out of the screen.
+
+**Measured** (at 390x844 and 844x390)
+- Most triangles in the desert: 755,565 upright, 833,377 sideways. Jungle, the heaviest place: 1,022,678 and 1,080,346.
+- Train from the map, from the farm and from the savanna, then on to the ice and the jungle: no errors. Textures on the map 8 before and 8 after.
+- On foot: all five animals reached by tap and by joystick, all four activities finished, all ten kinds of things and the train answer. Three random walks of 6,000 moments: never inside anything solid or an animal.
+- `feedtest.py desert`: above, on foot and in the main game, both ways up, every parent and baby by tap and by drag, no errors.
+- Farm, savanna, jungle and ice on foot: every animal, every kind of thing and the train reached, no errors. All six older worlds open in the main game.
+- To load, not compressed: 6,939,503 bytes as in step 4. The cover picture (107 KB) is not in this number; it is loaded with the map.
+
+**Not finished or not checked**
+- A real iPhone. How easy walking in the desert is for a small child is a guess.
+- Nobody has listened to the desert sounds yet.
+- Picture memory was not counted again: about 105 MB as in step 3, nothing lasting was added.
+- Sideways, a baby that stands close can be partly behind the round buttons during a special move.
+
+**For later steps**
+- The jungle has about 20,000 triangles left when the phone is sideways. Step 7 must not add far-away scenery that is drawn from the jungle.
