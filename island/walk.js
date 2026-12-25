@@ -76,6 +76,7 @@ export function walker(api) {
   const open = (bx, bz) => { const n = ceil(hypot(bx - me.x, bz - me.z) / .15); for (let i = 2; i <= n; i++) if (extra[cell(lerp(me.x, bx, i / n), lerp(me.z, bz, i / n))]) return false; return true; }; // nobody in the way
   // can one see from here to there, over nothing higher than a knee?
   W.clear = (ax, az, bx, bz) => { const n = ceil(hypot(bx - ax, bz - az) / .12); for (let i = 1; i < n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (!off(x, z) && solid[cell(x, z)]) return false; } return true; };
+  W.open = (x, z) => { for (const [i, j] of [[0, 0], [.3, 0], [-.3, 0], [0, .3], [0, -.3]]) if (off(x + i, z + j) || solid[cell(x + i, z + j)]) return false; return true; }; // room for a little one
   const faces = g => { const l = hypot(g.x - me.x, g.z - me.z); for (let t = .12; t < l; t += .12) { const x = lerp(me.x, g.x, t / l), z = lerp(me.z, g.z, t / l); if (!off(x, z) && solid[cell(x, z)]) return l - t < g.thing.r + 1; } return true; }; // the first thing in front is the thing itself, not a fence or a bush
   const closest = (x, z) => { let b = -1, bd = 1e9; for (let i = 0; i < ok.length; i++) if (ok[i]) { const d = (cx(i) - x) ** 2 + (cz(i) - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
 
@@ -107,7 +108,7 @@ export function walker(api) {
   const blend = C => { from = { ...C }; glide = 0; };
   // how close opens the four activities, and the place to stand while they are open: near where the child came from, with nothing in between
   const reach = a => WALKS[name].reach?.[a.id] ?? clamp(api.distance(a) * .66, 1.25, 4.2);
-  W.spot = a => { const b = a.beast, d = api.distance(a), f = front(a); let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0); if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
+  W.spot = (a, d = api.distance(a)) => { const b = a.beast, f = front(a); let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0); if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
   // how far to look up: only for the ones in a tree
   const tilt = a => { const b = a.beast; return up(b) ? clamp(atan2(b.pos.y + a.look[0] * b.scale - me.y - EYE, hypot(b.x - me.x, b.z - me.z)), -.05, .6) : -.05; };
   // after the activities the child stands where the picture was taken from
