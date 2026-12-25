@@ -46,6 +46,17 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - A new head or body: a function in `sculpt/people.h`, its name in `sculpt/peoplelist.h`, `python3 aw.py peoplelook h_x+b_y`, then `python3 aw.py people h_x,b_y`. Eyes stand in two files with the same numbers: `EYEP` in `peoplelist.h` and `GROWN`, `SMALL`, `TINY` in `people.js`. Every head gets its mouth from `mouth.h`. Skin and dyed cloth are sculpted light and coloured in the game. A skirt, an apron or a long coat belongs in `SKIRTS` in `people.js`.
 - Then always: `python3 peopletest.py measure`, and look at `mouths`, `moves`, `sit` and `hold` (pictures in `out/`). In the town: `python3 peopletown.py 390x844`, `844x390`, both also with `night`.
 
+## The vehicles of the town (`island/cars.js`, `island/shell.js`)
+- `const v = Car.make('bus')`, `scene.add(v.root)`, `v.place(s, 1)` (outer lane, s grows; -1 is the inner lane, s falls). Kinds: `car` (`{ paint: PAINTS.blue }` or any colour), `bus`, `schoolbus`, `ambulance`, `firetruck`. Nothing is loaded and there are no pictures.
+- `const all = new Traffic(w).add(v, ...)`, and every moment `all.update(dt, t)`: it keeps a distance, stops at the crossing unless `w.traffic.cars` is `go`, and switches the lamps on at night. `Traffic` looks at vehicles only, not at people.
+- `await v.stopAt(s)` stops with the middle at s, `v.go()` drives on. `await v.open('front')` and `v.shut('front')`; names in `v.doors`. `v.open('back')` opens both back doors of the ambulance, `v.open('front')` both leaves of a bus door. A vehicle does not start while a door is open. On the car and the fire truck the names are `leftFront`, `rightBack`...
+- `v.blink` 1 left, -1 right. `v.flash = true`: lamps on the roof; on the school bus the red lamps and the stop arm.
+- `v.board(person, 'driver')` puts somebody on a seat (`v.seats`); the person then moves with the vehicle, `v` updates the person, and a driver holds the wheel. `v.leave(person)` takes the person out: put the person into the scene and `place` them yourself.
+- `v.bed` (ambulance) and `v.ladder` (fire truck, turns up with `rotation.x` below 0) are pieces of their own. `v.S.step` is where the bus doors are, `v.S.stand` where there is room to stand, both in the measures of the vehicle.
+- A new vehicle: a function in `cars.js` that draws the outline from the side (`Shell`), cuts doors and windows and lays lamps and stripes on it, then a line in `MAKE` and `KINDS`. Draw it straight; `warp` makes it round at the end.
+- When the place closes: `v.dispose()` for everybody, then `forgetCars()`.
+- Then always: `python3 carstest.py` and `... open` (pictures from six sides), and `python3 cartown.py 390x844 people fast`, `844x390`, both also with `night` (everybody drives the loop; numbers and pictures).
+
 ## Who is lost? (`island/lost.js`)
 - In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
 - Each animal is lost once until the page is opened again, and there is no guest in the place where one has just come home. Leaving at any moment is fine: before the ride the animal stands in its old spot at the next visit, after the ride it counts as home.
