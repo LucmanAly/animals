@@ -1,8 +1,8 @@
 // The desert: sand dunes to walk over, an oasis with date palms, a rock arch, a woven tent, a well, and thousands of stars at night.
-// No animals yet. SPOTS keeps room for the five families that come next.
+// Five families live here: camel, fennec, meerkat (sculpted standing up, runs on four legs), ostrich (the father) and tortoise.
 import * as T from 'three';
 import { U, paint, ground, grass, many, pond, seed, r, rr, clamp, lerp, ease, wait, play } from './core.js';
-import { outdoors } from './land.js';
+import { outdoors, stand } from './land.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, cbrt, exp } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
 const POOL = [4.8, -.9, 3.9], ARCH = [-12.2, -11.2], TENT = [-10.6, -1.4, .62], FIRE = [-6.2, 3.0], WELL = [12.4, 4.4];
@@ -140,6 +140,19 @@ export async function build(ctx) {
   T_('campfire', V(FIRE[0], fy + .5, FIRE[1]), 1.2, () => { last.fire = now(); play('snap', { vol: .35 }); bits.burst('drop', 16, V(FIRE[0], fy + .6, FIRE[1]), { col: ['#ffd23f', '#ff8a2a', '#fff0a0'], size: .07, v: 2.4, s: .8, g: -.6, life: 1.6 }); });
   for (const i of [0, 1, 2, 3]) { const [cx, cz, a, , h] = DUNES[i]; T_('dune', V(cx, h * .8, cz), 2.6, () => { play('swish0', { rate: .55 }); for (let j = 0; j < 30; j++) { const u = rr(-1.9, 1.9), x = cx + u * cos(a) + .7 * sin(a), z = cz - u * sin(a) + .7 * cos(a); bits.burst('drop', 1, V(x, H(x, z) + .08, z), { col: grains, size: .13, v: .3, s: .2, g: -1.6, life: 1.7, floor: H(x + 1.4 * sin(a), z + 1.4 * cos(a)) + .03, dir: V(sin(a) * 1.3, -.7, cos(a) * 1.3) }); } }); }
 
+  // ---- animals. Their sounds, food and special moves come with the next step
+  const mk = stand(ctx, w, H), A = {}, clear = (x, z) => pool(x, z) > POOL[2] + .55 && hypot(x - TENT[0], z - TENT[1]) > 4.2 && hypot(x - FIRE[0], z - FIRE[1]) > 1.7 && hypot(x - WELL[0], z - WELL[1]) > 2.2 && z < 12.4, at = k => ({ x: SPOTS[k][0], z: SPOTS[k][1] });
+  A.camel = await mk('camel', { ...at('camel'), yaw: .75, size: 1.1, home: 1.5, baby: 'camelcalf', bs: .58, bh: 1.10, ka: -1.7 });
+  A.fennec = await mk('fennec', { ...at('fennec'), yaw: .5, size: .74, home: 1.4, baby: 'fkit', bs: .44, bh: 1.10 });
+  A.meerkat = await mk('meerkat', { ...at('meerkat'), yaw: .5, size: .80, home: 1.3, baby: 'mpup', bs: .45, bh: 1.10 });
+  A.ostrich = await mk('ostrich', { ...at('ostrich'), yaw: -.6, size: 1.04, home: 2.2, baby: 'ochick', bs: .54 });
+  A.tortoise = await mk('tortoise', { ...at('tortoise'), yaw: -.5, size: .80, home: 1.0, baby: 'hatchling', bs: .36, bh: 1.22 });
+  for (const [dx, dz, s, y] of [[-1.7, -.9, .74, -.5], [1.5, -1.3, .72, .9]]) { const p = await mk('meerkat', { x: SPOTS.meerkat[0] + dx, z: SPOTS.meerkat[1] + dz, yaw: y, size: s, home: .8 }); w.extras.push(p.beast); }
+  // a meerkat stands on its back legs to look about, and goes down on four to run
+  const upright = b => { let q = 0, last = 0; b.pose = (B, t) => { const dt = min(.05, max(0, t - last)); last = t; q += ((b.speed > .06 ? 1 : 0) - q) * (1 - exp(-dt * 7)); if (q < .01) return; B.body.rotation.x += 1.18 * q; B.spare.rotation.x += .42 * q; B.neck.rotation.x -= .75 * q; B.head.rotation.x -= .80 * q; B.tail.rotation.x -= .30 * q; b.lift += .02 * q * b.scale; for (const n of 'LR') { B['b1' + n].rotation.x -= 1.18 * q; B['f1' + n].rotation.x -= 1.42 * q; B['f2' + n].rotation.x += .75 * q; } }; };
+  for (const b of [A.meerkat.beast, ...A.meerkat.kids, ...w.extras]) upright(b);
+  for (const b of [...Object.values(A).flatMap(a => [a.beast, ...a.kids]), ...w.extras]) b.free = clear;
+
   const base = tent.scale.clone(), rs = roses.map(o => o.scale.x); let spark = 0, stepNo = STEPS;
   w.tick = (dt, t) => {
     const n = w.n, burn = max(ease(.25, .7, n), 1 - ease(5, 7, t - last.fire)), flick = .82 + .12 * sin(t * 11) + .10 * sin(t * 17.3 + 1), px = ctx.cam?.view?.fullHeight || innerHeight, dpr = min(devicePixelRatio || 1, 2);
@@ -151,5 +164,5 @@ export async function build(ctx) {
     { const s = t - last.steps, k = s < 5 ? Math.floor(clamp(s / 3.6) * STEPS) : STEPS; prints.count = k; if (k > stepNo && s < 5) { if (k % 3 === 0) play('tick', { vol: .35, rate: .7 }); const c = track.getPointAt(clamp((k - .5) / STEPS)); bits.burst('puff', 1, V(c.x, H(c.x, c.z) + .08, c.z), { col: ['#f3d6a0'], size: .16, v: .5, s: .3, g: -.8, life: .7 }); } stepNo = k; }
     roses.forEach((o, i) => { const s = t - last.bloom[i], k = s < 1.6 ? .16 * sin(s / 1.6 * PI) : 0; o.scale.setScalar(rs[i] * (1 + k)); }); w.dust.position.x = sin(t * .1) * 1.5; w.dust.material.opacity = .6 * (1 - n);
   };
-  return Object.assign(w, { animals: {}, H, view: { at: V(0, 1.7, -2.4), dist: 26, tall: 33, pitch: .25, up: .12, rise: 2.2, x: [-12, 13], z: [-7, 3] }, amb: 'amb_desert', morning: 'star1' });
+  return Object.assign(w, { animals: A, H, view: { at: V(0, 1.7, -2.4), dist: 26, tall: 33, pitch: .25, up: .12, rise: 2.2, x: [-12, 13], z: [-7, 3] }, amb: 'amb_desert', morning: 'star1' });
 }

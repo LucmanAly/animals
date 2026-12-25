@@ -15,8 +15,19 @@
   "dune": ["Sand dune", "This hill is a sand dune. The wind made it from sand!"]
  },
  "extra": {},
- "models": [],
- "bake": {},
+ "models": ["camel", "camelcalf", "fennec", "fkit", "meerkat", "mpup", "ostrich", "ochick", "tortoise", "hatchling"],
+ "bake": {
+  "camel": {"size": 1024, "tris": 15000, "head": 1.95},
+  "camelcalf": {"size": 640, "tris": 8500, "head": 1.95},
+  "fennec": {"size": 1024, "tris": 13000, "head": 1.0},
+  "fkit": {"size": 640, "tris": 8000, "head": 1.0},
+  "meerkat": {"size": 896, "tris": 11000, "head": 1.3},
+  "mpup": {"size": 640, "tris": 7500, "head": 1.3},
+  "ostrich": {"size": 1024, "tris": 13000, "head": 2.5},
+  "ochick": {"size": 640, "tris": 7500, "head": 1.2},
+  "tortoise": {"size": 1024, "tris": 13000, "head": 0.4},
+  "hatchling": {"size": 640, "tris": 8000, "head": 0.4}
+ },
  "scenery": {
   "dArch": 9000, "dRock0": 1300, "dRock1": 2200, "dTrunk": 2600, "dTrunkf": 800, "dTent": 16000, "dWell": 8000, "dBucket": 900, "dFire": 3600,
   "dRose": 6500, "dBloom0": 2000, "dBloom1": 2000, "dBloom2": 2000, "dShrub": 1900, "drygrass0": 420, "drygrass1": 420, "reed": 420, "lily1": 700

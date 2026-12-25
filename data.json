@@ -51,7 +51,17 @@
   "owl": 324372,
   "eagle": 432514,
   "larva": 122262,
-  "desert": 944795
+  "desert": 944795,
+  "tortoise": 635129,
+  "camelcalf": 291722,
+  "mpup": 290717,
+  "ostrich": 644756,
+  "camel": 538058,
+  "ochick": 314307,
+  "fennec": 511387,
+  "fkit": 285445,
+  "hatchling": 342750,
+  "meerkat": 406164
  },
  "total": {
   "farm": 7798218,
@@ -60,7 +70,7 @@
   "ice": 6089310,
   "jungle": 6396224,
   "air": 4725518,
-  "desert": 1956303
+  "desert": 6216738
  },
  "labels": {
   "berg": "Iceberg",
