@@ -506,7 +506,7 @@ Not checked: a real iPhone.
 - T8: bedtime in the town stops with an error in `bed.js` (it looks for animals, and `sound/bed-town.json` is missing). It was so before this step.
 - T10, T11, T12: begin the rooms with `shell()` from `room.js`. There are four round buttons now, upright they fit; two or three more will need a second row or smaller buttons.
 
-## Step T8, the town opens: train, walking, night, full check (25 December 2026, game commit GAMECOMMIT, check point 3)
+## Step T8, the town opens: train, walking, night, full check (25 December 2026, game commit 823e346, check point 3)
 **Done**
 - The town is open: on the map with a picture of its own, at the train stops, and in the bedtime. The first look at the map and the start picture show it.
 - Walking (`island/foot.js`): the child walks alone on the pavements and in the park. Over the road only by the hand of the grown-up and on green; cars stand meanwhile.
