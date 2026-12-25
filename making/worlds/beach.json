@@ -1,0 +1,100 @@
+{
+ "title": "Beach",
+ "voice": "40k",
+ "hi": "Welcome to the beach! Look, the sea is rolling in!",
+ "animals": [],
+ "things": {
+  "waves": [
+   "Waves",
+   "These are waves. They roll in, and they roll out again."
+  ],
+  "rockPool": [
+   "Rock pool",
+   "This is a rock pool. The sea leaves water between the rocks."
+  ],
+  "seaStar": [
+   "Sea star",
+   "This is a sea star. Most sea stars have five arms."
+  ],
+  "seashell": [
+   "Seashell",
+   "A seashell! Once, a small soft animal lived inside."
+  ],
+  "sandcastle": [
+   "Sandcastle",
+   "A sandcastle! It is made of wet sand and a bucket."
+  ],
+  "sailboat": [
+   "Sailing boat",
+   "This is a sailing boat. The wind pushes it over the water."
+  ],
+  "lighthouse": [
+   "Lighthouse",
+   "This is a lighthouse. At night, its light shows boats the way."
+  ],
+  "coconutPalm": [
+   "Coconut palm",
+   "This is a coconut palm. Big coconuts grow at the top."
+  ],
+  "umbrella": [
+   "Beach umbrella",
+   "This is a beach umbrella. It keeps the hot sun off our skin."
+  ],
+  "beachBall": [
+   "Beach ball",
+   "A beach ball! It is full of air, so it is very light."
+  ]
+ },
+ "extra": {},
+ "models": [],
+ "bake": {},
+ "scenery": {
+  "sRock0": 2200,
+  "sRock1": 2600,
+  "sPool": 11000,
+  "sAnem0": 1700,
+  "sAnem1": 1700,
+  "sStar0": 900,
+  "sStar1": 900,
+  "sShell0": 1000,
+  "sShell1": 1300,
+  "sLight": 15000,
+  "sCastle": 14000,
+  "sTower": 1500,
+  "sPail": 1500,
+  "sSpade": 700,
+  "sBoat": 8000,
+  "sJetty": 9000,
+  "sTrunk": 3400,
+  "sTrunkf": 1000,
+  "sCoco": 300,
+  "sGrass0": 420,
+  "sGrass1": 420,
+  "sVine": 2600,
+  "sDrift": 2400,
+  "sRockf": 500
+ },
+ "like": {
+  "sTrunkf": "sTrunk",
+  "sRockf": "sRock0"
+ },
+ "clips": {
+  "amb_beach": {
+   "file": "beach-waves.mp3",
+   "from": 0,
+   "for": 24,
+   "low": 70,
+   "high": 9000,
+   "loop": true,
+   "kb": "48k"
+  },
+  "wave": {
+   "file": "beach-waves.mp3",
+   "from": 2,
+   "for": 4,
+   "low": 70,
+   "high": 9000
+  }
+ },
+ "pics": {}
+}

@@ -66,7 +66,8 @@
   "guest-camel": 250254,
   "guest-tiger": 284130,
   "guest-sheep": 253630,
-  "town": 34087
+  "town": 34087,
+  "beach": 1265511
  },
  "total": {
   "farm": 6754942,
@@ -76,7 +77,8 @@
   "jungle": 6396224,
   "air": 4725518,
   "desert": 6048275,
-  "town": 1816721
+  "town": 1816721,
+  "beach": 2287989
  },
  "labels": {
   "berg": "Iceberg",
@@ -179,7 +181,17 @@
   "ambulance": "Ambulance",
   "firetruck": "Fire truck",
   "guide": "Hello!",
-  "van": "Delivery van"
+  "van": "Delivery van",
+  "waves": "Waves",
+  "rockPool": "Rock pool",
+  "seaStar": "Sea star",
+  "seashell": "Seashell",
+  "sandcastle": "Sandcastle",
+  "sailboat": "Sailing boat",
+  "lighthouse": "Lighthouse",
+  "coconutPalm": "Coconut palm",
+  "umbrella": "Beach umbrella",
+  "beachBall": "Beach ball"
  },
  "worlds": {
   "farm": {
@@ -359,6 +371,10 @@
   },
   "town": {
    "title": "Town",
+   "animals": []
+  },
+  "beach": {
+   "title": "Beach",
    "animals": []
   }
  }
