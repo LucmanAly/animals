@@ -390,7 +390,7 @@ Not checked: a real iPhone.
 - T7, T11, T12: `flash`, `bed`, `ladder`, `open('back')` are ready. By its measures the fire truck fits in a hall of the fire station (6.3 long, 2.9 high); this was not tried.
 - A car behind another keeps about 1 step of distance.
 
-## Step T4, the running day of the town (25 December 2026, game commit COMMIT)
+## Step T4, the running day of the town (25 December 2026, game commit dbecd2e)
 **Done**
 - `island/day.js`, `island/paths.js`, `island/tunnel.js`, and `making/daytest.py`. How it works: `ISLAND.md`, "The day of the town".
 - 13 people and 5 driving vehicles (three cars, town bus, school bus) live their day by themselves. Morning: one mother takes her son to school by the hand, two children take the school bus, the shopkeeper and the nurse come with the town bus, the shop opens. Midday: the children play ball at school, the mother shops, the father is in the park with the baby, the grandparents sit there. Evening: everybody is fetched or brought home, the shop closes. Night: homes light up and go dark when all are in, hospital and fire station stay lit, the doctor still looks out.
