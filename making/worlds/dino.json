@@ -1,0 +1,28 @@
+{
+ "title": "Long ago",
+ "voice": "40k",
+ "hi": "Welcome to long, long ago! This is the land of the dinosaurs.",
+ "animals": [],
+ "things": {
+  "volcano": ["Volcano", "This is a volcano. It is far away, and it is asleep."],
+  "warmLake": ["Warm lake", "This lake is warm, like a bath."],
+  "hotSpring": ["Hot spring", "This water is very hot. It comes from deep under the ground. Whoosh!"],
+  "treeFern": ["Tree fern", "This is a tree fern. It has a trunk like a tree, and leaves like a fern."],
+  "fern": ["Fern", "This is a fern. The new leaves are rolled up. Look, they open!"],
+  "footprint": ["Giant footprint", "A giant footprint! Somebody very, very big walked here."],
+  "dinoNest": ["Nest with eggs", "Look, a nest with eggs! Baby dinosaurs grow inside."],
+  "dragonfly": ["Dragonfly", "A dragonfly! Dragonflies lived long, long ago, and they still live today."],
+  "firstFlowers": ["First flowers", "Pretty flowers! Long, long ago, flowers were something new."],
+  "timeTunnel": ["Time tunnel", "This is the time tunnel. The train takes us back to today."]
+ },
+ "extra": {},
+ "models": [],
+ "bake": {},
+ "scenery": {"pTrunk": 4200, "pTrunkf": 700, "pRoll": 900, "pCycad": 3400, "pTree": 9000, "pTreef": 1100, "pRock0": 2000, "pRock1": 2400, "pRockf": 420, "pLog": 5000, "pSpring": 6000, "pNest": 9000, "pEgg0": 900, "pEgg1": 900, "pBloom0": 3200, "pBloom1": 3200, "pGate": 12000},
+ "like": {"pTrunkf": "pTrunk", "pTreef": "pTree", "pRockf": "pRock0"},
+ "clips": {
+  "amb_dino": {"file": "dino-spring.mp3", "from": 0.3, "for": 28, "low": 60, "high": 7000, "loop": true, "kb": "48k"},
+  "geyser": {"file": "dino-geyser.mp3", "from": 8, "for": 5, "low": 80, "high": 9000}
+ },
+ "pics": {}
+}
