@@ -1,19 +1,19 @@
-// A high meadow above a sea of clouds.
+// A high meadow above a sea of clouds. Its families, tree, kite, rainbow and moon also live on the mountain of the island: see island/top.js.
 import * as T from 'three';
 import { paint, many, seed, rr, play, ease, Beast, turn, wait, pulse } from './core.js';
 import { outdoors, fetcher } from './land.js';
 
 const { sin, cos, PI, pow, hypot } = Math, TAU = 2 * PI;
 const V = (x, y, z) => new T.Vector3(x, y, z);
-const standard = color => new T.MeshStandardMaterial({ color });
-function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
+export const standard = color => new T.MeshStandardMaterial({ color });
+export function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
   const o = new T.Mesh(geo, mat);
   o.position.set(x, y, z);
   o.castShadow = o.receiveShadow = true;
   parent.add(o);
   return o;
 }
-function group(parent, x, y, z) {
+export function group(parent, x, y, z) {
   const o = new T.Group();
   o.position.set(x, y, z);
   parent.add(o);
@@ -21,7 +21,7 @@ function group(parent, x, y, z) {
 }
 
 // Parametric rings. The direction around the axis sets which side faces out.
-function rings(cols, rows, point) {
+export function rings(cols, rows, point) {
   const pos = [], rgb = [], faces = [];
   for (let j = 0; j <= rows; j++) {
     for (let i = 0; i <= cols; i++) {
@@ -39,7 +39,7 @@ function rings(cols, rows, point) {
   g.computeVertexNormals();
   return g;
 }
-function cord(parent, path, radius, mat, closed = false) {
+export function cord(parent, path, radius, mat, closed = false) {
   const curve = new T.CatmullRomCurve3(path, closed);
   return mesh(parent, new T.TubeGeometry(curve, path.length * 2, radius, 6, closed), mat);
 }
@@ -89,7 +89,7 @@ function summit(scene) {
     many(ball, mat, blades, false), many(ball, mat, petals, false), many(ball, mat, hearts, false));
 }
 
-function oak(scene, geo) {
+export function oak(scene, geo) {
   const mat = paint();
   mesh(scene, geo.airTrunk, mat, -4, 0, -.5);
   const knot = group(scene, -4.22, 2.35, .26);
@@ -127,18 +127,22 @@ function oak(scene, geo) {
   return nest;
 }
 
-function hotAir(scene) {
-  const balloon = group(scene, 5.95, 7, -3);
-  const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
+// The cloth of a hot air balloon, 4.8 high, open at the bottom.
+export function envelope(cols = 192, rows = 100) {
   const colors = ['#e5324a', '#ff6633', '#ffbf17', '#fff4bf', '#0fb9b3', '#138ad0', '#fff4bf', '#ffb714'].map(c => new T.Color(c));
-  const skin = rings(192, 100, (a, t) => {
+  return rings(cols, rows, (a, t) => {
     const u = a * 16 / TAU, rib = Math.abs(sin(PI * u));
     const r = (.42 * (1 - t) + 1.94 * pow(sin(t * PI), .75) * (.66 + .65 * t)) * (.958 + .042 * rib);
     const c = colors[Math.floor(u + .0001) % colors.length].clone();
     if (t < .07 || Math.abs(t - .29) < .026 || t > .92) c.set('#ffce46');
     return [-r * sin(a), 4.78 * (t - .46) - .22 * rib * Math.exp(-((t - .29) ** 2) * 90), r * cos(a), c.multiplyScalar(.78 + .22 * rib)];
   });
-  mesh(balloon, skin, fabric);
+}
+
+function hotAir(scene) {
+  const balloon = group(scene, 5.95, 7, -3);
+  const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
+  mesh(balloon, envelope(), fabric);
   const wicker = standard('#b7642b'), rim = standard('#ffc25b');
   mesh(balloon, new T.CylinderGeometry(.5, .39, .63, 18), wicker, 0, -3.43);
   for (const y of [-3.12, -3.62]) {
@@ -150,7 +154,7 @@ function hotAir(scene) {
   return { balloon, fabric };
 }
 
-function diamond(scene) {
+export function diamond(scene) {
   const kite = group(scene, 1.35, 7.7, 1);
   const corners = [V(0, 1.12, 0), V(-.89, 0, 0), V(0, -1.54, 0), V(.89, 0, 0)];
   const silk = ['#ff3350', '#ffb500', '#08a7dd', '#fff6c8'].map(c => new T.MeshStandardMaterial({ color: c, side: T.DoubleSide }));
@@ -168,6 +172,45 @@ function diamond(scene) {
     }
   });
   return kite;
+}
+
+export function arc(scene, x, y, z) {
+  const rainbow = group(scene, x, y, z);
+  const palette = ['#a472ff', '#4b88ff', '#42dbed', '#76ef88', '#ffeb56', '#ff963b', '#ff525e'];
+  palette.forEach((color, i) => {
+    const mat = new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false });
+    const band = new T.RingGeometry(12 + i * .43, 12.44 + i * .43, 96, 1, 0, PI);
+    const pos = band.attributes.position, rgba = [];
+    for (let j = 0; j < pos.count; j++) rgba.push(1, 1, 1, ease(1, 8, pos.getY(j)));
+    band.setAttribute('color', new T.Float32BufferAttribute(rgba, 4));
+    mat.vertexColors = true;
+    mesh(rainbow, band, mat).castShadow = false;
+  });
+  return rainbow;
+}
+
+export function fullMoon(scene, x, y, z) {
+  const moon = mesh(scene, new T.SphereGeometry(4.2, 36, 24), new T.MeshBasicMaterial({ color: '#fff4c1', fog: false }), x, y, z);
+  moon.castShadow = false;
+  // The halo blends into the dusk sky and stays behind the mountain.
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const pen = canvas.getContext('2d'), glow = pen.createRadialGradient(128, 128, 0, 128, 128, 128);
+  glow.addColorStop(0, '#fffdeabe');
+  glow.addColorStop(.29, '#fff9d577');
+  glow.addColorStop(.54, '#dbe7ff27');
+  glow.addColorStop(1, '#bbcfff00');
+  pen.fillStyle = glow;
+  pen.fillRect(0, 0, 256, 256);
+  const halo = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(canvas), depthWrite: false, fog: false }));
+  halo.scale.set(29, 29, 1);
+  moon.add(halo);
+  const dust = new T.MeshBasicMaterial({ color: '#f6e6ac', fog: false });
+  for (const [x, y, r] of [[-2, .3, .7], [-1.6, -1, .4], [1.2, -2.55, .55], [2.1, -1.8, .23]]) {
+    const patch = mesh(moon, new T.SphereGeometry(r, 16, 10), dust, x, y, Math.sqrt(4.2 ** 2 - x * x - y * y) - .14);
+    patch.castShadow = false;
+  }
+  return moon;
 }
 
 function horizon(scene, geo) {
@@ -203,37 +246,7 @@ function horizon(scene, geo) {
     });
     mesh(scene, peak, peaks, d * sin(a), h - (Math.abs(sin(a)) < .35 ? 17.5 : 13.8), d * cos(a)).castShadow = false;
   }
-  const rainbow = group(scene, -2, 1, -21);
-  const palette = ['#a472ff', '#4b88ff', '#42dbed', '#76ef88', '#ffeb56', '#ff963b', '#ff525e'];
-  palette.forEach((color, i) => {
-    const mat = new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false });
-    const arc = new T.RingGeometry(12 + i * .43, 12.44 + i * .43, 96, 1, 0, PI);
-    const pos = arc.attributes.position, rgba = [];
-    for (let j = 0; j < pos.count; j++) rgba.push(1, 1, 1, ease(1, 8, pos.getY(j)));
-    arc.setAttribute('color', new T.Float32BufferAttribute(rgba, 4));
-    mat.vertexColors = true;
-    mesh(rainbow, arc, mat).castShadow = false;
-  });
-  const moon = mesh(scene, new T.SphereGeometry(4.2, 36, 24), new T.MeshBasicMaterial({ color: '#fff4c1', fog: false }), -.65, 20.8, -70);
-  moon.castShadow = false;
-  // The halo blends into the dusk sky and stays behind the mountain.
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const pen = canvas.getContext('2d'), glow = pen.createRadialGradient(128, 128, 0, 128, 128, 128);
-  glow.addColorStop(0, '#fffdeabe');
-  glow.addColorStop(.29, '#fff9d577');
-  glow.addColorStop(.54, '#dbe7ff27');
-  glow.addColorStop(1, '#bbcfff00');
-  pen.fillStyle = glow;
-  pen.fillRect(0, 0, 256, 256);
-  const halo = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(canvas), depthWrite: false, fog: false }));
-  halo.scale.set(29, 29, 1);
-  moon.add(halo);
-  const dust = new T.MeshBasicMaterial({ color: '#f6e6ac', fog: false });
-  for (const [x, y, r] of [[-2, .3, .7], [-1.6, -1, .4], [1.2, -2.55, .55], [2.1, -1.8, .23]]) {
-    const patch = mesh(moon, new T.SphereGeometry(r, 16, 10), dust, x, y, Math.sqrt(4.2 ** 2 - x * x - y * y) - .14);
-    patch.castShadow = false;
-  }
+  const rainbow = arc(scene, -2, 1, -21), moon = fullMoon(scene, -.65, 20.8, -70);
   const stars = [];
   for (let i = 0; i < 550; i++) stars.push({ x: rr(-80, 80), y: rr(2, 54), z: -84, s: rr(.055, .22) });
   const lights = many(new T.OctahedronGeometry(1), new T.MeshBasicMaterial({ fog: false, transparent: true }), stars, false);
@@ -241,65 +254,76 @@ function horizon(scene, geo) {
   return { puff, rainbow, moon, lights, cloudMat };
 }
 
+// Where each family lives: size, the way it flies about, the spot where it is met, its young, how big its food is.
+// visit: where the parent goes to see its young. call: where the young comes to, seen from the spot. k: how far the special moves reach
+const roost = V(-5.91, 3.93, -.35);
+const HOME = {
+  eagle: { size: 1.08, path: t => V(3.1 + .52 * sin(.73 * t), 3.44 + .38 * cos(.95 * t), 3.6 + .68 * sin(t)), spot: V(1.7, 4.45, 5),
+    young: .76, home: V(-.55, 5.01, .32), portion: 1.27, visit: V(2.03, 5.33, 1.19) },
+  owl: { size: 1.12, path: () => V(-3.22, 2.13, .96), spot: V(-3.22, 2.13, .96), young: .58, home: V(-4.91, 1.65, .98), portion: .92 },
+  bat: { size: .86, path: (t, n) => roost.clone().lerp(V(-3.75 + 2.5 * sin(t * 1.08), 3.98 + .57 * sin(2.16 * t), 3.6 + cos(1.08 * t)), n),
+    spot: V(-1.49, 3.69, 5.65), young: .43, home: V(-4.96, 3.68, -.27), portion: .86, call: V(-1.67, -.15, .44) },
+  butterfly: { size: .84, path: t => V(-.31 + .74 * sin(1.33 * t), 1.88 + .43 * cos(1.91 * t), 2.2 + .55 * sin(t)), spot: V(-.6, 2.03, 4),
+    young: .65, home: V(-1.62, .706, 2.72), portion: .84, visit: V(-.21, 1.45, 2.99) },
+  bee: { size: .88, path: t => V(3.3 + .56 * sin(1.72 * t), 1.31 + .26 * cos(2.3 * t), 1.72 + .61 * sin(1.3 * t)), spot: V(2.8, 1.97, 4.6),
+    young: .52, home: V(2.43, .59, 2.1), portion: .87, visit: V(3.55, 1.32, 2.56) },
+  yaw: (id, t, n) => id === 'eagle' ? -.71 + .47 * cos(.53 * t) : id === 'bat' ? n * .86 * cos(1.08 * t) : id === 'owl' ? .25 : -.28 + .3 * sin(t * 1.3)
+};
+const YOUNG = { eagle: 'eaglet', owl: 'owl', bat: 'bat', butterfly: 'caterpillar', bee: 'larva' };
+const MEAL = { eagle: 'f_airFish', owl: 'f_beetle', bat: 'f_moth', butterfly: 'f_blossom', bee: 'f_blossom' };
+
+// A big leaf for the caterpillar, and a piece of honeycomb for the larva. y: the ground under it, s: size
+export function leafSeat(scene, x, y, z, s = 1) {
+  const g = group(scene, x, y, z);
+  g.scale.setScalar(s);
+  const leaf = mesh(g, new T.SphereGeometry(1, 18, 10), standard('#64ad2b'), 0, .49);
+  leaf.scale.set(.43, .078, .77);
+  mesh(g, new T.CylinderGeometry(.1, .16, .64, 8), standard('#498839'), 0, .17);
+}
+export function honeycomb(scene, x, y, z, s = 1) {
+  const g = group(scene, x, y, z);
+  g.scale.setScalar(s);
+  mesh(g, new T.CylinderGeometry(.6, .68, .55, 12), standard('#b77528'), 0, .02);
+  for (let i = 0; i < 7; i++) {
+    const a = i * PI / 3, d = i ? .446 : 0;
+    mesh(g, new T.CylinderGeometry(.26, .24, .25, 6), standard('#ffbb32'), d * cos(a), .36, d * sin(a));
+    mesh(g, new T.CylinderGeometry(.191, .191, .015, 6), standard('#c57915'), d * cos(a), .49, d * sin(a));
+  }
+}
+
 // Keep the roosts in the tree and bring selected animals out to clear air.
-async function families(ctx, w) {
+export async function families(ctx, w, live = HOME) {
   const { scene } = w, food = fetcher(ctx, w), crew = [], animals = {};
   async function place(id, size, path, baby = false) {
     const b = await Beast.make(id, { size, head: baby ? 1.11 : 1, baby });
     scene.add(b.root);
-    Object.assign(b, path(0), { path, home: 0, still: true, flow: 0 });
+    Object.assign(b, path(0, w.n), { path, home: 0, still: true, flow: 0 });
     crew.push(b);
     return b;
   }
-  async function family(id, size, radius, path, spot, young, scale, home, meal, portion) {
+  async function family(id, radius) {
+    const { size, path, spot, young, home, portion, visit, call, k = 1 } = live[id];
     const b = await place(id, size, path);
-    const k = await place(young, scale, () => home, true);
-    b.spot = spot;
-    const a = animals[id] = { id, beast: b, kids: [k], size, sea: true, look: [0, radius], food: food(meal, portion) };
+    const kid = await place(YOUNG[id], young, () => home, true);
+    b.spot = spot.clone();
+    const a = animals[id] = { id, beast: b, kids: [kid], size, sea: true, look: [0, radius], food: food(MEAL[id], portion), reach: k };
     // Visit the young where they live. Only the bat pup comes to its parent.
     a.side = -1;
-    b.destination = () => a.with && a.visit ? a.visit : spot;
+    if (visit) a.visit = visit;
+    b.destination = () => a.with && a.visit ? a.visit : b.spot;
     a.kidCome = async q => {
-      if (id === 'bat') q.goal = spot.clone().add(V(-1.67, -.15, .44));
+      if (call) q.goal = spot.clone().add(call);
       q.face = .79;
       await wait(1650);
     };
     return a;
   }
-  const eagle = await family('eagle', 1.08, 2.06,
-    t => V(3.1 + .52 * sin(.73 * t), 3.44 + .38 * cos(.95 * t), 3.6 + .68 * sin(t)),
-    V(1.7, 4.45, 5), 'eaglet', .76, V(-.55, 5.01, .32), 'f_airFish', 1.27);
-  eagle.visit = V(2.03, 5.33, 1.19);
-  const perch = V(-3.22, 2.13, .96);
-  const owl = await family('owl', 1.12, 1.12, () => perch,
-    perch, 'owl', .58, V(-4.91, 1.65, .98), 'f_beetle', .92);
+  const eagle = await family('eagle', 2.06);
+  const owl = await family('owl', 1.12);
   owl.look[0] = .11;
-  const roost = V(-5.91, 3.93, -.35);
-  const bat = await family('bat', .86, 1.49,
-    t => roost.clone().lerp(V(-3.75 + 2.5 * sin(t * 1.08), 3.98 + .57 * sin(2.16 * t), 3.6 + cos(1.08 * t)), w.n),
-    V(-1.49, 3.69, 5.65), 'bat', .43, V(-4.96, 3.68, -.27), 'f_moth', .86);
-  const butterfly = await family('butterfly', .84, 1.38,
-    t => V(-.31 + .74 * sin(1.33 * t), 1.88 + .43 * cos(1.91 * t), 2.2 + .55 * sin(t)),
-    V(-.6, 2.03, 4), 'caterpillar', .65, V(-1.62, .706, 2.72), 'f_blossom', .84);
-  const bee = await family('bee', .88, 1.12,
-    t => V(3.3 + .56 * sin(1.72 * t), 1.31 + .26 * cos(2.3 * t), 1.72 + .61 * sin(1.3 * t)),
-    V(2.8, 1.97, 4.6), 'larva', .52, V(2.43, .59, 2.1), 'f_blossom', .87);
-
-  butterfly.visit = V(-.21, 1.45, 2.99);
-  bee.visit = V(3.55, 1.32, 2.56);
-
-  // Landing places for the owls and the two larvae.
-  cord(scene, [V(-5.12, 1.13, .98), V(-4.18, 1.13, 1), V(-2.72, 1.35, .84)], .16, standard('#95542d'));
-  const leaf = mesh(scene, new T.SphereGeometry(1, 18, 10), standard('#64ad2b'), -1.62, .49, 2.72);
-  leaf.scale.set(.43, .078, .77);
-  mesh(scene, new T.CylinderGeometry(.1, .16, .64, 8), standard('#498839'), -1.62, .17, 2.72);
-  mesh(scene, new T.CylinderGeometry(.6, .68, .55, 12), standard('#b77528'), 2.43, .02, 2.1);
-  for (let i = 0; i < 7; i++) {
-    const a = i * PI / 3, d = i ? .446 : 0;
-    const x = 2.43 + d * cos(a), z = 2.1 + d * sin(a);
-    mesh(scene, new T.CylinderGeometry(.26, .24, .25, 6), standard('#ffbb32'), x, .36, z);
-    mesh(scene, new T.CylinderGeometry(.191, .191, .015, 6), standard('#c57915'), x, .49, z);
-  }
+  const bat = await family('bat', 1.49);
+  const butterfly = await family('butterfly', 1.38);
+  const bee = await family('bee', 1.12);
 
   eagle.wide = 1.28;
   eagle.special = b => b.do('glide', 5.4, (q, s, bones) => {
@@ -310,7 +334,7 @@ async function families(ctx, w) {
     }
     q.roll = .42 * bank;
     q.spin = .65 * bank;
-    q.lift = .56 * sin(s * 2.34) * glide;
+    q.lift = .56 * eagle.reach * sin(s * 2.34) * glide;
   });
   owl.special = b => b.do('turn', 5.2, (q, s, bones) => {
     bones.head.rotation.y = 2.98 * (ease(.1, 1.4, s) - ease(2.2, 3.5, s)) - .88 * sin(PI * ease(3.5, 5.2, s));
@@ -325,11 +349,11 @@ async function families(ctx, w) {
     await b.do('echo', 5, (q, s) => {
       echoes.forEach((ring, i) => {
         const u = Math.max(0, sin((s - .15 * i) * PI / 2.25));
-        const d = .68 + 1.56 * u;
+        const d = (.68 + 1.56 * u) * bat.reach;
         ring.visible = u > 0;
-        ring.position.copy(q.pos).add(V(sin(q.yaw) * d, .06, cos(q.yaw) * d));
+        ring.position.copy(q.pos).add(V(sin(q.yaw) * d, .06 * bat.reach, cos(q.yaw) * d));
         ring.rotation.y = q.yaw;
-        ring.scale.setScalar(.15 + .53 * u);
+        ring.scale.setScalar((.15 + .53 * u) * bat.reach);
         ring.material.opacity = .9 * pulse(s, 5);
       });
     });
@@ -346,9 +370,9 @@ async function families(ctx, w) {
   bee.special = async b => {
     const center = b.spot.clone();
     await b.do('dance', 5.6, (q, s) => {
-      const a = s * TAU / 2.8, v = pulse(s, 5.6);
+      const a = s * TAU / 2.8, v = pulse(s, 5.6) * bee.reach;
       b.spot.set(center.x + 1.19 * sin(a) * v, center.y + .53 * sin(2 * a) * v, center.z);
-      q.roll = .36 * sin(24 * s) * v;
+      q.roll = .36 * sin(24 * s) * pulse(s, 5.6);
     });
     b.spot.copy(center);
   };
@@ -357,15 +381,15 @@ async function families(ctx, w) {
   return (dt, t) => {
     for (const b of crew) {
       if (!b.held) b.goal = null;
-      const target = b.held && b.destination ? b.destination() : b.goal || b.path(t);
-      const k = 1 - Math.exp(-dt * (b.held ? 4.5 : 2.35));
+      const target = b.held && b.destination ? b.destination() : b.goal || b.path(t, w.n);
+      let k = 1 - Math.exp(-dt * (b.held ? 4.5 : 2.35));
+      const far = hypot(target.x - b.x, target.y - b.y, target.z - b.z), fast = live.fast || Infinity;
+      if (far * k > fast * dt) k = fast * dt / far;
       b.x += (target.x - b.x) * k;
       b.y += (target.y - b.y) * k;
       b.z += (target.z - b.z) * k;
       if (!b.held) {
-        const yaw = b === eagle.beast ? -.71 + .47 * cos(.53 * t)
-          : b === bat.beast ? w.n * .86 * cos(1.08 * t)
-          : b === owl.beast ? .25 : b.o.baby ? .35 : -.28 + .3 * sin(t * 1.3);
+        const yaw = b.o.baby ? .35 : live.yaw(b.id, t, w.n, b);
         b.yaw += turn(b.yaw, yaw) * k;
       }
       if (b.id === 'bat') {
@@ -393,6 +417,10 @@ export async function build(ctx) {
   const { balloon, fabric } = hotAir(scene);
   w.hide.push({ o: kite, only: 'eagle' });
   const fly = await families(ctx, w);
+  // Landing places for the owls and the two larvae.
+  cord(scene, [V(-5.12, 1.13, .98), V(-4.18, 1.13, 1), V(-2.72, 1.35, .84)], .16, standard('#95542d'));
+  leafSeat(scene, -1.62, 0, 2.72);
+  honeycomb(scene, 2.43, 0, 2.1);
   const taps = {};
   let time = 0;
   function tap(id, at, r, col, sound, obj) {

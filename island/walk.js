@@ -21,7 +21,8 @@ export const WALKS = {
   desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'], sight: { ostrich: [[12.4, -4.6], [10.9, -7.6], [13.9, -7.6], [12.4, -10.6]] }, stand: { tent: [-8.9, 3.0] } },
   savanna: { start: [-2.5, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1'], reach: { hippo: 5 } },
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
-  ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] }
+  ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] },
+  air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] } // the balloon stands there
 };
 
 // ---------- the map of squares
@@ -61,7 +62,7 @@ export function walker(api) {
       meshes.push(o); if (!K.soft.includes(n)) { if (!cache.has(n)) cache.set(n, points(o.geometry)); const L = cache.get(n), sw = K.swing?.[n]; if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); stamp(L, m4.premultiply(o.matrixWorld)); } else if (sw) { const h = o.parent, a = h.rotation.y; for (const q of sw) { h.rotation.y = -q * Math.sign(o.scale.x); h.updateMatrixWorld(true); stamp(L, o.matrixWorld); } h.rotation.y = a; h.updateMatrixWorld(true); } else stamp(L, o.matrixWorld); } }
       o.children.forEach(visit); };
     w.scene.updateMatrixWorld(true); w.scene.children.forEach(visit);
-    for (let i = 0; i < taken.length; i++) { const x = cx(i), z = cz(i); taken[i] = solid[i] || hypot(x * .85, z) > 20.5 || hypot(x, z + RING) > TRACK - 2.7 ? 1 : 0; if (!taken[i]) for (const q of w.waters) if (hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x && w.H(x, z) < q.position.y - .1) taken[i] = 1;
+    for (let i = 0; i < taken.length; i++) { const x = cx(i), z = cz(i); taken[i] = solid[i] || (w.edge ? w.edge(x, z) : hypot(x * .85, z) > 20.5 || hypot(x, z + RING) > TRACK - 2.7) ? 1 : 0; if (!taken[i]) for (const q of w.waters) if (hypot(x - q.position.x, z - q.position.z) < (q.geometry.parameters?.radius || 0) * q.scale.x && w.H(x, z) < q.position.y - .1) taken[i] = 1;
       for (const [hx, hz, hr] of K.holes || []) if (hypot(x - hx, z - hz) < hr) taken[i] = 1;
       for (const b of w.bridges || []) { const [d, a] = b.at(x, z); if (d < -.05 || d > b.len + .05) continue; if (abs(a) < b.half) taken[i] = solid[i] = 0; else if (abs(a) < b.half + .2) taken[i] = 1; } }
     for (const b of w.bridges || []) meshes.push(b.o);
@@ -111,7 +112,7 @@ export function walker(api) {
   const blend = C => { from = { ...C }; glide = 0; };
   // how close opens the four activities, and the place to stand while they are open: near where the child came from, with nothing in between
   const reach = a => WALKS[name].reach?.[a.id] ?? clamp(api.distance(a) * .66, 1.25, 4.2);
-  W.spot = (a, d = api.distance(a)) => { const b = a.beast, f = front(a), see = WALKS[name].sight?.[a.id] || []; let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0) + .9 * see.filter(q => !W.clear(x, z, ...q)).length; if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
+  W.spot = (a, d) => { const b = d && a.visit || a.beast.spot || a.beast; d ??= api.distance(a); const f = front(a), see = WALKS[name].sight?.[a.id] || []; let y0 = atan2(me.x - b.x, me.z - b.z); if (f != null) y0 = f + clamp(turn(f, y0), -.5, .5); let best = y0, bs = 1e9; for (let i = 0; i <= 40; i++) { const y = y0 + ceil(i / 2) * (i & 1 ? 1 : -1) * .157, x = b.x + sin(y) * d, z = b.z + cos(y) * d, s = abs(y - y0) + (f != null && abs(turn(f, y)) > .55 ? 4 : 0) + (W.clear(x, z, b.x + sin(y) * .7 * a.size, b.z + cos(y) * .7 * a.size) ? 0 : 3) + (off(x, z) || room(x, z) < BODY ? 2 : 0) + (off(x, z) || !ok[cell(x, z)] ? 1 : 0) + .9 * see.filter(q => !W.clear(x, z, ...q)).length; if (s < bs - 1e-6) { bs = s; best = y; } } W.base = best; goal = path = null; ring.visible = false; return best; };
   // how far to look up: only for the ones in a tree
   const tilt = a => { const b = a.beast; return up(b) ? clamp(atan2(b.pos.y + a.look[0] * b.scale - me.y - EYE, hypot(b.x - me.x, b.z - me.z)), -.05, .6) : -.05; };
   // after the activities the child stands where the picture was taken from
