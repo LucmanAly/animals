@@ -29,6 +29,7 @@ There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes
 - Realistic, bright, friendly 3D. Soft shapes with colour variation. No outlines, no cartoon eyebrows. Nothing scary, no hunting shown.
 - Lines: one or two short sentences, simple words, true facts. Say "one of the" unless a record is certain.
 - Sounds: real recordings with a free licence (CC0, CC BY, public domain), put in `making/recordings/`. Open each sound's own page first: one "polar bear" was a man talking and a "tiger roar" was AI. If no real one exists, say so in the credits.
+- To save weight in `worlds/W.json`: `"voice": "40k"` makes the voice lines smaller; `"again": [2, 0.5]` in a clip plays a very short call twice, with a pause.
 - Weight: under 1.1 million triangles in `aw.py shot`, under 7 MB to load. Use `many()` for copies and `like` for lighter far copies.
 - Leave the finished worlds alone. Shared files (`core.js`, `land.js`, `swim.js`, `main.js`) get small additions only.
 - No family names or personal details anywhere: the repo is public.

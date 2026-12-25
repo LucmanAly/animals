@@ -100,7 +100,7 @@ export async function build(ctx) {
   { const A = [], B = [], F = []; for (const [x, z, s] of [[-18.2, 2.4, 1.3], [8.6, -10.4, 1.1], [17.6, 1.2, 1.5], [-7.4, -14.6, 1.4], [-16.4, -13.6, 1.8], [9.4, 9.6, .7], [-9.6, 9.0, .8]]) A.push({ x, z, y: H(x, z) - .1, s, a: r() * 6 }); for (const [x, z, s] of [[17.4, -9.0, 1.35], [-20.2, -10.2, 1.3]]) B.push({ x, z, y: H(x, z) - .1, s, a: r() * 6 }); for (let i = 0; i < 15; i++) { const a = rr(-3.0, -.14), q = rr(46, 92), x = cos(a) * q * 1.1, z = sin(a) * q; (i % 5 ? F : B).push({ x, z, y: H(x, z) - .4, s: i % 5 ? rr(3, 6) : rr(1.8, 2.8), a: r() * 6 }); } scene.add(many(geo.dRock0, mat, A), many(geo.dRock1, mat, B), many(geo.dRock0, mat, F, false)); }
 
   // ---- date palms. Young ones have no trunk yet
-  const L = [], young = []; for (const [x, z, s, a] of [[2.0, -5.6, 1.02, .4], [4.4, -6.6, 1.2, 2.2], [7.2, -6.0, 1.0, 4], [9.6, -3.6, 1.12, 5.4], [10.0, .8, .92, .9], [-15.2, -4.6, 1.1, 3.4], [-13.4, -5.8, .95, 1.2], [15.4, 2.2, 1.05, 2.8], [18.4, 6.4, .9, .2], [-18.6, 6.0, 1.0, 1.7]]) L.push({ x, z, y: H(x, z) - .12, s, a });
+  const L = [], young = []; for (const [x, z, s, a] of [[2.0, -5.6, 1.02, .4], [4.4, -6.6, 1.2, 2.2], [7.2, -6.0, 1.0, 4], [9.6, -3.6, 1.12, 5.4], [10.0, .8, .92, .9], [-15.2, -4.6, 1.1, 3.4], [-13.4, -5.8, .95, 1.2], [16.6, 3.8, 1.05, 2.8], [18.4, 6.4, .9, .2], [-18.6, 6.0, 1.0, 1.7]]) L.push({ x, z, y: H(x, z) - .12, s, a });
   const Lf = []; for (let i = 0; i < 14; i++) { const a = rr(-2.9, -.24), q = rr(30, 62), x = cos(a) * q * 1.1, z = sin(a) * q; Lf.push({ x, z, y: H(x, z) - .3, s: rr(1.1, 1.7), a: r() * 6 }); } for (const [x, z, s] of [[8.9, 2.4, .55], [1.2, -4.0, .5], [-14.6, 2.8, .7], [8.7, -7.8, .75], [6.0, -5.2, .45]]) young.push({ x, z, y: H(x, z) - .05, s, a: r() * 6 });
   scene.add(many(geo.dTrunk, palmy, L), many(crown(30, V(.42, 5.62, 0), 2.8), leaf, L), many(geo.dTrunkf, palmy, Lf, false), many(crown(15, V(.42, 5.62, 0), 2.8), leaf, Lf, false), many(crown(15, V(0, .05, 0), 2.5, .35), leaf, young));
 
@@ -111,7 +111,7 @@ export async function build(ctx) {
   { const D = [[], []], B = []; for (let i = 0; i < 150; i++) { const x = rr(-24, 24), z = rr(-20, 12.5); if (!free(x, z, .3) || sand(x, z) > .9) continue; if (i % 6 === 0) B.push({ x, z, y: H(x, z) - .06, s: rr(.75, 1.2), a: r() * 6 }); else D[i % 2].push({ x, z, y: H(x, z) - .04, s: rr(.6, 1.15), a: r() * 6, c: new T.Color().setHSL(.12, .35, rr(.82, 1)) }); } scene.add(many(geo.drygrass0, blades, D[0], false), many(geo.drygrass1, blades, D[1], false), many(geo.dShrub, lean, B)); }
 
   // ---- flowers: three desert roses, and small ones in patches
-  const roses = [[8.4, 6.6, 1.05], [-7.6, 6.4, .95], [-2.0, 11.0, .8]].map(([x, z, s], i) => put('dRose', x, z, i * 2.1, s, -.10)), PATCH = [[1.2, 5.0], [9.6, 4.6], [-1.6, -6.2], [-11.2, 4.6], [6.6, 10.2]], F = [[], [], []];
+  const roses = [[8.4, 6.6, 1.05], [-7.6, 6.4, .95], [-2.0, 11.0, .8]].map(([x, z, s], i) => put('dRose', x, z, i * 2.1, s, -.10)), PATCH = [[1.2, 5.0], [9.6, 4.6], [-1.6, -6.2], [-11.2, 4.6], [2.2, 11.2]], F = [[], [], []];
   PATCH.forEach(([x, z], j) => { for (let i = 0; i < 9; i++) { const a = i * 2.4 + j, q = .42 * sqrt(i), X = x + cos(a) * q, Z = z + sin(a) * q; if (pool(X, Z) > POOL[2] + .3) F[(i + j) % 3 === 0 ? (j + 1) % 3 : j % 3].push({ x: X, z: Z, y: H(X, Z) - .03, s: rr(.7, 1.15), a: r() * 6 }); } }); const beds = F.map((l, i) => many(geo['dBloom' + i], lean, l)); scene.add(...beds);
 
   // ---- footprints that go from the front, past the water and up over the dune
@@ -192,7 +192,7 @@ export async function build(ctx) {
   };
   // the ostrich runs two rounds, wings out, sand flying
   A.ostrich.special = async b => {
-    const f = b.face, o = [b.x, b.z], D = 6.4, c = [o[0] - .3, o[1] - 3.0], rx = 1.9, rz = 3.0; b.face = null; b.fixed = true; let puff = 0; const y0 = b.yaw; play('swish1');
+    const f = b.face, o = [b.x, b.z], D = 6.4, c = [o[0] - .8, o[1] - 3.0], rx = 1.5, rz = 3.0; b.face = null; b.fixed = true; let puff = 0; const y0 = b.yaw; play('swish1');
     await b.do('run', D, (q, s, B) => { const u = s / D, k = ease(0, .10, u) * (1 - ease(.90, 1, u)), a = PI * 4 * (u < .15 ? u * u / .3 : u > .85 ? .85 - (1 - u) ** 2 / .3 : u - .075) / .85, x = c[0] + rx * sin(a), z = c[1] + rz * cos(a); q.yaw += turn(q.yaw, atan2(rx * cos(a), -rz * sin(a))) * min(1, .10 + s * .6); q.x = x + (o[0] - c[0]) * (1 - ease(0, .12, u)); q.z = z; q.speed = 5.2 * k; for (const [n, g] of [['L', 1], ['R', -1]]) B['ear' + n].rotation.z = g * k * (.95 + .22 * sin(s * 13)); q.roll -= .10 * k; if (k > .5 && s > puff) { puff = s + .11; bits.burst('puff', 1, V(q.x, H(q.x, q.z) + .12, q.z), { col: ['#f3d6a0', '#e9bf82'], size: .30, v: .8, s: .5, g: -.6, life: .9 }); play('tick', { vol: .3, rate: .6 }); } });
     b.fixed = false; await b.go(o[0], o[1], 1.6); b.face = f; b.cheer(); await wait(500);
   };
@@ -201,10 +201,11 @@ export async function build(ctx) {
   for (const b of [A.tortoise.beast, ...A.tortoise.kids]) tuck(b);
   A.tortoise.special = async b => { const k = A.tortoise.kids[0]; await wait(300); play('pop0', { vol: .7 }); b.tuck = 1; await wait(500); k.tuck = 1; await wait(1700); b.tuck = .45; play('tick', { vol: .5 }); await wait(700); b.tuck = 1; await wait(900); b.tuck = 0; play('pop1', { vol: .6 }); await wait(500); k.tuck = 0; b.p.jaw = .5; bits.burst('star', 7, b.pos.clone().add(V(0, 1.1, 0)), { col: ['#ffe27a', '#ffffff'], size: .14, v: 1.2, s: .9, g: -1 }); await wait(600); b.p.jaw = 0; await wait(300); };
 
-  const base = tent.scale.clone(), rs = roses.map(o => o.scale.x); let spark = 0, stepNo = STEPS;
+  const necks = [A.camel, A.ostrich].flatMap(a => [a.beast, ...a.kids]), base = tent.scale.clone(), rs = roses.map(o => o.scale.x); let spark = 0, stepNo = STEPS;
   w.tick = (dt, t) => {
     const n = w.n, burn = max(ease(.25, .7, n), 1 - ease(5, 7, t - last.fire)), flick = .82 + .12 * sin(t * 11) + .10 * sin(t * 17.3 + 1), px = ctx.cam?.view?.fullHeight || innerHeight, dpr = min(devicePixelRatio || 1, 2);
     for (const f of soft) f(dt);
+    { const a = ctx.focus?.(), c = ctx.cam?.position; if (a) for (const b of necks) if (b !== a.beast && !a.kids.includes(b) && !b.held) { const hx = b.x + sin(b.yaw) * 1.3 * b.scale - c.x, hz = b.z + cos(b.yaw) * 1.3 * b.scale - c.z, dx = a.beast.x - c.x, dz = a.beast.z - c.z, L = hypot(dx, dz) || 1, u = (hx * dx + hz * dz) / L; if (u > -.8 && u < L - a.size && abs(hx * dz - hz * dx) / L < .9 * b.scale + a.size * 1.5 * clamp(u / L + .15)) b.away = true; } } // a long neck in front of the animal we look at
     fire.visible = burn > .02; fire.userData.k.value = burn; warm.intensity = burn * lerp(4, 11, n) * flick; if (burn > .5 && (spark -= dt) < 0) { spark = .5; bits.burst('drop', 1, V(FIRE[0], fy + .9, FIRE[1]), { col: ['#ffb03a', '#ff7a2a'], size: .045, v: 1.3, s: .3, g: .1, life: 1.7, jit: .3 }); }
     lamp.intensity = max(n * 13, 9 * (1 - ease(3, 4.5, t - last.lamp))) * (.95 + .05 * sin(t * 3)); { const s = t - last.tent, k = s < 1.6 ? sin(s * 11) * .02 * (1 - s / 1.6) : .003 * sin(t * .9); tent.scale.set(base.x * (1 - k * .5), base.y * (1 + k), base.z); }
     { const s = t - last.wind, k = 1 + 1.4 * (s < 4 ? ease(0, .3, s) * (1 - ease(2, 4, s)) : 0), u = wind.userData.u; u.t.value += dt * k; u.k.value = k; u.n.value = n; u.px.value = px * dpr * .5; const a = t * .085, x = 5.5 + 7.5 * sin(a), z = -10.4 + 1.6 * sin(a * 2.3); windAt.set(x, (w.H || H)(x, z), z); wind.position.copy(windAt); wind.position.y -= .1; swirl.at.set(x, windAt.y + 2.1, z); }

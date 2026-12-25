@@ -57,9 +57,10 @@ elif cmd=='sound':
             if not K[0]:from kokoro_onnx import Kokoro;K[0]=Kokoro('tts/kokoro-v1.0.onnx','tts/voices-v1.0.bin')
             x,r=K[0].create(t,voice='af_heart',speed=sp,lang='en-us');i=np.flatnonzero(abs(x)>.01);x=x[max(0,i[0]-int(.04*r)):i[-1]+int(.12*r)];sf.write('out/a.wav',x/abs(x).max()*.86,r);run('ffmpeg -y -loglevel error -i out/a.wav -ac 1 -ar 24000 -b:a '+kb+' '+p)
         return enc(p)
-    for n,c in s['clips'].items(): # name: {file, from, for, loop, rate, low, high}
+    for n,c in s['clips'].items(): # name: {file, from, for, loop, rate, low, high, again: [times, pause]}
         f='recordings/'+c['file'];x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(c.get('from',0)),'-t',str(c.get('for',4)),'-i',f,'-ac','1','-ar',str(R),'-af',f"highpass=f={c.get('low',60)},lowpass=f={c.get('high',12000)}",'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
         if c.get('rate'):i=np.arange(0,len(x)-1,c['rate']);x=np.interp(i,np.arange(len(x)),x)
+        if c.get('again'):times,gap=c['again'];k=min(len(x)//4,1600);x[:k]*=np.linspace(0,1,k);x[-k:]*=np.linspace(1,0,k);x=np.concatenate([x]+[np.zeros(int(gap*R),np.float32),x]*(times-1)) # a very short call, n times
         lo=c.get('loop');x=x-x.mean();q=min((.07 if lo else .17)/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9));x=np.tanh(x*q/.8)*.8;m=int((1.5 if lo else .15)*R)
         if lo:y=x[:-m].copy();t=np.linspace(0,1,m);y[:m]=y[:m]*np.sqrt(t)+x[-m:]*np.sqrt(1-t);x=y
         else:x[:640]*=np.linspace(0,1,640);x[-m:]*=np.linspace(1,0,m)

@@ -4,10 +4,10 @@
  "hi": "Welcome to the desert! Look, sand everywhere!",
  "animals": [
   {"id": "camel", "name": "Camel", "n": "A camel! This camel has one big hump.", "s": "Listen to the camel grumble!", "f": "Camels eat thorny leaves. Can you feed this camel?", "b": "A baby camel is a calf.", "x": "A thirsty camel drinks a lot of water! The hump stores fat, not water."},
-  {"id": "fennec", "name": "Fennec fox", "n": "A fennec fox! Look at those big ears.", "s": "Listen to the little fennec fox!", "f": "Fennec foxes eat fruit and insects. Can you give this one some dates?", "b": "A baby fennec fox is a kit.", "x": "Big ears let the heat out. The arctic fox has small ears to stay warm!"},
-  {"id": "meerkat", "name": "Meerkat", "n": "A meerkat! It stands up tall to look around.", "s": "Listen to the meerkat call!", "f": "Meerkats eat beetles. Can you give this meerkat one?", "b": "A baby meerkat is a pup.", "x": "One meerkat stands guard. When it calls, the others pop into the burrow!"},
-  {"id": "ostrich", "name": "Ostrich", "n": "An ostrich! It is the biggest bird in the world.", "s": "Listen to the ostrich! It is very deep.", "f": "Ostriches eat grass and seeds. Can you feed this ostrich?", "b": "A baby ostrich is a chick. It came out of a very big egg!", "x": "An ostrich cannot fly, but it can run very fast!"},
-  {"id": "tortoise", "name": "Tortoise", "n": "A tortoise! It carries its shell everywhere.", "s": "Listen to the tortoise!", "f": "Tortoises eat leaves and flowers. Can you feed this tortoise?", "b": "A baby tortoise is a hatchling. It came out of an egg.", "x": "A tortoise can pull its head and legs into its hard shell. Peekaboo!"}
+  {"id": "fennec", "name": "Fennec fox", "n": "A fennec fox! Look at those big ears.", "s": "Listen! The little fennec fox is singing.", "f": "Fennec foxes eat fruit and insects. Can you give this one some dates?", "b": "A baby fennec fox is a kit.", "x": "Big ears let the heat out. The arctic fox has small ears to stay warm!"},
+  {"id": "meerkat", "name": "Meerkat", "n": "A meerkat! It stands up tall to look around.", "s": "Meerkats call to each other. Listen!", "f": "Meerkats eat beetles. Can you give this meerkat one?", "b": "A baby meerkat is a pup.", "x": "One meerkat stands guard. When it calls, the others pop into the burrow!"},
+  {"id": "ostrich", "name": "Ostrich", "n": "An ostrich! It is the biggest bird in the world.", "s": "Listen! The ostrich snorts through its beak.", "f": "Ostriches eat grass and seeds. Can you feed this ostrich?", "b": "A baby ostrich is a chick. It came out of a very big egg!", "x": "An ostrich cannot fly, but it can run very fast!"},
+  {"id": "tortoise", "name": "Tortoise", "n": "A tortoise! It carries its shell everywhere.", "s": "Tortoises are very quiet. But sometimes one goes honk!", "f": "Tortoises eat leaves and flowers. Can you feed this tortoise?", "b": "A baby tortoise is a hatchling. It came out of an egg.", "x": "A tortoise can pull its head and legs into its hard shell. Peekaboo!"}
  ],
  "things": {
   "oasis": ["Oasis", "This is an oasis. Here there is water in the desert!"],
@@ -41,7 +41,16 @@
   "f_thorn": 3000, "f_dates": 2600, "f_seedgrass": 2600, "f_beetle": 1600, "f_bloomleaf": 2200, "dBurrow": 1800
  },
  "like": {"dTrunkf": "dTrunk"},
- "clips": { "amb_desert": { "file": "air-wind.flac", "for": 12, "low": 120, "high": 3200, "loop": true } },
+ "clips": {
+  "camel": {"file": "desert-camel.mp3", "from": 0.55, "for": 3.0},
+  "fennec": {"file": "desert-fennec.ogg", "from": 12.65, "for": 1.5, "low": 300},
+  "fennec_kid": {"file": "desert-fennec.ogg", "from": 0.6, "for": 0.8, "low": 300},
+  "meerkat": {"file": "desert-meerkat.mp3", "from": 1.4, "for": 2.5, "low": 260},
+  "ostrich": {"file": "desert-ostrich.mp3", "for": 0.44, "again": [2, 0.45]},
+  "tortoise": {"file": "desert-tortoise.mp3", "for": 0.29, "again": [2, 0.6]},
+  "splash": {"file": "desert-splash.mp3", "from": 1.15, "for": 1.3},
+  "amb_desert": { "file": "air-wind.flac", "for": 12, "low": 120, "high": 3200, "loop": true }
+ },
  "pics": {
   "camel": {"face": {"c": [0, 2.2, 1.2], "R": 0.75, "yaw": -0.5}, "baby": ["camelcalf", {"head": 1.1, "yaw": -0.7, "fit": 0.72}], "food": "f_thorn"},
   "fennec": {"face": {"c": [0, 1.3, 0.62], "R": 0.62, "yaw": -0.43}, "baby": ["fkit", {"head": 1.1, "yaw": -0.7, "fit": 0.78}], "food": "f_dates"},
