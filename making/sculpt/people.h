@@ -54,7 +54,7 @@ static M face(V p,const Face&F){SYM KS=KH=KT=0;KS=1;V sk=F.skin;
   m.add(ell(l,{-.86f*r,-.01f*r,.42f*r},{.14f*r,.10f*r,.12f*r}),{.93f,.62f,.56f},.3f,3,.004f);
   KS=0;float th=F.lash*mix(.75f,1.35f,ss(-.6f*r,.8f*r,l.x));float ls=hypotf(std::min(A+.0005f,0.f)+std::max(A-.0030f,0.f),R-.0070f)-th;ls=smax(ls,zc*.55f-l.z,.004f);m.add(ls,{.20f,.13f,.10f},.6f,3,.002f,.0015f);KS=1;}
  // eyebrows lie on the face
- {float t;float b=F.by;float d=bend2(q.x,p.y,{.036f,.314f+b,0},{.085f,.338f+b+.010f*(F.arch-1),0},{.146f,.300f+b,0},&t);float wd=F.brow*(1.f-.62f*t)*ss(-.12f,.10f,t);float th=DET?.0012f*sinf((q.x*.8f+p.y*(1.2f-1.5f*t))*620):0;KS=0;KT=1;float hh=h;m.add(smax(smax(d-wd,hh-.0045f-th,.004f),.04f-p.z,.01f),F.browc,.75f,13,.003f,.0018f,.03f);KS=1;KT=0;
+ {float t;float b=F.by;float d=bend2(q.x,p.y,{.036f,.314f+b,0},{.085f,.338f+b+.010f*(F.arch-1),0},{.146f,.300f+b,0},&t);float wd=F.brow*(1.f-.62f*t)*ss(-.12f,.10f,t);float th=DET?.0012f*sinf((q.x*.8f+p.y*(1.2f-1.5f*t))*620):0;KS=F.old>.5f?0:1;float hh=h;m.add(smax(smax(d-wd,hh-.0045f-th,.004f),.04f-p.z,.01f),F.old>.5f?hex(0xb9b4ac):V{.26f,.165f,.11f},.75f,13,.003f,.0018f,.03f);KS=1;
   if(FULL){float k=.75f*expf(-powf((p.y-.318f-b)/.034f,2))*ss(.165f,.12f,q.x)*ss(.05f,.10f,p.z);for(int i=0;i<NB;i++)m.w[i]*=1-k;m.w[13]+=k;}}
  // the corners of the mouth can smile
  if(FULL){V o=q-V{F.mw*1.02f,F.my+F.bow*F.mw*F.mw,.165f};float k=.85f*expf(-(o.x*o.x+o.y*o.y*1.1f+o.z*o.z*.5f)/.0013f)*(1-m.io*.3f);for(int i=0;i<NB;i++)m.w[i]*=1-k;m.w[LR(26)]+=k;}
@@ -148,8 +148,8 @@ static M h_woman2(V p){Face F=WOMAN();F.nw=1.10f;F.nr=.0240f;F.ul=.0195f;F.ll=.0
  static const float T[9]={.425f,.418f,.385f,.320f,.215f,.150f,.110f,.060f,.030f};float a=atan2f(q.x,p.z+.02f);float cu=(p.y>-.1f)?curls(p,21,.020f):0;float d=ell(p,{0,.330f,-.045f},{F.w+.062f,.232f,.246f});d=smin(d,ell(q,{.150f,.215f,-.070f},{.100f,.130f,.130f}),.07f);d=smax(d,-ell(p,{0,.190f,.140f},{.205f,.225f,.165f}),.03f);d=smax(d,edge(a,T)-p.y,.03f)+cu;
  m.add(d,FULL?mix(c1*.9f,c2,ss(.0f,-.018f,cu)):c2,.72f,3,.008f,.004f);
  // a wide band
- KT=0;float b=smax(ell(p,{0,.330f,-.045f},{F.w+.070f,.243f,.262f}),fabsf(p.z-.020f+.25f*(p.y-.30f))-.022f,.008f);b=smax(b,.250f-p.y,.01f);m.add(b,hex(0xf2b63a),.7f,3,.004f,.0015f);KT=KH=0;return m;}
-static M h_scarf(V p){Face F=WOMAN();F.er=.0515f;F.nw=.95f;M m=face(p,F);V q{fabsf(p.x),p.y,p.z};KT=1;KH=.25f;float a=atan2f(p.x,p.z+.02f);V w=hex(0xf4f2ee);
+ KT=0;float b=smax(ell(p,{0,.330f,-.045f},{F.w+.076f,.249f,.262f}),fabsf(p.z-.020f+.25f*(p.y-.30f))-.022f,.008f);b=smax(b,.385f-p.y,.008f);m.add(b,hex(0xf2b63a),.7f,3,.004f,.0015f);KT=KH=0;return m;}
+static M h_scarf(V p){Face F=WOMAN();F.er=.0515f;F.nw=.95f;F.ear=.35f;M m=face(p,F);V q{fabsf(p.x),p.y,p.z};KT=1;KH=.25f;float a=atan2f(p.x,p.z+.02f);V w=hex(0xf4f2ee);
  // smooth cloth round the head and the neck, the face looks out of an egg-shaped opening
  float fo=.0050f*sinf(p.y*52+a*5+3*vn(p*6))*ss(.20f,-.02f,p.y)+.0022f*sinf(p.y*30+q.x*38+2*vn(p*5));float d=ell(p,{0,.296f,-.032f},{F.w+.030f,.234f,.240f});d=smin(d,ell(p,{0,.060f,-.030f},{.155f,.170f,.150f}),.08f);d=smin(d,ell(p,{0,-.110f,-.030f},{.200f,.090f,.160f}),.07f)+fo;d=smax(d,-.165f-p.y,.02f);
  float e=ell({p.x,p.y,(p.z-.20f)*.55f},{0,.232f,0},{.146f,.212f,.21f});d=smax(d,-e,.016f);m.add(d+(DET?weave(p,190,.0007f):0),w,.80f,3,.006f,.003f);
@@ -158,7 +158,7 @@ static M h_scarf(V p){Face F=WOMAN();F.er=.0515f;F.nw=.95f;M m=face(p,F);V q{fab
 static M h_man2(V p){Face F;F.w=.182f;F.jw=1.16f;F.chin=1.16f;F.neck=.082f;F.nr=.0265f;F.nw=1.16f;F.brow=.0092f;F.lash=.0024f;F.ul=.0160f;F.ll=.0205f;F.lip={.78f,.46f,.42f};M m=face(p,F);V q{fabsf(p.x),p.y,p.z};HAIR KH=.6f;float cu=curls(p,30,.010f);
  static const float T[9]={.425f,.418f,.392f,.335f,.215f,.205f,.260f,.120f,.075f};float a=atan2f(q.x,p.z+.02f);float d=ell(p,{0,.312f,-.030f},{F.w+.016f,.222f,.218f});d=smax(d,edge(a,T)-p.y,.016f)+cu;m.add(d,FULL?mix(c1*.9f,c2,ss(0,-.009f,cu)):c2,.75f,3,.006f,.003f);
  // a short beard: it leaves the lips and the cheeks free
- if(FULL||p.y<.26f){M n=face(p,F);float my=F.my+F.bow*p.x*p.x,ty=p.y-my;float low=.215f*ss(.105f,.170f,q.x)+.055f*ss(.05f,.11f,q.x);float e=std::max(p.y-.018f-low,.004f-p.y-.02f*ss(.02f,.10f,p.z)-.02f);e=std::max(e,(.022f-p.z)*.8f);e=smax(e,-smax(fabsf(ty+.004f)-.022f,q.x-F.mw*1.12f,.012f),.010f);float r=n.d+.002f-.0125f*ss(.0f,-.030f,e)+.35f*curls(p,46,.008f)*ss(0,-.02f,e);
+ if(FULL||p.y<.26f){M n=face(p,F);float my=F.my+F.bow*p.x*p.x,ty=p.y-my;float low=.215f*ss(.105f,.170f,q.x)+.055f*ss(.05f,.11f,q.x);float e=std::max(p.y-.018f-low,.004f-p.y-.02f*ss(.02f,.10f,p.z)-.02f);e=std::max(e,(.030f-p.z)*.8f);e=smax(e,(p.z-.078f-1.05f*std::max(0.f,.215f-p.y))*.7f,.020f);e=smax(e,-smax(fabsf(ty+.004f)-.022f,q.x-F.mw*1.12f,.012f),.010f);float r=n.d+.002f-.0125f*ss(.0f,-.030f,e)+.35f*curls(p,46,.008f)*ss(0,-.02f,e);
   KT=1;V bc=FULL?mix(c1,c2,.4f+.4f*vn(p*60)):c1;float w14=0;if(FULL)w14=n.w[14];m.add(r,bc,.80f,3,.006f,.003f);if(FULL&&r<m.d+.004f){for(int i=0;i<NB;i++)m.w[i]=n.w[i];}(void)w14;}
  KT=KH=0;return m;}
 static M h_gpa(V p){Face F;F.w=.180f;F.jw=1.10f;F.chin=1.05f;F.neck=.072f;F.er=.0470f;F.up=.44f;F.lo=.36f;F.nr=.0290f;F.nw=1.12f;F.nl=.160f;F.nz=.226f;F.ear=1.16f;F.old=1;F.brow=.0105f;F.by=.004f;F.arch=1.7f;F.lash=.0018f;F.ul=.0115f;F.ll=.0160f;F.lip={.86f,.55f,.50f};F.cheek=1.10f;M m=face(p,F);V q{fabsf(p.x),p.y,p.z};HAIR

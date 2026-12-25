@@ -329,3 +329,35 @@ Not checked: a real iPhone.
 - T4: `w.lit.shop = 0` keeps a building dark at night, `userData.time(h)` of the school sets its clock.
 - T8: add `town` to `READY`, `WALKS` and `src/bed.py` (there are no animals, so bedtime needs a way of its own), the line `i_town`, `pic/town.webp`. The map of `walk.js` is 54 x 42 steps, the town needs about 76 x 52. Sideways the town is below the edge of the picture when the map opens: turn the first view or go further back. New `island/cover.webp`.
 - T4 and T8: find a real recording of a quiet street.
+
+## Step T2, town people (25 December 2026, game commit GAMECOMMIT)
+**Done**
+- `island/people.js` (who there is, colours, movements) and `models/p/` (10 heads, 13 bodies). Man, woman, boy, girl, baby, grandfather and grandmother on one skeleton of 28 bones. Grown-ups share all heads, bodies and clothes: every face can do every job.
+- Three more faces for grown-ups: a man with a beard, a woman with curls, a woman with a headscarf. Six skin tones, seven hair colours, clothes in any colour. All of them invented.
+- Work clothes: shopkeeper, teacher, doctor, nurse, firefighter (helmet), driver (cap). Plain clothes without any badge, name or logo.
+- Stand, walk, wave, sit, carry a thing in both hands, walk hand in hand. They also blink, smile, look at somebody and talk (`p.jaw`).
+- Feet that stand keep their spot in the world, hands that hold are led to the thing they hold. Skirts, aprons and coats are laid over the thighs of somebody who sits.
+- Mouths come from `sculpt/mouth.h`, looked at shut, half and wide open from the front, the side and between, all ten heads.
+- How to use and to make them: `ISLAND.md`, "The people of the town". Checks: `peopletest.py`, `peopletown.py`.
+
+**Measured** (all 13 people of the family and the jobs)
+- A person has 9,500 to 11,800 triangles. The town with 13 people walking in it: at most 394,800 upright and 414,100 sideways, day and night, shadows and train included. So about 680,000 are left for rooms, cars and guests.
+- Picture memory: 69 MB for all 13 people with 20 different heads and bodies, about 3 MB for each part. The town itself has none. A part that two people share counts once.
+- To load: all 23 parts 4.3 MB, with the town itself 5.1 MB, of 7.
+- A standing foot moves at most 1.0 hundredth of a unit (a man is 2.2 units tall). The front of a shoe dips at most 1.2 hundredths into the ground when the heel comes up.
+- Hand in hand: the middles of the two hands stay within 3.8 hundredths of each other, man and baby 6.8 at the worst moment of a turn. A grown-up bends down a little for the baby.
+- Pictures given back when the people leave: the map has 7 textures afterwards, as after a trip to the farm.
+- The six places, the mountain top, the sea and the six worlds of the main game open as before, no errors. The sculptor for animals gives exactly the same animal as before (bat, compared byte for byte).
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody stands in the town yet: that is T4. The checks put them there themselves.
+- The limits for stretched cloth in `peopletest.py` were chosen after looking at the pictures. Sitting in a skirt, an apron or a long coat stretches cloth the most.
+- They do not walk around each other or around things by themselves. No running, no stairs. No voices yet.
+- The edges of some shirts and the yellow hair band are a little ragged from very near.
+
+**For later steps**
+- Limit for T4 to T8: about 30 MB of picture memory and 1.9 MB to load are left if all 13 are there at once. Let people share parts: another skin tone, hair and cloth costs nothing.
+- Give back: `p.dispose()` for each, then `await forgetPeople()` when the town closes.
+- T3: a seat for somebody who sits is the height of its top (a bench .5, for a child .34). T4: `p.go()` walks in a straight line, so rooms need way points. T5: grown-ups hold their hands on the wheel by themselves only if a target is given: the arms take targets inside `update`, see `hk` there.
+- Ideas: a push chair, a school bag, a bow for the dress.

@@ -1,7 +1,7 @@
 // Made by make-offline.mjs. Do not edit by hand.
 const CACHE = 'animal-worlds', FILES = {
  "air.js": "d78351e463",
- "core.js": "9641083644",
+ "core.js": "c1bd05da9d",
  "data.json": "01588a977f",
  "desert.js": "498c6b6ec1",
  "farm.js": "8563d8c39c",

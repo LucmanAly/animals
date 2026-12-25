@@ -11,5 +11,5 @@ a=xatlas.Atlas();a.add_mesh(P.astype(np.float32),ix,v[:,3:6].copy());co=xatlas.C
 M=len(vm);w=np.zeros((M,16),np.float32);w[:,:6]=v[vm,:6];w[:,6:8]=uv;w[:,8:]=v[vm,6:];open(f'rawst/{n}.uv','wb').write(struct.pack('<ii',M,idx.size)+w.tobytes()+idx.astype(np.uint32).tobytes())
 q=w[:,:8];open(f'rawst/{n}.bk','wb').write(struct.pack('<ii',M,idx.size)+q.astype(np.float32).tobytes()+idx.astype(np.int32).tobytes())
 subprocess.run([S,'bake',n,f'rawst/{n}.bk',str(N),f'rawst/{n}']+[e for e in extra if e!='--keep'],check=True);t=np.fromfile(f'rawst/{n}.tex',np.uint8).reshape(N,N,7)
-Image.fromarray(t[:,:,:3]).save(f'rawst/{n}_c.webp',quality=82,method=6);Image.fromarray(t[:,:,3:6]).save(f'rawst/{n}_n.webp',quality=84,method=6)
+Image.fromarray(t[:,:,:3]).save(f'rawst/{n}_c.webp',quality=82,method=6);Image.fromarray(t[:,:,3:6]).save(f'rawst/{n}_n.webp',quality=int(__import__('os').environ.get('FINE','84')),method=6)
 subprocess.run(['node','src/packStudio.mjs',n],check=True);print(n,'done',round(time.time()-t0),'s',flush=True)

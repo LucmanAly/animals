@@ -3,7 +3,7 @@
 //   await p.go(x, z, speed)        walks there        p.face = angle           turns on the spot
 //   p.wave(seconds)                                   p.sit({ x, y, z, yaw })  stands in front of a seat, sits down;  await p.rise()
 //   p.carry(object, width)         in both hands;     p.carry(null)            p.lead(child)  walks hand in hand;  p.letGo()
-//   p.look = {x, y, z} or a person                    p.q.jaw, p.q.smile, p.q.brow  0 to 1
+//   p.look = {x, y, z} or a person                    p.p.jaw, p.p.smile, p.p.brow  0 to 1
 // Feet never slide: a foot that stands keeps its spot in the world, and the leg is bent to reach it. Hands that hold something work the same way.
 import * as T from 'three';
 import { getJSON, picture, parse, studio, plain, clamp, lerp, ease, turn, eyeParts, sizes, SIZE } from '../core.js';
@@ -122,7 +122,7 @@ export class Person {
   meet(c) {
     const A = this.J, s = this.leadSide, k = this.scale, u_ = this.q.duck, a = va.set((A.armL.x + .075 * u_) * s * k, 0, .02 + .05 * u_).applyAxisAngle(up, this.yaw), ax = this.x + a.x, az = this.z + a.z, ay = this.pos.y + (A.armL.y - this.drop - .055 * u_) * k, h = vb.set(-c.J.armL.x * s * c.scale, 0, .02).applyAxisAngle(up, c.yaw), cx = c.x + h.x, cz = c.z + h.z, cy = c.pos.y + (c.J.armL.y - c.drop) * c.scale, r1 = (this.L.reach + .05) * k * .96, r2 = (c.L.reach + .03) * c.scale * .93, d = hypot(ax - cx, az - cz) || .01;
     // on the upright plane between them: as low as the arm of the grown-up reaches, but not higher than the child can
-    let u = clamp(r1 / (r1 + r2), .3, .7), y = ay - sqrt(max(0, r1 * r1 - (d * u) ** 2)); const top = cy + sqrt(max(0, r2 * r2 - (d * (1 - u)) ** 2)) * .92; y = min(max(y, cy - r2 * .55), top); return vc.set(lerp(ax, cx, u), y, lerp(az, cz, u));
+    let u = clamp(r1 / (r1 + r2), .3, .7), y = ay - sqrt(max(0, r1 * r1 - (d * u) ** 2)); const top = cy + sqrt(max(0, r2 * r2 - (d * (1 - u)) ** 2)) * (c.kind === 'baby' ? 1.12 : .92); y = min(max(y, cy - r2 * .55), top); return vc.set(lerp(ax, cx, u), y, lerp(az, cz, u));
   }
   update(dt, t) {
     dt = min(dt, .05); this.clock = t; const b = this, Q = b.q, P = b.p, J = b.J, L = b.L, k = b.scale, g = b.gz, B = b.b, sp0 = b.walkSpeed; b.next?.(); b.next = null; if (b.waits) b.waits = b.waits.filter(([ok, f]) => !ok() || (f(), false));
@@ -139,7 +139,7 @@ export class Person {
     // ---- feet: a step begins when it is this foot's turn. Standing, a foot steps back under the body if it was left behind
     const pace = v / sp0, stride = L.tall * k * 1.28 * clamp(pace, .30, 1.6) ** .62, AIR = .40, f0 = v / stride; b.strideLen = stride; if (moving) b.phase += f0 * dt; else b.phase = Math.round(b.phase * 2) / 2;
     for (const f of b.feet) {
-      if (f.u >= 1 && !b.seatFeet) { const [nx, nz] = b.neutral(f), other = b.feet[f.s > 0 ? 1 : 0]; if (moving) { const p = b.phase + (f.s > 0 ? 0 : .5), n = Math.floor(p); if (n !== f.no && p - n < .5 && other.u > .55) { f.no = n; b.step(f, AIR / f0); } else if (other.u >= 1 && f.no === n && hypot(nx - f.x, nz - f.z) > max(stride * .55, L.tall * k * .42)) b.step(f, .2); } else { f.no = null; if (other.u >= 1 && !(sitting > .05) && (hypot(nx - f.x, nz - f.z) > .045 * k || abs(turn(f.yaw, b.yaw)) > .30)) b.step(f, .34); } }
+      if (f.u >= 1 && !b.seatFeet) { const [nx, nz] = b.neutral(f), other = b.feet[f.s > 0 ? 1 : 0]; if (moving) { const p = b.phase + (f.s > 0 ? 0 : .5), n = Math.floor(p); if (n !== f.no && p - n < .5 && other.u > .55) { f.no = n; b.step(f, AIR / f0); } else if (other.u >= 1 && hypot(nx - f.x, nz - f.z) > max(stride * .5, L.tall * k * (b.parentHand ? .20 : .26))) { f.no = n; b.step(f, .2); } } else { f.no = null; if (other.u >= 1 && !(sitting > .05) && (hypot(nx - f.x, nz - f.z) > .045 * k || abs(turn(f.yaw, b.yaw)) > .30)) b.step(f, .34); } }
       if (f.u < 1) { const T0 = moving ? min(f.T, AIR / max(f0, .2)) : max(.22, f.T * .7); f.u = min(1, f.u + dt / T0); const left = (1 - f.u) * T0, yaw = b.yaw + clamp(spin * (left + .15), -.5, .5), half = moving ? stride * (1 - AIR) / 2 : 0, a = moving ? atan2(b.vx, b.vz) : 0, [x, z] = b.neutral(f, b.x + b.vx * left * (moving ? 1 : 0) + sin(a) * half, b.z + b.vz * left * (moving ? 1 : 0) + cos(a) * half, yaw); const e = f.u * f.u * (3 - 2 * f.u); f.x = lerp(f.x0, x, e); f.z = lerp(f.z0, z, e); f.yaw = f.yaw0 + turn(f.yaw0, yaw) * e; const s = min(1, v / sp0); f.y = sin(PI * f.u ** .85) * (.050 + .045 * s) * k; f.pitch = lerp(f.p0, -.26 * s, ease(.1, .85, f.u)) + .10 * sin(PI * f.u) * s; if (f.u >= 1) { f.y = 0; f.down = 0; f.p1 = f.pitch; } }
       else if (f.u >= 1) { f.down = (f.down ?? 9) + dt; f.y = 0; const behind = moving ? ((b.x - f.x) * sin(f.yaw) + (b.z - f.z) * cos(f.yaw)) / stride : 0; f.pitch = (f.p1 || 0) * (1 - ease(0, .12, f.down)); const lift = ease(.10, .34, behind) * .55; f.pitch = max(f.pitch < 0 && lift < .001 ? f.pitch : 0, lift) || f.pitch * (lift < .001 ? 1 : 0); if (!moving) f.pitch = near(f.pitch, 0, 1 - exp(-dt * 10)); f.back = behind; }
     }

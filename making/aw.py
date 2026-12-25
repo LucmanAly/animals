@@ -5,7 +5,7 @@
   look A[,B]         quick picture of a sculpt                        -> out/look.png
   bake W [A]         sculpt -> finished animal model (1-2 min each)   -> ../models/a/
   mouths W | A,B     every mouth shut, half and wide open               -> out/mouths.png
-  people [A,B]       heads and bodies of the town's people          -> ../models/p/ (all: 6 min). Then peopletest.py
+  people [A,B]       heads and bodies of the town's people          -> ../models/p/ (all: 2 min). Then peopletest.py
   peoplelook A+B[,C] [turns]  quick picture of a sculpted person     -> out/look.png
   scenery W          sculpts -> scenery and food                      -> ../models/W.json
   sound W            voice lines + recordings                         -> ../sound/W.json
@@ -51,8 +51,9 @@ elif cmd=='people':
     import re;from concurrent.futures import ThreadPoolExecutor
     build('people');os.makedirs('rawst',exist_ok=True);os.makedirs('../models/p',exist_ok=True);L=a[1].split(',') if len(a)>1 else re.findall(r'(?:HEAD|BODY)\((\w_\w+)',open('sculpt/peoplelist.h').read())
     how=lambda n:(512,5000,.0045) if n[0]=='h' else (448,4500,.0055) if n=='b_baby' else (512,6000,.006) if n in('b_boy','b_girl') else (576,6800,.0066) # picture, triangles, grid
-    def one(n):q,t,c=how(n);print(run([sys.executable,'src/studio.py',n,str(q),str(t)],env=dict(STUDIO='./people',OUT='p',HEAD='9',LIPS='-.8',CELL=str(c),OMP_NUM_THREADS='1')).strip().split('\n')[-2],flush=True)
+    def one(n):q,t,c=how(n);print(run([sys.executable,'src/studio.py',n,str(q),str(t)],env=dict(STUDIO='./people',OUT='p',HEAD='9',LIPS='-.8',CELL=str(c),OMP_NUM_THREADS='1',FINE='68')).strip().split('\n')[-2],flush=True)
     with ThreadPoolExecutor(4) as ex:list(ex.map(one,L))
+    print(run(['node','src/lighten.mjs','pack',*L],env={'OUT':'p'}).strip())
 elif cmd=='peoplelook':
     build('people');run(['./people','look',a[1],'420','out/look.ppm',a[2] if len(a)>2 else '0,.7,1.57']);from PIL import Image;Image.open('out/look.ppm').save('out/look.png');os.remove('out/look.ppm');print('out/look.png')
 elif cmd=='scenery':

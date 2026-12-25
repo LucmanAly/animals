@@ -37,6 +37,15 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `w.lamps.NAME` from 0 to 1 is a lamp; the windows of a building follow the night and `w.lit`. `w.doors.NAME.DOOR.open(k)` opens a door.
 - `townfar.js` is the town on the map and seen from the mountain. It must stay invisible everywhere else: the jungle has no triangle to spare.
 
+## The people of the town (`island/people.js`, `sculpt/people.h`, `models/p/`)
+- Somebody is a head (`h_...`) and a body (`b_...`) on the same bones. `const p = await Person.make('woman', { job: 'doctor', face: 'woman2', skin: 3, hair: 'black', cloth: '#8fc3ea' })`, then `scene.add(p.root)`, `p.H = (x, z) => height of the floor`, `p.place(x, z, yaw)` and every moment `p.update(dt, t)`. `app.all` is for animals only: update people yourself.
+- Kinds are in `PEOPLE`, work clothes in `JOBS`, more faces for grown-ups in `FACES`. Any grown-up fits any job. `skin` 0 light to 5 dark. Two people with the same head or body share its pictures, so vary skin, hair and cloth first. A headscarf takes its colour from `hair`.
+- `await p.go(x, z, speed)`, `p.face = angle`, `p.wave(seconds)`, `p.carry(object, width)` and `p.carry(null)`, `await p.sit({ x, y, z, yaw })` (y is the top of the seat) and `await p.rise()`, `p.lead(child, 1 or -1)` and `p.letGo()`, `p.look = a point or a person`, `p.wear(false)` takes the hat off. Talking: `p.p.jaw` 0 to 1; also `smile`, `brow`, `nod`, `tilt`.
+- Never move `p.x` and `p.z` yourself: the feet are planted in the world and would slide. `place` puts somebody down anew.
+- When the place closes: `p.dispose()` for everybody, then `await forgetPeople()`.
+- A new head or body: a function in `sculpt/people.h`, its name in `sculpt/peoplelist.h`, `python3 aw.py peoplelook h_x+b_y`, then `python3 aw.py people h_x,b_y`. Eyes stand in two files with the same numbers: `EYEP` in `peoplelist.h` and `GROWN`, `SMALL`, `TINY` in `people.js`. Every head gets its mouth from `mouth.h`. Skin and dyed cloth are sculpted light and coloured in the game. A skirt, an apron or a long coat belongs in `SKIRTS` in `people.js`.
+- Then always: `python3 peopletest.py measure`, and look at `mouths`, `moves`, `sit` and `hold` (pictures in `out/`). In the town: `python3 peopletown.py 390x844`, `844x390`, both also with `night`.
+
 ## Who is lost? (`island/lost.js`)
 - In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
 - Each animal is lost once until the page is opened again, and there is no guest in the place where one has just come home. Leaving at any moment is fine: before the ride the animal stands in its old spot at the next visit, after the ride it counts as home.
