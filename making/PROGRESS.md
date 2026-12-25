@@ -31,7 +31,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | S2 | Beach animals and babies | done |
 | S3 | Beach sounds, food, activities | done |
 | S4 | Beach: train, walking, night, full check | done, check point 5 |
-| D1 | Dinosaur land and the way in | |
+| D1 | Dinosaur land and the way in | done |
 | D2 | Five dinosaurs and babies | |
 | D3 | Dinosaur sounds, food, activities | |
 | D4 | Walking, night, full check of the whole world | check point 6 |
@@ -760,3 +760,37 @@ Not checked: a real iPhone.
 - Once the child on foot stopped far from the bus stop it wanted to go to; once two people touched by less than 1 centimetre.
 
 **Not checked:** a real iPhone.
+
+## Step D1, dinosaur land and the way in (25 December 2026, game commit GAMECOMMIT)
+**Done**
+- A new land, "long, long ago": warm lake with steam, hot spring, tree ferns, old conifers, cycads, giant horsetails, ferns, first flowers, a hollow log, a nest with six eggs, seven giant footprints from the front to the lake (rain water stands in two), and a quiet volcano far away with a thin smoke. No grass, because there was hardly any then. No dinosaurs yet.
+- Nine kinds of things answer a tap, each with a spoken line: volcano (a bigger puff), warm lake (bubbles), hot spring (jumps up), tree ferns (shake), young ferns (unroll), footprints (one after the other, as if somebody walked), eggs (wiggle), dragonflies, flowers. The gate of the time tunnel is a tenth, but one only sees it on the ride and on foot.
+- The way in is a time tunnel on the train line. Colours turn from blue to green and gold on the way there, and back on the way home. Lines: "All aboard! Now we go back to long, long ago." and "Now we come back to today."
+- On the map a gate of old stones stands between farm and desert, with its own rails and light. It is drawn only on the map and from the mountain top.
+- Night: glowing spring, fireflies, amber lamps on the gates, stars.
+- Two real recordings (both CC0, credited, their pages opened): a hot spring on the Azores, a geyser in Bolivia.
+- Mended on all rides: when it began to get dark the camera jumped back to the place for a moment. Now it stays where it is.
+
+**Measured** (in a computer browser of phone size)
+- Dinosaur land: 636,354 triangles upright, 699,569 sideways in the ordinary view; most in any view or on the ride 772,604. So about 330,000 are left for five dinosaurs with babies, sideways.
+- No pictures in memory of its own. To load: 2.0 MB with the sounds that are there now, counted as in S1. About 5 MB are left for the dinosaurs.
+- Beside the jungle nothing was added: the gate is not drawn there. All visible shapes counted in the jungle and in the savanna, old code and new code side by side: 1,104,148 and 1,104,748, 1,006,846 and 1,007,226. The gate alone has 2,600, so it is not in them; the small difference is probably the steam of the train. At most drawn: 1,071,850 in the jungle sideways. The 1,080,676 of S4 stays the number to go by.
+- Every thing in the picture tapped by its position, 390x844 by day and 844x390 at night: all answered as the right thing. No errors.
+- Rides without errors: to the dinosaurs from the map, farm, savanna, jungle, town, sea and mountain; from there to farm, desert, jungle, town, beach, sea and mountain. Some by day, some at night, both ways up.
+- Three visits: pictures on the map 7 each time, one small shape more after each visit.
+- Bedtime that falls in dinosaur land: the train goes to the farm and the good night begins there.
+- Walking (switched on only for the test): all five places for the dinosaurs, footprints, nest, log and spring can be reached.
+- All ten places of the island and the six worlds of the main menu open, no errors.
+
+**Not finished or not checked**
+- A real iPhone. How fast the tunnel and the ferns run there is a guess.
+- Nobody has listened to the two recordings and the 13 new lines. The recordings were chosen by description and loudness.
+- The whole bedtime was tried only up to its beginning at the farm, not beside the jungle again.
+- A tap on the gate on foot gave no answer in one try (perhaps a tree stood before it). Look again when walking is opened.
+- The start picture `island/cover.webp` does not show the gate yet, and `pic/dino.webp` shows the land without a dinosaur.
+
+**For later steps**
+- D2: `SPOTS` in `dino.js` keeps five places free: brachio by the lake and the high trees, trex, trike, stego, ankylo. Fill `animals` in `making/worlds/dino.json` and in `build()`. The volcano is 21 high and far, tree ferns about 6, conifers about 11: a long neck may reach the ferns.
+- D2: the sculpts are in `making/sculpt/env4.h`. `aw.py test dino` needs at least one animal.
+- D3: "Nobody knows how it sounded" fits the `cry` lines; the land's own sounds are `amb_dino` and `geyser`.
+- D4: this worked for walking: `dino: { start: [3.6, 13, PI], soft: [] }`. The land across the railway is rather empty when one stands with the back to the lake. New start picture, new button picture with a dinosaur, bedtime. The balloon and the submarine never come here, so no line in `FREE`.

@@ -7,7 +7,7 @@ For a new world, these files are enough:
 1. this file
 2. `making/template/world.js`: a complete small world with a walker and a flyer
 3. `making/template/world.json`: everything about a world that is data (lines, scenery, sounds, pictures)
-4. `making/sculpt/beasts3.h`, `beasts4.h` (desert), `beasts5.h` (beach: birds with a slim bill, crabs) and `env3.h`: how to sculpt, with worked examples
+4. `making/sculpt/beasts3.h`, `beasts4.h` (desert), `beasts5.h` (beach: birds with a slim bill, crabs) `env3.h` and `env4.h` (land of the dinosaurs): how to sculpt, with worked examples
 5. `making/template/fly.txt`: wing beat and eye entries for a flyer
 
 There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes of base64, or history). `core.js`, `main.js` and the finished worlds have very long lines, so search them with a limit instead of reading them whole: `rg -n -M 200 --max-columns-preview "word" core.js`. For a finished world to imitate, `ice.js` is the clearest. For an animal in the house style, read one function in `making/sculpt/beasts2.h`, for example `penguin`.

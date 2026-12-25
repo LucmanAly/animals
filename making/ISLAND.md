@@ -1,6 +1,6 @@
 # The island (`island/`)
 
-One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. A seventh place is on top of the mountain, and a hot-air balloon goes there. An eighth is the bottom of the sea, and a submarine goes there. A ninth, the town, stands on an island of its own, and the train goes there over a bridge. Page: `/island/`. It is **not** linked from the main menu yet.
+One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. A seventh place is on top of the mountain, and a hot-air balloon goes there. An eighth is the bottom of the sea, and a submarine goes there. A ninth, the town, stands on an island of its own, and the train goes there over a bridge. A tenth, the land of the dinosaurs, is long ago, and the train goes there through a time tunnel. Page: `/island/`. It is **not** linked from the main menu yet.
 
 Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to read `core.js` or the worlds.
 
@@ -29,6 +29,14 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - In `main.js`, `sail` is the ride that is going on and `sailed` the one before it. The submarine keeps its camera between two of them (`cabin`); the balloon does not, and must not: its camera would fly through the cloth.
 - Swimming is walking with `swim` (how high above the sand) and `speed` in `WALKS.sea`. A swimmer that was just met does not open again for eight seconds, because it comes along by itself.
 - `making/src/lighten.mjs` makes finished models lighter without sculpting them again: `node src/lighten.mjs NAME PIXELS [TRIANGLES]` for an animal, `scenery WORLD` for scenery. `take` in a world's file copies a shape from another world's scenery (the submarine is copied into the island like this). `keep` lists recordings that stay as they are when the voice is made again.
+
+## Long, long ago (`dino.js`, `island/past.js`, `island/way.js`)
+- The place is called `dino` and is not in `PLACES`: its number is -4 (`spotOf` in `main.js`). `../dino.js` is an ordinary world; `past.js` wraps it for the island: railway (`w.line`, as in the town), station, two gates and the tunnel behind each. The train always comes out of the left gate and leaves through the right one. No island and no sea are to be seen there.
+- The tunnel is a tube along the railway, drawn only while the camera is in it (`near` and `inside` in `w.tick`). From outside a round light fills the gate (`light()`). Both use `look()` in `way.js`: blue is today, green and gold is long ago. It turns slowly, and five times slower for people who asked their phone for less motion. The veil `#dark.time` hides the loading.
+- With `dino` at one end the ride is always a train ride (`own()`, `past` in `travel()` and `enter()`). From sea or mountain the child first leaves by submarine or balloon and then comes out of the tunnel. On the way back `i_today` is spoken before the line of the next place.
+- `wayFar()` in `way.js` is the gate on the map and seen from the mountain, between farm and desert. `isl.way.userData.show(on)` switches it. It must stay invisible everywhere else: the jungle has no triangle to spare. It also leaves out the few trees that would stand before it, and puts them back.
+- `SPOTS` in `dino.js` keeps five places free, `shore(x, z)` is the distance to the water, `STEPS` are the footprints (made by `foot()`, pressed into fine pieces of ground by `track()`), `leaves()` makes every fern.
+- As long as nobody lives there it has no bedtime: `empty()` in `bed.js` sends the train to the farm. This ends by itself when `animals` is filled.
 
 ## The town (`island/town.js`, `houses.js`, `street.js`, `kit.js`, `townfar.js`)
 - The place is called `town` and is not in `PLACES`: its number is -3 (`spotOf` in `main.js`). It is in `READY` since Step T8: on the map, at the train stops and in the bedtime.
