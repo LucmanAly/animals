@@ -1,15 +1,17 @@
 # The island (`island/`)
 
-One island, five places in a ring round a snowy mountain, a train that joins them, sea all round. Page: `/island/`. It is **not** linked from the main menu yet.
+One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. Page: `/island/`. It is **not** linked from the main menu yet.
 
 Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to read `core.js` or the worlds.
 
 ## How it works
 - A place on the island **is an ordinary world file** (`farm.js`, `savanna.js`...), unchanged. `island/land.js` → `dress(w, i, isl)` sets it into the island: it blends the outer ground into the island (from about 21 to 28 steps from the centre), flattens the railway, and removes anything further out than about 27.
 - **Only one place is in memory at a time.** The train goes into a tunnel, the screen goes dark, the old place is let go (`close()` and `forget()`), the next one loads. Never load two places together: all the animals at once need about 580 MB and an iPhone would close the page.
-- `PLACES` in `island/land.js` is the ring, in order: farm, savanna, jungle, beach, ice. `READY` in `island/main.js` lists the ones the train can visit. The map pictures and the train stops are made from `READY`.
+- `PLACES` in `island/land.js` is the ring, in order: farm, desert, savanna, jungle, beach, ice. The desert and the beach are only scenery so far: a tap says "The train will go there soon!". `READY` in `island/main.js` lists the ones the train can visit. The map pictures and the train stops are made from `READY`.
 - In a place, +z is towards the sea, −z is towards the mountain. The railway runs at about z = +17, the beach starts at about z = +27, the water at about z = +33.
-- From far away a place is a few light shapes (`far` in `island/land.js`), sculpted by `python3 aw.py scenery island`.
+- Sizes in steps from the middle of the mountain: places `RING` 61, railway `TRACK` 78, coast about 95. If they change, change with them in `land.js`: `coast`, the end of the ridges (`spur`), `earth()`, the first rings of `sea()` and the spread of the trees; in `main.js` the distance of the view from above (`dist`, `tall`) and its fog. `STOP` and the cameras on the ride are kept in steps, so they follow by themselves.
+- From far away a place is a few light shapes (`far` in `island/land.js`), sculpted by `python3 aw.py scenery island`; the dunes (`dune()`) and the pool (`pool()`) of the desert are made in `land.js`.
+- **The place straight across the island is not drawn** while the child is in a place, nor are its trees and station (`far` and `wild` in `dress()`): the mountain hides it. Nothing behind the camera is drawn. Without this the jungle goes over the limit.
 
 ## Add a place
 1. Build and test it as a normal world with `ADD-A-WORLD.md`, up to and including its tests, but **do not** add it to the main menu in `index.html` unless asked. `app.open('name')` with `?test=1` opens it without a menu button. Keep everything that matters within 20 steps of the centre, and leave z > 13 free: the train is there.

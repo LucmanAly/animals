@@ -7,8 +7,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 |---|---|---|
 | A | Mouths mended | done |
 | B | Feed parent, baby or both | done, check point 1 |
-| 1 | Bigger island: a sixth place, the desert, between farm and savanna | next |
-| 2 | Desert scenery | |
+| 1 | Bigger island: a sixth place, the desert, between farm and savanna | done |
+| 2 | Desert scenery | next |
 | 3 | Desert animals and babies | |
 | 4 | Desert sounds, food, activities | |
 | 5 | Desert: train, walking, night, full check | check point 2 |
