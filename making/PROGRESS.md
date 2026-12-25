@@ -16,7 +16,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 8 | Sea as a stop | done |
 | L1 | Who is lost? | done |
 | L2 | Bedtime ending | done |
-| T1 | Town: ground, roads, outsides of the buildings | |
+| T1 | Town: ground, roads, outsides of the buildings | done |
 | T2 | Town: people | |
 | T3 | Town: vehicles | |
 | T4 | Town: the running day | |
@@ -296,3 +296,36 @@ Not checked: a real iPhone.
 - The full checks of the town, the beach and the dinosaurs (T8, S4, D4) must join bedtime: see `ISLAND.md`, "A new place joins".
 - The jungle has 8,000 triangles left at bedtime. Nothing more may be added there.
 - Ideas: a soft lullaby, or a place where a grown-up sets the time.
+
+## Step T1, town: ground, roads, outsides of the buildings (25 December 2026, game commit GAMEHASH)
+**The place, checked first with simple boxes**
+- The idea of a bridge with its own train stop works. The town does not fit on the ring, so it stands on its own small island, and its railway is a circle of its own over a stone bridge, seen on the map between ice and farm. Every ride there and back was tried: train, balloon and submarine.
+- It is not open yet: a tap on it on the map says "The train will go there soon!". Open it with `app.travel('town')` and `?test=1`. Step T8 opens it.
+
+**Done**
+- `island/town.js` (plan, ground, roads, bridge, park, taps, night), `island/houses.js` (six buildings), `island/street.js` (lamps, traffic lights, bus stop, fountain, playground), `island/kit.js` (building blocks and one material for bricks, roof tiles, paving, glass and lamps), `island/townfar.js` (the town on the map). See `ISLAND.md`, "The town".
+- A road that goes in a loop with two lanes, pavements, one crossing, traffic lights for cars and for people that change by themselves, a bus stop, a platform, a small park. Two homes, shop, school, hospital, fire station. Signs show pictures. No real signs or names; the hospital has a heart with a plaster and the letter H.
+- All doors really open, and the two halls of the fire station are empty rooms, 3 wide, 3.3 high and 7 deep.
+- Eleven kinds of things answer a tap with a spoken line.
+- Night: lit windows, street lamps, stars. Every building can be switched on its own.
+
+**Measured** (390x844 and 844x390, day and night)
+- Most triangles in the town: 259,938 upright, 265,124 sideways, train included. The first guess for ground and buildings was 550,000, so about 830,000 are left for people and cars.
+- Picture memory: the town adds no picture at all, everything is drawn by the material. Textures on the map after a trip are the same as after a trip to the farm (7).
+- To load, not compressed: 0.82 MB with the common sounds.
+- The map: 434,000 triangles. The mountain top, sideways: 773,000. In the six places and in the sea the town is not drawn, so they are as before (jungle on arrival by train 1,055,260).
+- Rides with ice, farm, savanna, desert, jungle, mountain and sea on the other end, no errors. All six worlds of the main game open, no errors.
+- Tapped by position, both ways up, day and night: every thing answered with its own line (the bridge only sideways, because upright it is hardly in the picture).
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the new voice lines (`sound/town.json`).
+- No sound of its own: the sea of the map is played.
+- Walking and bedtime are not switched on in the town (T8). The rooms behind the doors are not there yet: one sees a flat window colour.
+
+**For later steps**
+- T2 and T3: `lane(s, d)` in `town.js` gives any spot and direction on the road, `offRoad(x, z)` how far a spot is from its middle, `PLOTS` where the buildings are, `out` and `doors` in `houses.js` where one stands and what opens. A car may be 2.1 wide, a bus 2.3 wide and 3.1 high; the arms of the traffic lights hang at 3.4.
+- T3: cars drive on the right, so the outer lane (d = 1.4) goes to growing s and the bus door is on the side of the bus stop. `w.traffic.cars` is go, slow or stop; `w.traffic.hold` stops the clock of the lights.
+- T4: `w.lit.shop = 0` keeps a building dark at night, `userData.time(h)` of the school sets its clock.
+- T8: add `town` to `READY`, `WALKS` and `src/bed.py` (there are no animals, so bedtime needs a way of its own), the line `i_town`, `pic/town.webp`. The map of `walk.js` is 54 x 42 steps, the town needs about 76 x 52. Sideways the town is below the edge of the picture when the map opens: turn the first view or go further back. New `island/cover.webp`.
+- T4 and T8: find a real recording of a quiet street.

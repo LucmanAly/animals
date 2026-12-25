@@ -83,24 +83,24 @@ export function material(o = {}) {
     s.uniforms.uLamp = lamps; s.uniforms.uGlow = U.uGlow;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 kit;varying vec2 vS;varying vec3 vO;flat varying vec2 vKit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=kit.zw;vKit=kit.xy;vO=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vS;varying vec3 vO;flat varying vec2 vKit;uniform float uLamp[16],uGlow;float hi,ro,li;
+varying vec2 vS;varying vec3 vO;flat varying vec2 vKit;uniform float uLamp[16],uGlow;float hi,ro,li;vec3 warmth;
 float h1(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float seam(float x,float w,float a){a=max(a,.0008);return 1.-smoothstep(w-a,w+a,abs(x));} // 1 on a line of half width w; a: size of a pixel
 float soft(float a,float s){return 1.-smoothstep(.18*s,.55*s,a);} // small patterns fade out when they get smaller than a pixel`).replace('#include <color_fragment>', `#include <color_fragment>
-{int k=int(vKit.x+.5);vec2 q=vS,px=fwidth(q);float a=max(px.x,px.y);hi=0.;ro=roughness;li=0.;vec3 c=diffuseColor.rgb;float big=n2(vO.xz*.7+vO.y*.6)-.5;
-if(k==1){vec2 b=vec2(.44,.17);float r=floor(q.y/b.y);q.x+=mod(r,2.)*b.x*.5;vec2 i=vec2(floor(q.x/b.x),r),f=q-(i+.5)*b;float e=max(seam(abs(f.x)-b.x*.5,.013,a),seam(abs(f.y)-b.y*.5,.013,a))*soft(a,.1);c*=.90+.22*h1(i)*soft(a,.3)+.03;c=mix(c,mix(c,vec3(.86,.80,.72),.50),e);hi=-e*.014;}
-else if(k==2){vec2 b=vec2(.40,.34);float r=floor(q.y/b.y);q.x+=mod(r,2.)*b.x*.5;vec2 i=vec2(floor(q.x/b.x),r),f=q/b-i;float s=soft(a,.22),e=max(seam(min(f.x,1.-f.x)*b.x,.010,a),0.)*s;c*=.86+.26*h1(i)*soft(a,.4)+.04;c*=1.-.42*e;c*=mix(1.,mix(.62,1.05,smoothstep(.0,.22,1.-f.y)),s);}
-else if(k==3){float b=.27,f=fract(q.y/b);float s=soft(a,.15);c*=mix(.985,mix(.68,1.02,smoothstep(.0,.16,1.-f)),s);}
-else if(k==4){vec2 b=vec2(.92);vec2 i=floor(q/b),f=q-(i+.5)*b;float e=max(seam(abs(f.x)-b.x*.5,.014,a),seam(abs(f.y)-b.y*.5,.014,a))*soft(a,.14);c*=.95+.10*h1(i);c*=1.-.30*e;c*=.97+.08*n2(q*5.);hi=-e*.015;}
+{int k=int(vKit.x+.5);vec2 q=vS,px=fwidth(q);float a=max(px.x,px.y),ax=px.x,ay=px.y;hi=0.;ro=roughness;li=0.;vec3 c=diffuseColor.rgb;float big=n2(vO.xz*.7+vO.y*.6)-.5;
+if(k==1){vec2 b=vec2(.44,.17);float r=floor(q.y/b.y);q.x+=mod(r,2.)*b.x*.5;vec2 i=vec2(floor(q.x/b.x),r),f=q-(i+.5)*b;float e=max(seam(abs(f.x)-b.x*.5,.013,ax)*soft(ax,.26),seam(abs(f.y)-b.y*.5,.013,ay)*soft(ay,.13));c*=.90+.22*h1(i)*soft(a,.3)+.03;c=mix(c,mix(c,vec3(.86,.80,.72),.50),e);hi=-e*.014;}
+else if(k==2){vec2 b=vec2(.40,.34);float r=floor(q.y/b.y);q.x+=mod(r,2.)*b.x*.5;vec2 i=vec2(floor(q.x/b.x),r),f=q/b-i;float s=soft(a,.22),e=seam(min(f.x,1.-f.x)*b.x,.010,ax)*soft(ax,.3);s=soft(ay,.26);c*=.86+.26*h1(i)*soft(a,.4)+.04;c*=1.-.42*e;c*=mix(1.,mix(.62,1.05,smoothstep(.0,.22,1.-f.y)),s);}
+else if(k==3){float b=.27,f=fract(q.y/b);float s=soft(ay,.2);c*=mix(.985,mix(.68,1.02,smoothstep(.0,.16,1.-f)),s);}
+else if(k==4){vec2 b=vec2(.92);vec2 i=floor(q/b),f=q-(i+.5)*b;float e=max(seam(abs(f.x)-b.x*.5,.014,ax)*soft(ax,.3),seam(abs(f.y)-b.y*.5,.014,ay)*soft(ay,.3));c*=.95+.10*h1(i);c*=1.-.30*e;c*=.97+.08*n2(q*5.);hi=-e*.015;}
 else if(k==5){float s=soft(a,.10);c*=.94+.16*(h1(floor(q*22.))-.5)*s+.14*n2(q*1.3)+.10*(n2(q*7.)-.5);ro=.95;}
 else if(k==6){float b=.30;float i=floor(q.x/b),f=fract(q.x/b);float e=seam(min(f,1.-f)*b,.010,a)*soft(a,.12);c*=.90+.18*h1(vec2(i,3.));c*=.93+.14*n2(vec2(q.x*14.,q.y*1.2+i*9.));c*=1.-.45*e;hi=-e*.02;}
 else if(k==9){float b=.12,f=fract(q.y/b);float s=soft(a,.06);c*=mix(1.,.86+.2*sin(f*6.283),s*.8);hi=sin(f*6.283)*.012*s;}
-else if(k==10){vec2 b=vec2(.95,.46);float r=floor(q.y/b.y);q.x+=mod(r,2.)*b.x*.5;vec2 i=vec2(floor(q.x/b.x),r),f=q-(i+.5)*b;float e=max(seam(abs(f.x)-b.x*.5,.022,a),seam(abs(f.y)-b.y*.5,.022,a))*soft(a,.18);c*=.88+.20*h1(i)*soft(a,.5);c*=.94+.12*n2(q*4.);c*=1.-.34*e;hi=-e*.035;}
-if(k==7){bool cur=q.x<2.;q.x=fract(q.x*.999);vec3 deep=c*vec3(.30,.36,.42),up=c*1.05;c=mix(deep,up,smoothstep(.1,1.05,q.y+.18*sin(q.x*5.+vO.x+vO.z)));float w=abs(q.x-.5),e=cur?smoothstep(.27,.30,w+.05*q.y*q.y-.02*(1.-q.y)):0.;float fold=.82+.18*sin(q.x*70.);c=mix(c,vec3(.95,.90,.80)*fold,e*.80);ro=.12+.6*e;float on=uLamp[int(vKit.y+.5)];li=on*(.80+.25*n2(vec2(q.x*3.+vO.x,q.y*2.)));vec3 warm=mix(vec3(1.,.78,.42),vec3(1.,.62,.30)*fold,e*.75);c=mix(c,warm*.7,on*.85);diffuseColor.rgb=c;c=warm;hi=0.;}
-else if(k==8){float on=uLamp[int(vKit.y+.5)];li=on*1.7;c*=mix(.22,1.,on);ro=.35;diffuseColor.rgb=c;}
+else if(k==10){vec2 b=vec2(.95,.46);float r=floor(q.y/b.y);q.x+=mod(r,2.)*b.x*.5;vec2 i=vec2(floor(q.x/b.x),r),f=q-(i+.5)*b;float e=max(seam(abs(f.x)-b.x*.5,.022,ax)*soft(ax,.4),seam(abs(f.y)-b.y*.5,.022,ay)*soft(ay,.3));c*=.88+.20*h1(i)*soft(a,.5);c*=.94+.12*n2(q*4.);c*=1.-.34*e;hi=-e*.035;}
+if(k==7){bool cur=q.x<2.;q.x=fract(q.x*.999);vec3 deep=c*vec3(.30,.36,.42),up=c*1.05;c=mix(deep,up,smoothstep(.1,1.05,q.y+.18*sin(q.x*5.+vO.x+vO.z)));float w=abs(q.x-.5),e=cur?smoothstep(.27,.30,w+.05*q.y*q.y-.02*(1.-q.y)):0.;float fold=.82+.18*sin(q.x*70.);c=mix(c,vec3(.95,.90,.80)*fold,e*.80);ro=.12+.6*e;float on=uLamp[int(vKit.y+.5)];li=on*(.80+.25*n2(vec2(q.x*3.+vO.x,q.y*2.)));vec3 warm=mix(vec3(1.,.70,.30),vec3(.95,.46,.16)*fold,e*.85)*(.62+.45*q.y);c=mix(c,warm*.35,on*.92);diffuseColor.rgb=c;warmth=warm;}
+else if(k==8){float on=uLamp[int(vKit.y+.5)];li=on*1.7;c*=mix(vKit.y>6.5&&vKit.y<7.5?.85:.22,1.,on);ro=.35;diffuseColor.rgb=c;}
 else{c*=1.+big*.10;float low=1.-smoothstep(.0,.9,vO.y);if(k!=4&&k!=5)c*=1.-.16*low*step(-.5,vO.y);diffuseColor.rgb=c;}
 }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ro;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec2 d=vec2(dFdx(hi),dFdy(hi));if(abs(d.x)+abs(d.y)>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float t=dot(sx,r1)*faceDirection;vec3 g=sign(t)*(d.x*r1+d.y*r2);normal=normalize(abs(t)*normal-g);}}`)
-      .replace('#include <emissivemap_fragment>', '{int k=int(vKit.x+.5);if(k==7)totalEmissiveRadiance+=vec3(1.,.74,.38)*li*.85;else if(k==8)totalEmissiveRadiance+=diffuseColor.rgb*li;}');
+      .replace('#include <emissivemap_fragment>', '{int k=int(vKit.x+.5);if(k==7)totalEmissiveRadiance+=warmth*li*.80;else if(k==8)totalEmissiveRadiance+=diffuseColor.rgb*li;}');
   }; m.customProgramCacheKey = () => 'kit'; return m;
 }

@@ -1,6 +1,6 @@
 # The island (`island/`)
 
-One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. A seventh place is on top of the mountain, and a hot-air balloon goes there. An eighth is the bottom of the sea, and a submarine goes there. Page: `/island/`. It is **not** linked from the main menu yet.
+One island, six places in a ring round a snowy mountain, a train that joins them, sea all round. A seventh place is on top of the mountain, and a hot-air balloon goes there. An eighth is the bottom of the sea, and a submarine goes there. A ninth, the town, is being built on an island of its own. Page: `/island/`. It is **not** linked from the main menu yet.
 
 Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to read `core.js` or the worlds.
 
@@ -28,6 +28,14 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - In `main.js`, `sail` is the ride that is going on and `sailed` the one before it. The submarine keeps its camera between two of them (`cabin`); the balloon does not, and must not: its camera would fly through the cloth.
 - Swimming is walking with `swim` (how high above the sand) and `speed` in `WALKS.sea`. A swimmer that was just met does not open again for eight seconds, because it comes along by itself.
 - `making/src/lighten.mjs` makes finished models lighter without sculpting them again: `node src/lighten.mjs NAME PIXELS [TRIANGLES]` for an animal, `scenery WORLD` for scenery. `take` in a world's file copies a shape from another world's scenery (the submarine is copied into the island like this). `keep` lists recordings that stay as they are when the voice is made again.
+
+## The town (`island/town.js`, `houses.js`, `street.js`, `kit.js`, `townfar.js`)
+- The place is called `town` and is not in `PLACES`: its number is -3 (`spotOf` in `main.js`). It is **not in `READY` yet**.
+- It stands on its own small island. Its railway is a circle as large as the ring (`TRACK`), at the same spot in front of the place as everywhere, so the train and its cameras work without change. `w.line` holds that railway: the train of the island moves into it and goes back in `close()`. The big island in the background is only a light shape (`faraway`).
+- The plan is at the top of `town.js`: `LOOP` (the road), `CROSS`, `PLOTS`, `BUS`, `PARK`. `lane(s, d)` turns steps along the road into a spot and a direction. The road lies at .025, the pavement at `KERB`.
+- `kit.js` builds shapes from boxes, round shapes and roofs. Each point carries what it is made of (`BRICK`, `TILES`, `GLASS`...) and which lamp lights it (`LAMP`); one material draws all of it, without any picture. A new building is a function in `houses.js` that returns `whole(kit, mat, doors, out)`.
+- `w.lamps.NAME` from 0 to 1 is a lamp; the windows of a building follow the night and `w.lit`. `w.doors.NAME.DOOR.open(k)` opens a door.
+- `townfar.js` is the town on the map and seen from the mountain. It must stay invisible everywhere else: the jungle has no triangle to spare.
 
 ## Who is lost? (`island/lost.js`)
 - In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
