@@ -3,12 +3,14 @@
 //   const all = new Traffic(w); all.add(v); every moment: all.update(dt, t)                  everybody drives, keeps a distance, and stops at the crossing when the light is not green
 //   v.speed = 4                      how fast it likes to go          await v.stopAt(s)     stops with its middle at s and stays there;  v.go() drives on
 //   await v.open('front'), v.shut('front'), names: v.doors            v.blink = 1 left, -1 right, 0        v.flash = true: the lamps on the roof (school bus: the red lamps and the stop arm)
+//   v.leaving = true: it takes the side road and is gone when v.away is true (not drawn, not on the road);  all.back(v)   it comes out of the tunnel again
 //   v.board(person, 'driver'), names: v.seats                         v.leave(person)       takes somebody out again: put the person into the scene yourself
 import * as T from 'three';
 import { U, clamp, lerp, ease, turn } from '../core.js';
 import { Kit, material, PLAIN, BULB, RIBS, PLANKS } from './kit.js';
 import { Shell, skin, rounded, rect, oval, lifted } from './shell.js';
 import { lane, loopLength as LEN, CROSS, LOOP, KERB } from './town.js';
+import { OUT, IN, S0, S1, ramp as sill } from './tunnel.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, sign, sqrt, exp } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 // ---------- what things are made of, besides the kinds in kit.js
@@ -154,10 +156,10 @@ export const forgetCars = () => { for (const k in made) { const q = made[k]; for
 const light = new T.ShaderMaterial({ uniforms: { n: { value: 0 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 q;uniform float n;void main(){float d=q.y,a=0.;for(int i=0;i<2;i++){float x=(q.x-(i==0?.32:.68))/(.10+.20*d);a+=exp(-x*x*2.2);}gl_FragColor=vec4(vec3(1.,.86,.60)*a*smoothstep(0.,.10,d)*pow(1.-d,1.5)*n*.55,1.);}' });
 const beamShape = () => new T.PlaneGeometry(1, 1).rotateX(-PI / 2).rotateY(PI).translate(0, 0, .5); // uv.y grows to the front
 
-const LANE = 1.4, wrap = s => ((s % LEN) + LEN) % LEN, a_ = V(), b_ = V();
+const LANE = 1.4, road = lane, wrap = s => ((s % LEN) + LEN) % LEN, a_ = V(), b_ = V();
 export class Car {
   static make(kind, o = {}) {
-    const c = new Car(), S = c.S = shapes(kind), K = { ...KINDS[kind], ...o }, mat = c.mat = lacquer(K.paint); c.kind = kind; c.root = new T.Group(); c.root.name = kind; const body = c.body = new T.Group(); body.rotation.order = 'YXZ'; c.root.add(body); c.R = S.R; c.long = S.long; c.base = S.zf - S.zr; c.speed = K.speed || 4; c.lamps = mat.userData.lamps.value;
+    const c = new Car(), S = c.S = shapes(kind), K = { ...KINDS[kind], ...o }, mat = c.mat = lacquer(K.paint); c.kind = kind; c.root = new T.Group(); c.root.name = kind; c.root.rotation.order = 'YXZ'; const body = c.body = new T.Group(); body.rotation.order = 'YXZ'; c.root.add(body); c.R = S.R; c.long = S.long; c.base = S.zf - S.zr; c.speed = K.speed || 4; c.lamps = mat.userData.lamps.value;
     const mesh = (g, m, cast, to) => { if (!g) return null; const q = new T.Mesh(g, m); q.castShadow = cast; q.receiveShadow = m !== pane; if (m === pane) q.renderOrder = 2; to.add(q); return q; };
     mesh(S.g.body, mat, true, body); mesh(S.g.trim, mat, false, body); mesh(S.g.inside, mat, false, body); mesh(S.g.glass, pane, false, body); c.doors = {}; for (const d of S.g.doors) { const q = new T.Group(); q.position.set(...d.at); body.add(q); mesh(d.body, mat, true, q); mesh(d.inside, mat, false, q); mesh(d.glass, pane, false, q); c.doors[d.name] = { o: q, k: 0, to: 0, turn: d.turn, waits: [] }; }
     c.wheels = []; for (const z of [S.zf, S.zr]) for (const e of [1, -1]) { const h = new T.Group(), q = mesh(S.wheel, mat, true, h); h.position.set(e * S.track, S.R, z); h.rotation.order = 'YXZ'; c.root.add(h); c.wheels.push({ h, q, e, front: z === S.zf }); }
@@ -167,11 +169,11 @@ export class Car {
     c.seats = S.seats; c.people = {}; c.v = 0; c.want = 0; c.roll = 0; c.steer = 0; c.spin = c.spin2 = c.steer2 = 0; c.blink = 0; c.flash = false; c.night = 0; c.sway = 0; c.nod = 0; c.lit = {}; c.dir = 1; c.s = 0; c.halt = null; c.k = {}; return c;
   }
   // ---- the road. s: where its front wheels are on the middle line of the road, and with them everything else
-  place(s, dir = 1) { this.dir = dir; this.s = wrap(s); this.v = 0; this.follow(0); return this; }
+  place(s, dir = 1) { this.way = null; this.away = this.leaving = false; this.back = undefined; this.dir = dir; this.s = wrap(s); this.v = 0; this.follow(0); return this; }
   get mid() { return wrap(this.s - this.dir * this.S.zf); } // about where its middle is
   // both axles stay on the lane, so that a long bus does not cut the bend. The back wheels turn a little with it, and no wheel slides
   follow(ds) {
-    const D = this.dir * LANE, d = this.dir, step = s => { const [x0, z0] = lane(s - .05, D), [x1, z1] = lane(s + .05, D); return hypot(x1 - x0, z1 - z0) / .1; }; const s0 = this.s, half = d * ds / 2 / step(s0); this.s = wrap(s0 + d * ds / step(s0 + half)); const [fx, fz, fa] = lane(this.s, D); let r = this.back ?? this.base; for (let i = 0; i < 4; i++) { const [x, z] = lane(this.s - d * r, D), e = hypot(fx - x, fz - z); r += (this.base - e) / step(this.s - d * r); } this.back = r; const [rx, rz, ra] = lane(this.s - d * r, D), yaw = atan2(fx - rx, fz - rz); this.yaw = yaw; this.steer = turn(yaw, d > 0 ? fa : fa + PI); this.steer2 = turn(yaw, d > 0 ? ra : ra + PI); const t = -this.S.zr; this.root.position.set(rx + sin(yaw) * t, .025, rz + cos(yaw) * t); this.root.rotation.y = yaw; if (ds) { this.spin += hypot(fx - this.fx, fz - this.fz) / this.R; this.spin2 += hypot(rx - this.rx, rz - this.rz) / this.R; } Object.assign(this, { fx, fz, rx, rz });
+    const D = this.dir * LANE, d = this.dir, lane = this.way || road, step = s => { const [x0, z0] = lane(s - .05, D), [x1, z1] = lane(s + .05, D); return hypot(x1 - x0, z1 - z0) / .1; }; const s0 = this.s, half = d * ds / 2 / step(s0); this.s = wrap(s0 + d * ds / step(s0 + half)); const [fx, fz, fa] = lane(this.s, D); let r = this.back ?? this.base; for (let i = 0; i < 4; i++) { const [x, z] = lane(this.s - d * r, D), e = hypot(fx - x, fz - z); r += (this.base - e) / step(this.s - d * r); } this.back = r; const [rx, rz, ra] = lane(this.s - d * r, D), yaw = atan2(fx - rx, fz - rz); this.yaw = yaw; this.steer = turn(yaw, d > 0 ? fa : fa + PI); this.steer2 = turn(yaw, d > 0 ? ra : ra + PI); const t = -this.S.zr; const y0 = this.way ? sill(rx, rz) : .025, y1 = this.way ? sill(fx, fz) : .025; this.root.position.set(rx + sin(yaw) * t, lerp(y0, y1, t / this.base), rz + cos(yaw) * t); this.root.rotation.y = yaw; this.root.rotation.x = -atan2(y1 - y0, this.base); if (ds) { this.spin += hypot(fx - this.fx, fz - this.fz) / this.R; this.spin2 += hypot(rx - this.rx, rz - this.rz) / this.R; } Object.assign(this, { fx, fz, rx, rz });
   }
   // stops with its middle at s on the road and stays there until go()
   stopAt(s) { this.go(); return new Promise(f => { this.halt = { s: wrap(s + this.dir * this.S.zf), f }; }); }
@@ -196,21 +198,39 @@ export class Car {
     const Z = (i, to, k = 12) => { this.lamps[i] = lerp(this.lamps[i], to, 1 - exp(-dt * k)); }, tick = (t * 1.5) % 1 < .5, n = this.night, two = (t * 1.6) % 1 < .5; Z(L.head, max(.35, n), 5); Z(L.brake, !v || acc < -.3 ? 1 : n * .35); Z(L.left, +(this.blink > 0 && tick), 20); Z(L.right, +(this.blink < 0 && tick), 20); const f = +this.flash; Z(L.warn, f * two, 14); Z(L.a, f * two, 14); Z(L.b, f * !two, 14); Z(L.sign, 1); Z(L.inside, closed ? n * .55 : max(.35, n), 5); this.beam.visible = n > .05; this.beam.material.uniforms.n.value = n;
     for (const q in this.people) { const p = this.people[q]; if (q === 'driver') this.hands(p); p.update(dt, t); }
   }
-  near(h) { const a = this.ahead(h.s); return a > LEN - 1.5 ? 0 : a * this.stretch(h.s); } // a little too far counts as there
+  near(h) { if (this.way === IN && h.s < S1) return 1e9; /* that spot comes only after another round */ const a = this.ahead(h.s); return a > LEN - 1.5 ? 0 : a * this.stretch(h.s); } // a little too far counts as there
   stretch() { return 1; }
   dispose() { this.mat.dispose(); this.beam.geometry.dispose(); this.beam.material.dispose(); }
 }
 
-// ---------- everybody on the road: who drives behind whom, and the traffic light
+// ---------- everybody on the road: who drives behind whom, the traffic light, and the side road to the tunnel (tunnel.js)
 export const LINE = 3.1 + .17 + .35; // the front of a car stands this far from the middle of the crossing
+const HOLD = S0 + 2.2, WAIT = S1 - 8.0, AT = S0 - 13, YIELD = S0 - 1.5; // the front of a car stops here: before the pavement on the way out, before it on the way back, further off while another one comes back, and on the loop while one turns in
 export class Traffic {
-  constructor(w) { this.w = w; this.cars = []; }
+  // people: how many are on the pavement where the side road crosses it. Set it every moment; they look at gate and do not step onto it while gate is set
+  constructor(w) { this.w = w; this.cars = []; this.people = 0; this.gate = null; this.queue = []; }
   add(...L) { this.cars.push(...L); return this; }
   remove(c) { this.cars = this.cars.filter(q => q !== c); }
-  // how far c may drive before it must stand: behind the one ahead, or at the line when the light is not green
-  room(c) {
-    let r = 1e9; const nose = c.long / 2 - c.S.zf; for (const o of this.cars) if (o !== c && o.dir === c.dir) { const g = c.ahead(o.s) - (o.S.zf + o.long / 2) - nose; r = min(r, max(0, g - 1.0)); }
-    const q = this.w.traffic, line = wrap(-c.dir * LINE), g = c.ahead(line) - nose; if (q && q.cars !== 'go' && g > -.05 && g < 40) { const need = c.v * c.v / (2 * 2.0); if (q.cars === 'stop' || g > need) r = min(r, max(0, g)); } return r;
+  // out of the tunnel again, as soon as the side road is free
+  back(c) { if (c.away && !this.queue.includes(c)) this.queue.push(c); c.leaving = false; return c; }
+  nose(c) { return c.long / 2 - c.S.zf; }
+  tail(c) { return c.S.zf + c.long / 2; }
+  // who may use the side road now. One at a time
+  side() {
+    const L = this.cars, g = this.gate; for (const c of L) { // out
+      if (c.leaving && !c.way && c.dir > 0 && c.s > 8 && c.s < 60) c.way = OUT; if (c.way === OUT && c.s > OUT.end) { c.away = true; c.way = null; c.v = 0; c.root.visible = false; if (this.gate === c) this.gate = null; c.gone?.(); }
+      if (c.way === IN && c.s - this.tail(c) > S1 - 2) { c.way = null; if (this.gate === c) this.gate = null; } } if (L.some(c => c.away)) this.cars = L.filter(c => !c.away);
+    if (g && this.gate === g) return; const out = this.cars.find(c => c.way === OUT && c.s > S0 - 24); if (out) { this.gate = out; return; }
+    const c = this.queue[0]; if (c && !this.cars.some(o => o.leaving && o.dir > 0 && o.s > 8 && o.s < S0 + 1)) { this.queue.shift(); this.gate = c; c.dir = 1; c.back = undefined; c.way = IN; c.s = IN.start; c.v = 0; c.turned = c.away = false; c.root.visible = true; c.set = false; this.cars.push(c); }
   }
-  update(dt, t) { const n = this.w.n || 0, R = this.cars.map(c => this.room(c)); this.cars.forEach((c, i) => { c.night = ease(.3, .8, n); c.update(dt, t, R[i]); }); }
+  // how far c may drive before it must stand: behind the one ahead, at the line when the light is not green, or at the side road
+  room(c) {
+    let r = 1e9; const nose = this.nose(c), g0 = this.gate, off = c.way === OUT && c.s - this.tail(c) > S0 + 5, inside = c.way === IN && c.s < S1 - 5; const stop = at => { if (c.s + nose < at + .3) r = min(r, max(0, at - c.s - nose)); };
+    if (c.way === OUT && c.s + nose < HOLD + .3 && (g0 !== c || this.people)) stop(g0 && g0 !== c && c.s + nose < AT + .3 ? AT : HOLD);
+    if (c.way === IN && !c.turned) { const clear = !this.people && !this.cars.some(o => o !== c && o.dir > 0 && o.s > S0 - 14 && o.s - this.tail(o) < S1 + 4 && o.way !== IN); if (clear && c.s + nose > WAIT - 6) c.turned = true; else stop(WAIT); }
+    if (c.dir > 0 && !c.way && g0?.way === IN && g0.turned && c.s < S0 + 3) stop(YIELD);
+    if (!off) for (const o of this.cars) if (o !== c && o.dir === c.dir) { if (o.way === OUT && o.s - this.tail(o) > S0 + 7 || o.way === IN && !o.turned || o.way === OUT && c.way === IN) continue; if (inside && o.s < S1) continue; if (o.way === IN && c.s < S0) continue; const g = c.ahead(o.s) - this.tail(o) - nose; r = min(r, max(0, g - 1.0)); }
+    const q = this.w.traffic, line = wrap(-c.dir * LINE), g = c.ahead(line) - nose; if (!off && q && q.cars !== 'go' && g > -.05 && g < 40) { const need = c.v * c.v / (2 * 2.0); if (q.cars === 'stop' || g > need) r = min(r, max(0, g)); } return r;
+  }
+  update(dt, t) { this.side(); const n = this.w.n || 0, R = this.cars.map(c => this.room(c)); this.cars.forEach((c, i) => { c.night = ease(.3, .8, n); c.update(dt, t, R[i]); }); }
 }
