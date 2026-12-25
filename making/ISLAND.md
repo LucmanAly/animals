@@ -57,6 +57,18 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - When the place closes: `v.dispose()` for everybody, then `forgetCars()`.
 - Then always: `python3 carstest.py` and `... open` (pictures from six sides), and `python3 cartown.py 390x844 people fast`, `844x390`, both also with `night` (everybody drives the loop; numbers and pictures).
 
+## The day of the town (`island/day.js`, `paths.js`, `tunnel.js`)
+- `day.js` runs the town: morning, midday, evening, night (`LAST`: seconds of each part). `w.day.part` 0 to 3, `w.day.next()` goes on at once (the button), `w.day.changed(part)` is called at every change, `await w.day.close()` puts everybody away. `w.day.who` (13 people by name), `w.day.cars` (7 vehicles by name).
+- Everybody has a small round, written as an `async` function: `await enter(p, 'shop')`, `leave`, `go(p, x, z)`, `hand(p, child)`, `getIn(p, bus, seat)`. Every round first looks where the person is (`p.at`), because the child can hurry the day: nobody jumps, they finish and catch up. Never wait with `setTimeout`: only `sec(s)` and `until(() => ...)`, they run on the time of the game.
+- One thing at a time through a door: `take(door, p)`, then set `busy` to null. Who has to wait stands aside (`aside`). A place where two people wait for each other for ever is the usual fault: `daytest.py` names it.
+- `paths.js`: a map of small squares read once from the finished town (`Paths`), and a `Walker` for each person: round walls and each other, over the road only at the crossing on green, over the side road only when no vehicle has it (`cars.gate`). A child at the hand counts as part of the grown-up. If you move a house, a bench or a lamp, run `daytest.py` again.
+- `tunnel.js`: the side road at the back on the left, into a hill. Vehicles leave and come back there: `v.leaving = true`, then `v.away`; back with `cars.back(v)`. One at a time.
+- Doors open with `w.ajar[house] = 1`. `w.lit[house] = 0` makes a house dark at night. The windows of a home go dark when all are in bed; hospital and fire station stay lit.
+- When something else changes `w.night` (bedtime), the clock of the town rests until the button is pressed.
+- People and vehicles answer a tap through `w.things` (`obj`, and `gone()` when they are inside something).
+- One engine is heard, that of the nearest vehicle that drives. There is no siren yet.
+- Check: `python3 daytest.py 30` (about 25 seconds). Also `hurry` (the button pressed at random), `from 2` (begins in the evening), `seed 7` (other chances). Four at the same time are fine. It reads the walls again by itself and does not believe the map of `paths.js`.
+
 ## Who is lost? (`island/lost.js`)
 - In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
 - Each animal is lost once until the page is opened again, and there is no guest in the place where one has just come home. Leaving at any moment is fine: before the ride the animal stands in its old spot at the next visit, after the ride it counts as home.

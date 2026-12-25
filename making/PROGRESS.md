@@ -389,3 +389,34 @@ Not checked: a real iPhone.
 - T5: hold the light with `w.traffic.hold = 'stop'` and wait until every `v` of a vehicle near the crossing is 0 before anybody crosses. Seats of the bus: `a` to `e`.
 - T7, T11, T12: `flash`, `bed`, `ladder`, `open('back')` are ready. By its measures the fire truck fits in a hall of the fire station (6.3 long, 2.9 high); this was not tried.
 - A car behind another keeps about 1 step of distance.
+
+## Step T4, the running day of the town (25 December 2026, game commit COMMIT)
+**Done**
+- `island/day.js`, `island/paths.js`, `island/tunnel.js`, and `making/daytest.py`. How it works: `ISLAND.md`, "The day of the town".
+- 13 people and 5 driving vehicles (three cars, town bus, school bus) live their day by themselves. Morning: one mother takes her son to school by the hand, two children take the school bus, the shopkeeper and the nurse come with the town bus, the shop opens. Midday: the children play ball at school, the mother shops, the father is in the park with the baby, the grandparents sit there. Evening: everybody is fetched or brought home, the shop closes. Night: homes light up and go dark when all are in, hospital and fire station stay lit, the doctor still looks out.
+- The button has four hours: it shows what comes next (sun, setting sun, moon, sun). In all other places it works as before.
+- People, cars and buses answer a tap: they wave, and the voice says who they are.
+- New: a side road into a tunnel at the back on the left, so that vehicles can come and go without appearing from nowhere. It was not in the plan.
+- Sounds: engine, bus door, house door, all real recordings (CC0). 22 new spoken lines.
+
+**Measured** (`daytest.py`, time without drawing, walls read again from the finished shapes)
+- Four calm runs of 30 simulated minutes, each beginning in another part of the day: nobody through a wall, a person or a vehicle, no vehicles touching, nobody on the road except on the crossing while the cars stand, no child alone on the road, no bus moving while somebody gets in or out. Nearest: person to person .12, person to vehicle .21, vehicle to vehicle .22, person to wall .15 (steps between the bodies).
+- No jam: longest stand of a car about 34 s (red light and side road), longest wait of a person 25 s.
+- Eight more runs with the button pressed 47 to 82 times: no jam; in one of them a mother and a baby touched (0.00) for three moments. That spot was mended afterwards and the run repeated without a touch.
+- Work for one moment: .1 to 1.2 ms, longest 26 ms once (four runs side by side), no slower in the last minute than in the first; memory, shapes and pictures the same before and after 30 minutes. (On this computer, not on a phone.)
+- Triangles, really counted: at most 642,000 sideways and 586,000 upright in the ordinary views; 792,000 with seven more vehicles put in by `cartown.py`. Picture memory 69 MB. To load: 4.3 MB people, 1.4 MB voice, sounds and scenery, about .3 MB program.
+- All seven older places and the map open and close with no errors, 7 textures on the map afterwards. `cartown.py`, `carstest.py`, `peopletest.py measure`, `peopletown.py` pass.
+
+**Not finished or not checked**
+- A real iPhone.
+- The recordings and the new lines were chosen and checked by description and by their numbers. Nobody has listened to them.
+- No siren: ambulance and fire truck stand in their places, nobody drives them yet. So nothing needs turning off yet.
+- After eleven minutes bedtime comes in the town too, but there is no good night for the town (T8, `sound/bed-town.json` is missing).
+- With a much-pressed button the day may be behind the light for a minute: the last ones still walk home in the dark.
+
+**For later steps**
+- T5: hold the light with `w.traffic.hold = 'stop'`; `w.traffic.walkers` counts who is on the crossing. The people of the day use the crossing too: ask `w.day.who`.
+- T6, T7, T10: to take somebody out of the day for a game, the round of that person must pause; there is no switch for that yet. Best: a `p.guest` that the rounds wait for.
+- T8: when bedtime makes it dark, the clock of the town rests by itself; everybody then goes home as at night. `WALKS` and `READY` still have no town.
+- T11, T12: `w.day.cars.ambulance` and `.firetruck` are parked (`parked`, `set`). To drive: set both to false, `place()`, `cars.add()`. Siren: find a real, short, soft one, with a button to turn it off.
+- Ideas: rain and umbrellas, a dog on a lead, a postman.
