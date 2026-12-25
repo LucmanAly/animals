@@ -7,8 +7,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 |---|---|---|
 | A | Mouths mended | done |
 | B | Feed parent, baby or both | done, check point 1 |
-| 1 | Bigger island: a sixth place, the desert, between farm and savanna | next |
-| 2 | Desert scenery | |
+| 1 | Bigger island: a sixth place, the desert, between farm and savanna | done |
+| 2 | Desert scenery | next |
 | 3 | Desert animals and babies | |
 | 4 | Desert sounds, food, activities | |
 | 5 | Desert: train, walking, night, full check | check point 2 |
@@ -62,3 +62,24 @@ Not checked: a real iPhone.
 **For later steps**
 - A new animal is fed without extra code. One that eats from a bowl needs a line in `PECK` (`feed.js`); a baby that stands badly needs one in `SPOTS`. Then run `feedtest.py`.
 - Steps 7 and 8: air and sea are only tested in the main game. Feed them on the island too, above and on foot. The sea needs to get under 7 MB.
+
+## Step 1, bigger island (24 December 2026, game commit 705e836)
+**Done**
+- Six places: farm, desert, savanna, jungle, beach, ice. The desert is dunes, palms and a pool seen from far away. A tap on it says "The train will go there soon!".
+- New sizes are in `ISLAND.md`. Inside a place nothing moved; the station is as far from the middle as before.
+- To make room for the bigger ring: the place straight across the island is not drawn from inside a place, nothing behind the camera is drawn (dolphins too), no trees on the steep ridges, fewer of the heaviest trees between the places.
+
+**Measured** (most triangles seen from above, on foot looking all round, and on the train)
+- 390x844: jungle 1,012,898, savanna 974,195 or less, farm 928,632 or less, ice 810,397 or less. 844x390: jungle 1,077,858, savanna 1,032,866, farm 977,213, ice 925,869 or less ("or less": measured before the last trim).
+- Trains both ways round between the four open places, day and night: no errors. Textures on the map after a whole round: 8.
+- All 20 animals reached on foot and every family fed, 390x844 and 844x390, no errors. Random walk of 6,000 moments in each place: never inside anything solid. The main game still opens.
+- No new pictures or models, so picture memory and the size to load are as in step B.
+
+**Not finished or not checked**
+- A real iPhone.
+- The start picture `island/cover.webp` still shows the smaller island.
+
+**For later steps**
+- The jungle has about 22,000 triangles left when the phone is sideways. Anything new on the island that is seen from every place counts there first.
+- Step 5: take a new `island/cover.webp` when the desert opens.
+- A place across the island (three further) is hidden behind the mountain; a new place higher up (step 7) must show it again.
