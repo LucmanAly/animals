@@ -617,6 +617,7 @@ Not checked: a real iPhone.
 **Measured**
 - The game runs from start to end at 390x844 and 844x390, day and night, when nobody taps, and once with the real voice on the clock of the computer. Length: about 2 minutes, 3 minutes 30 when nobody taps.
 - Triangles: at most 668,017 during this game. The highest of the town in this step was 696,164 (crossing the road, sideways); T11 had measured 710,731. Limit 1.1 million.
+- Picture memory, everything the page asks of the graphics card at 390x844 (shadows too): the town 95 MB when it opens, at most 113.5 MB with this game. (The 69 MB of the older entries counts only the pictures of the people.)
 - To load, not compressed: the town 5.9 MB (T11: 6.1). **The town with any one game: at most 6.5 MB.** With this game 6.4. **All seven games in one visit: 8.5 MB, over 7.** Without the savings it would have been 9.4. As the live page really sends it (text files zipped): about 4.1 MB for the town and 6.0 MB for the whole visit. (Without the eight pictures of the places, 0.84 MB, which belong to the map.)
 - Leaving frees the memory (`shoptest.py` for shop, school, home, hospital and fire): the room is gone each time, also when stopped inside; shapes and pictures do not grow over three visits; 6 to 7 pictures on the map as before.
 - The whole town again as in T8: all seven games run to the end; bedtime from above, on foot and from the map; all eight places, the map and the main game open with no errors.
