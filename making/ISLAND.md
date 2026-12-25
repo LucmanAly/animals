@@ -69,6 +69,16 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - One engine is heard, that of the nearest vehicle that drives. There is no siren yet.
 - Check: `python3 daytest.py 30` (about 25 seconds). Also `hurry` (the button pressed at random), `from 2` (begins in the evening), `seed 7` (other chances). Four at the same time are fine. It reads the walls again by itself and does not believe the map of `paths.js`.
 
+## The games of the town (`island/plays.js`)
+- Short things the child does together with a grown-up: `cross` (stop at red, look left, look right, hold hands, walk) and `ride` (wave to the bus, get in, look out, press the bell, get out, thank the driver). `LIST` names them; `main.js` makes a round button for each (`pic/g-NAME.webp`) and one small button for each step (`#deeds`).
+- Two friends (`w.plays.pair`: a grown-up and a child) stand on the platform and are not part of the running day. A game never needs to take anybody out of the day.
+- A new game: a line in `LIST`, names and pictures for its steps in `NAMES` and `ICONS`, an `async` function in `GAMES`, its lines in `making/src/plays.py` (a file `sound/play-*.json`, loaded only when the game begins).
+- Inside a game: `put(places)` sets the two down while the picture is covered, `film(shot)` chooses the camera, `await deed('step', 'line', thing)` says the line and waits for the tap, `tell('line')`, `await veil(true)`. A hand points after 5 seconds of rest, after 13 the grown-up does it: nobody can fail.
+- Wait only with `sec`, `until` and `live` of `plays.js`; `stop()` empties them. Walk with `walk()` and `slow()`, never with a bare `m.to()`: they give up when somebody stands in the way, or the game hangs for ever and holds the bus.
+- `day.skills(sec, until)` gives `take, talk, hand, getIn, getOut` on the clock of the game. `day.rider = { holds: true }` keeps the bus at the stop, null lets it go. `traffic.hold = 'go'` or `'stop'` holds the light, null frees it. Nobody walks before `P.may(1, walker)`.
+- State `play` in `main.js`; `stage` is what a game may use of it (`say, hit, veil, done`). Bedtime waits until the game is over.
+- Check: `python3 playtest.py cross|ride [844x390] [night] [alone] [real] [pic]`, and `python3 daytest.py 20 games` (games begun, tapped and stopped at random; also with `hurry` and `from 3 seed 8`).
+
 ## Who is lost? (`island/lost.js`)
 - In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
 - Each animal is lost once until the page is opened again, and there is no guest in the place where one has just come home. Leaving at any moment is fine: before the ride the animal stands in its old spot at the next visit, after the ride it counts as home.
