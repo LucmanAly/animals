@@ -28,7 +28,7 @@ export class Paths {
     // what one may step on, and where one must look first: 1 the crossing, 2 where the side road crosses the pavement
     const cost = this.cost = new Float32Array(N), shut = new Uint8Array(N); for (let i = 0; i < N; i++) {
       const x = cx(i), z = cz(i), d = offRoad(x, z), q = hypot(x, z + RING); let no = solid[i] || high[i] > .24 || q > TRACK - 1.55 && abs(x - 7) > 7.6 || q > TRACK - 1.35;
-      if (abs(d) < ROADSIDE || d > 0 && d < LOOP.half + .30 && abs(x) > 14.5 && abs(z + 2) > 2.2) { if (onCrossing(x, z)) zone[i] = 1; else no = 1; } else if (abs(d) < LOOP.half + LOOP.walk) { if (sideRoad(x, z, 0)) zone[i] = 2; } else if (sideRoad(x, z, .3)) no = 1;
+      if (abs(d) < ROADSIDE || d > 0 && d < LOOP.half + .30 && abs(x) > 14.5 && abs(z + 2) > 2.2) { if (onCrossing(x, z)) zone[i] = 1; else no = 1; } else if (abs(d) < LOOP.half + LOOP.walk) { if (sideRoad(x, z, .3)) zone[i] = 2; } else if (sideRoad(x, z, .3)) no = 1;
       for (const [x0, z0, x1, z1, h] of lanes) { const dx = x1 - x0, dz = z1 - z0, l = hypot(dx, dz), t = ((x - x0) * dx + (z - z0) * dz) / l, e = abs((x - x0) * dz - (z - z0) * dx) / l; if (t > -.1 && t < l && e < h) no = 1; }
       shut[i] = no ? 1 : 0; cost[i] = zone[i] === 1 || high[i] > .024 ? 1 : 2.4; }
     this.D = far(shut); this.shut = shut;
@@ -50,14 +50,14 @@ export class Paths {
     const W = this.w.traffic, z = this.count = [0, 0, 0]; for (const m of this.all) if (m.out && !m.p.ride) z[this.zoneAt(m.p.x, m.p.z)]++; W.walkers = z[1]; for (const m of this.all) m.tick(dt);
   }
   // may somebody step onto it now? 1: the light is green for people, long enough, and all cars stand
-  may(zone, m) { const w = this.w; if (zone === 2) return !w.cars?.gate; const t = w.traffic; return t.cars === 'stop' && (t.left ?? 9) > 3 && !(w.cars?.cars || []).some(c => abs(c.root.position.z - CROSS[1]) < 4 && abs(c.root.position.x - CROSS[0]) < 1.8 + c.long / 2 || c.v > .05 && c.dir * (CROSS[0] - c.root.position.x) > 0 && abs(c.root.position.z - CROSS[1]) < 4 && c.dir * (CROSS[0] - c.root.position.x) < 6.5); }
+  may(zone, m) { const w = this.w, g = w.cars?.gate; if (zone === 2) return !g || g.v < .05 && [m.p, m.p.child].some(q => q && this.zoneAt(q.x, q.z) === 2); /* one of two is on it already, and the car waits for them */ const t = w.traffic; return t.cars === 'stop' && (t.left ?? 9) > 3 && !(w.cars?.cars || []).some(c => abs(c.root.position.z - CROSS[1]) < 4 && abs(c.root.position.x - CROSS[0]) < 1.8 + c.long / 2 || c.v > .05 && c.dir * (CROSS[0] - c.root.position.x) > 0 && abs(c.root.position.z - CROSS[1]) < 4 && c.dir * (CROSS[0] - c.root.position.x) < 6.5); }
 }
 // how far every square is from the next closed one, in steps
 function far(shut) { const D = new Float32Array(N), q = S, r = S * 1.414; for (let i = 0; i < N; i++) D[i] = shut[i] ? 0 : 9; for (let j = 1; j < NZ - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; D[k] = min(D[k], D[k - 1] + q, D[k - NX] + q, D[k - NX - 1] + r, D[k - NX + 1] + r); } for (let j = NZ - 2; j; j--) for (let i = NX - 2; i; i--) { const k = j * NX + i; D[k] = min(D[k], D[k + 1] + q, D[k + NX] + q, D[k + NX + 1] + r, D[k + NX - 1] + r); } for (let i = 0; i < N; i++) if (i < NX || i >= N - NX || i % NX === 0 || i % NX === NX - 1) D[i] = 0; return D; }
 
 const LOOKS = [0, .3, -.3, .6, -.6, .95, -.95, 1.35, -1.35, 1.8, -1.8, 2.4, -2.4];
 class Walker {
-  constructor(P, p) { this.P = P; this.p = p; this.r = (p.J.armL.x + .085) * p.scale; this.out = false; this.speed = 1; this.goal = null; this.next = Math.random() * .12; this.wait = 0; this.dir = 0; this.stuck = 0; }
+  constructor(P, p) { this.P = P; this.p = p; this.r = (p.J.armL.x + .085) * p.scale; this.out = false; this.speed = 1; this.goal = null; this.next = Math.random() * .12; this.wait = 0; this.dir = 0; this.yields = 0; }
   // the bodies that move with this one: the person, and the child at the hand
   spots(yaw, L = []) { const p = this.p; L.length = 0; L.push([p.x, p.z, this.r]); if (p.child) { const c = p.child, w = this.hand(c), s = p.leadSide; L.push([p.x + cos(yaw) * w * s, p.z - sin(yaw) * w * s, (c.J.armL.x + .085) * c.scale]); } return L; }
   hand(c) { const p = this.p; return p.J.armL.x * p.scale + (c.J.armL.x + (c.kind === 'baby' ? .15 : .20)) * c.scale; }
@@ -70,14 +70,21 @@ class Walker {
   tick(dt) {
     const p = this.p, g = this.goal, P = this.P; if (!g || !this.out || p.ride || p.parentHand) return; if (p.q.sit > .02) return; const dx = g.x - p.x, dz = g.z - p.z, d = hypot(dx, dz); this.held += dt;
     if (d < .07 || d < (g.near || 0) && !P.zoneAt(p.x, p.z)) return this.done(); if (!g.f.ready) return this.halt(); this.next -= dt; if (this.next <= 0) { this.next = .12; this.choose(g, d); }
-    if (this.sp && !this.safe()) { this.sp = 0; this.next = min(this.next, .05); } if (!this.sp) { this.wait += dt; this.halt(this.dir); return; } this.wait = max(0, this.wait - dt * 2);
+    if (this.sp && !this.safe()) { this.sp = 0; this.next = min(this.next, .05); } if (this.yields > 0) this.yields -= dt; if (!this.sp) { if (!this.atGate) this.wait += dt; this.halt(this.dir); return; } this.wait = max(0, this.wait - dt * 2);
     if (d < .7 && abs(turn(this.dir, atan2(dx, dz))) < .2) p.to = { x: g.x, z: g.z, sp: this.sp, f() {}, mine: true }; else p.to = { x: p.x + sin(this.dir) * .95, z: p.z + cos(this.dir) * .95, sp: this.sp, f() {}, mine: true }; p.face = null;
   }
   halt(dir) { const p = this.p; if (p.to?.mine) p.to = null; if (dir !== undefined) p.face = dir; }
   // would the next half step touch somebody or something? Looks where the body is really going
   safe() { const p = this.p, P = this.P, v = max(p.speed, .25), y = p.yaw, k = .16 + v * .22, me = this.spots(y); for (const [x, z, r] of me) { const nx = x + sin(y) * k, nz = z + cos(y) * k; if (P.room(nx, nz) < r - .04 && P.room(nx, nz) < P.room(x, z) - .001) return false; for (const o of this.others(2.2)) for (const [ox, oz, or] of o.now) { const a = hypot(ox - x, oz - z), b = hypot(ox + o.vx * .3 - nx, oz + o.vz * .3 - nz); if (min(a, b) < r + or + .09 && b < a - .004) return false; } } return true; }
   others(R) { const p = this.p, L = []; for (const m of this.P.all) if (m !== this && m.out && !m.p.ride && !m.p.parentHand && m.p !== p.child && abs(m.p.x - p.x) < R + 1 && abs(m.p.z - p.z) < R + 1) { const y = m.p.yaw, v = m.p.speed; L.push({ m, now: m.spots(y), vx: sin(y) * v, vz: cos(y) * v }); } return L; }
+  // two who stand before each other in a narrow place: one steps back to where there is room and lets the other one pass. Whoever has a child at the hand does it last
+  giveWay() {
+    const p = this.p, P = this.P, near = this.others(3.2), here = P.zoneAt(p.x, p.z); this.sp = 0; let best = 0, by = this.dir; const free = (x, z) => { let m = 9; for (const o of near) for (const [ox, oz, or] of o.now) m = min(m, hypot(ox + o.vx * .5 - x, oz + o.vz * .5 - z) - or); return m; };
+    const now = min(1.9, free(p.x, p.z) - this.r) + min(1.1, P.room(p.x, p.z)) * .8; for (let i = 0; i < 16; i++) { const y = i / 8 * PI, me = this.spots(y); let ok = true, f = 9; for (const e of [.25, .5, .85, 1.2]) for (const [x, z, r] of me) { const X = x + sin(y) * e, Z = z + cos(y) * e; if (P.room(X, Z) < r + .03 || P.zoneAt(X, Z) !== here) ok = false; const q = free(X, Z) - r; if (q < .1 && q < free(x, z) - r) ok = false; f = q; } if (!ok) continue; const v = min(1.9, f) + min(1.1, P.room(p.x + sin(y) * 1.2, p.z + cos(y) * 1.2)) * .8 - now - abs(turn(this.dir, y)) * .06; if (v > best) { best = v; by = y; } }
+    if (best > .12) { this.dir = by; this.sp = .7 * (p.child ? .7 : 1); } return true;
+  }
   choose(g, d) {
+    if (this.yields > 0 ? this.giveWay() : this.wait > (this.p.child ? 11 : 4 + this.r * 4) && this.others(1.6).length) { if (this.yields <= 0) { this.yields = 5; this.wait = 2; this.giveWay(); } return; }
     const p = this.p, P = this.P, L = g.f.L; let k = cell(p.x, p.z); if (P.D[k] < BODY - .01 || L[k] > 1e8) k = P.near(p.x, p.z); const here = P.zone[k]; // a look ahead along the way
     let tx = cx(k), tz = cz(k), gate = 0; if (d > .8) for (let n = 0, q = k; n < 7; n++) { let b = q; for (const [s] of STEPS) if (L[q + s] < L[b]) b = q + s; if (b === q) break; q = b; if (P.zone[q] && P.zone[q] !== here && n < 4) { gate = P.zone[q]; } tx = cx(q); tz = cz(q); if (hypot(tx - p.x, tz - p.z) > 1.35) break; }
     if (d < 1.0) { tx = g.x; tz = g.z; } if (gate && !P.may(gate, this)) { this.sp = 0; this.dir = atan2(tx - p.x, tz - p.z); this.atGate = true; return; } this.atGate = false;
@@ -85,7 +92,7 @@ class Walker {
     if (d > 2.2 && !here) { const y = want - PI / 2, a = P.room(p.x + sin(y) * .45, p.z + cos(y) * .45); if (a > (p.child ? 1.05 : .72)) want -= .16; } // a little to the right (yaw grows to the left)
     let best = null, bc = 1.5 + max(0, 3 - this.wait) * .5; const T_ = 2.0; for (const q of LOOKS) for (const f of [1, .5]) {
       const y = want + q, ux = sin(y), uz = cos(y), s = v * f, me = this.spots(y); let c = abs(q) * (q > 0 ? 1.08 : 1) * (this.wait > 2 ? .6 : 1) + (1 - f) * .9 + abs(turn(this.dir, y)) * .22; let bad = false;
-      for (let i = 0; i < me.length && !bad; i++) { const [x, z, r] = me[i]; for (const e of [.25, .5, .8, 1.2]) { if (e > d + .1) break; const D = P.room(x + ux * e, z + uz * e); if (D < r + .02) { if (e < .6) { bad = P.room(x, z) > D - .01; if (bad) break; } c += (1.4 - e) * 1.2; } const zn = P.zoneAt(x + ux * e, z + uz * e); if (zn && zn !== here && !i && !P.may(zn, this)) { bad = true; break; } } }
+      for (let i = 0; i < me.length && !bad; i++) { const [x, z, r] = me[i]; for (const e of [.25, .5, .8, 1.2]) { if (e > d + .1) break; const D = P.room(x + ux * e, z + uz * e); if (D < r + .02) { if (e < .6) { bad = P.room(x, z) > D - .01; if (bad) break; } c += (1.4 - e) * 1.2; } const zn = P.zoneAt(x + ux * e, z + uz * e); if (zn && zn !== here && !P.may(zn, this)) { bad = true; break; } } }
       if (bad) continue; for (const o of near) for (const [ox, oz, or] of o.now) for (const [x, z, r] of me) { const rx = ox - x, rz = oz - z, wx = o.vx - ux * s, wz = o.vz - uz * s, R = r + or + .14, ww = wx * wx + wz * wz, now = hypot(rx, rz), t = ww > 1e-4 ? clamp(-(rx * wx + rz * wz) / ww, 0, T_) : 0, dd = hypot(rx + wx * t, rz + wz * t); if (dd < R) { if (now < R && dd >= now - .01) { c += .2; continue; } if (t < .35 && now < R + .25) { bad = true; break; } c += (R - dd) / R * 5 / (t + .4); } }
       if (bad) continue; if (c < bc) { bc = c; best = [y, f * slow]; } }
     if (best) { this.dir = best[0]; this.sp = best[1]; } else { this.sp = 0; this.dir = want; }

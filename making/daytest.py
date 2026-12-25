@@ -1,10 +1,10 @@
 # The running day of the town, without drawing: does anybody walk through a car, a wall or somebody else, does a car stand for long, does everybody do their round? Run from making/:
-#   python3 daytest.py [minutes, 30] [hurry] [from 0-3]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
+#   python3 daytest.py [minutes, 30] [hurry] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
 # The walls are read here again from the finished shapes, finer than the game does it: the check does not believe the map that the people use.
 import sys,os,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
-os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];hurry='hurry' in z;nums=[q for q in z if q.replace('.','').isdigit()];MIN=float(nums[0]) if nums else 30;START=int(z[z.index('from')+1]) if 'from' in z else 0;err=[]
-if 'from' in z and nums and nums[0]==z[z.index('from')+1] and len(nums)==1:MIN=30
+os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];hurry='hurry' in z;nums=[q for i,q in enumerate(z) if q.replace('.','').isdigit() and (not i or z[i-1] not in ('from','seed'))];MIN=float(nums[0]) if nums else 30;START=int(z[z.index('from')+1]) if 'from' in z else 0;err=[]
+SEED=int(z[z.index('seed')+1]) if 'seed' in z else 1
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start()
@@ -27,10 +27,11 @@ WATCH="""async([start,hurry])=>{const K=await import('/island/town.js'),T=app.T,
       if(p.m.out&&p.m.goal&&!p.parentHand){const mv=p.speed>.05;wt[p.name]=mv?0:(wt[p.name]||0)+dt;const W=p.m.atGate?'at the kerb':'';if(wt[p.name]>(L.wait[p.name+W]?.[0]||4))L.wait[p.name+W]=[+wt[p.name].toFixed(1),where(p)+'->'+p.m.goal.x.toFixed(1)+','+p.m.goal.z.toFixed(1)];}else wt[p.name]=0;}
     for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const p=F[i],q=F[j];if(p.parentHand===q||q.parentHand===p||p.joining===q||q.joining===p||p.bus&&p.bus===q.bus)continue;const g=Math.hypot(p.x-q.x,p.z-q.z)-body(p)-body(q);if(g<L.pair)L.pair=g;if(g<0)note(L.pairs,p.name+'/'+q.name,g,()=>where(p)+' '+where(q));}
     for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){if(Math.hypot(C[i][1].x-C[j][1].x,C[i][1].z-C[j][1].z)>8)continue;const g=apart(C[i][1],C[j][1]);if(g<L.cars)L.cars=g;if(g<.05)note(L.carsHit,C[i][0].name+'/'+C[j][0].name,g,()=>`${C[i][1].x.toFixed(1)},${C[i][1].z.toFixed(1)} ${C[j][1].x.toFixed(1)},${C[j][1].z.toFixed(1)} t${L.n/30|0}`);}
-    for(const v of V){if(v.parked||v.away)continue;const D=L.drove[v.name]||=[0,0,0];D[0]+=v.v*dt;D[1]+=dt;const stop=v.v<.05&&v.closed;if(v.v<.05&&!v.closed)D[2]+=dt;st[v.name]=stop?(st[v.name]||0)+dt:0;if(st[v.name]>(L.stand[v.name]?.[0]||0))L.stand[v.name]=[+st[v.name].toFixed(1),`s${v.s.toFixed(0)} t${L.n/30|0} ${w.traffic.cars}`];}
+    for(const v of V){if(v.parked||v.away)continue;const D=L.drove[v.name]||=[0,0,0];D[0]+=v.v*dt;D[1]+=dt;const stop=v.v<.05&&v.closed;v.opens=v.closed?0:(v.opens||0)+dt;if(v.opens>60&&v.opens-dt<=60)(L.why||=[]).push(`${v.name} OPEN FOR 60 s t${L.n/30|0} busy ${v.busy?.name} stands ${v.stands}: `+d.folk.map(p=>`${p.name} ${p.at} ${p.x.toFixed(1)},${p.z.toFixed(1)}${p.sitting?' sitting':''}${p.queues?' queues':''}${p.bus?' in door':''}${p.m.goal?' -> '+p.m.goal.x.toFixed(1)+','+p.m.goal.z.toFixed(1):''}`).join(' | '));if(v.v<.05&&!v.closed)D[2]+=dt;st[v.name]=stop?(st[v.name]||0)+dt:0;if(st[v.name]>40&&st[v.name]-dt<=40)(L.why||=[]).push(`${v.name} s${v.s.toFixed(0)} t${L.n/30|0} light ${w.traffic.cars} left ${w.traffic.left} walkers ${w.traffic.walkers} gate ${w.cars?.gate}: `+F.filter(p=>p.m.out&&d.paths.zoneAt(p.x,p.z)).map(p=>where(p)+' z'+d.paths.zoneAt(p.x,p.z)+' v'+p.speed.toFixed(1)+' wait'+p.m.wait.toFixed(0)+' y'+p.m.yields.toFixed(0)+(p.m.goal?' ->'+p.m.goal.x.toFixed(1)+','+p.m.goal.z.toFixed(1):'')+(p.parentHand?' hand':'')).join(' | '));if(st[v.name]>(L.stand[v.name]?.[0]||0))L.stand[v.name]=[+st[v.name].toFixed(1),`s${v.s.toFixed(0)} t${L.n/30|0} ${w.traffic.cars}`];}
   }};return wall.reduce((a,b)=>a+b,0)}"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required','--js-flags=--expose-gc']);g=b.new_page(viewport={'width':390,'height':844})
+    g.add_init_script('(()=>{let a=%d;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()'%(SEED*7919))  # the same chances every time, so that a fault can be looked at again
     g.on('pageerror',lambda e:err.append(str(e)[:400]));g.on('console',lambda m:err.append(m.text[:400]) if m.type=='error' else 0);js=g.evaluate
     g.goto(f'http://127.0.0.1:{S.server_address[1]}/island/index.html?test=1');g.wait_for_function("document.title=='ready'");g.click('#start')
     def until(q,n=400):
@@ -48,5 +49,8 @@ with sync_playwright() as p:
     print('a bus moved or was shut while somebody got in or out:',L['boardMoving'],'moments')
     print('cars: speed over all, seconds at a stop with open doors, longest stand:',{k:[round(v[0]/v[1],2),round(v[2]),*L['stand'].get(k,[0])] for k,v in L['drove'].items()})
     print('longest wait of somebody who wants to walk on:',json.dumps(L['wait']) if L['wait'] else 'under 4 s')
+    jam={k:v for k,v in {**L['wait'],**{k:v[:2] for k,v in L['stand'].items()}}.items() if v[0]>60};print('JAM, more than a minute on one spot:',json.dumps(jam) if jam else 'never')
+    if L.get('why'):print('CARS THAT STOOD 40 s:',*L['why'],sep='\n  ')
     print('rounds:',{k:' '.join(v) if MIN<9 else {q:v.count(q) for q in dict.fromkeys(v)} for k,v in L['seen'].items()})
+    print('at the end:',js("app.world.day.folk.map(p=>`${p.name} ${p.at} ${p.x.toFixed(1)},${p.z.toFixed(1)}${p.m.goal?' ->'+p.m.goal.x.toFixed(1)+','+p.m.goal.z.toFixed(1):''}`).join(' | ')"))
     ms=[round(v/1800,2) for v in L['ms'] if v];print('time for one moment, ms, minute by minute:',ms,'longest',round(L['maxMs'],1));print('memory MB, shapes, pictures, things in the town: before',m0,'after',mem());print('ERRORS',err or 'none');b.close()
