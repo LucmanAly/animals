@@ -12,7 +12,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 3 | Desert animals and babies | done |
 | 4 | Desert sounds, food, activities | done |
 | 5 | Desert: train, walking, night, full check | done, check point 2 |
-| 7 | Air on the mountain top | next |
+| 7 | Air on the mountain top | in progress |
 | 8 | Sea as a stop | |
 | T1 | Town: ground, roads, outsides of the buildings | |
 | T2 | Town: people | |
@@ -182,3 +182,10 @@ Not checked: a real iPhone.
 
 **For later steps**
 - The jungle has about 20,000 triangles left when the phone is sideways. Step 7 must not add far-away scenery that is drawn from the jungle.
+
+## Step 7, air on the mountain top (in progress)
+**Plan**
+- The mountain gets a terrace just below its peak: a green hollow with flowers, rocks and the snowy peak behind it keep the wind away, so butterfly and bee do not fly over snow. In front one looks down on the whole island.
+- The way up is a hot-air balloon. It comes down beside the station, the child stands in the basket and rises through a cloud; the cloud hides the loading, as the tunnel does for the train. The same balloon stands on the mountain and goes back down to any place. On the map a sixth picture stands on the peak.
+- `air.js` keeps its look in the main game. It lends its animals, tree, kite and balloon to `island/top.js`, which makes the new, larger ground. The nest is on a low ledge, so a child on foot can see into it.
+- Finished places get nothing new that is drawn all the time; the balloon is only there during a ride.
