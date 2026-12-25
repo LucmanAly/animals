@@ -79,7 +79,7 @@ export async function build(ctx, isl) {
   for (let i = 0; i < 34; i++) { const a = PI + rr(-1.9, 1.9), [x, z] = at(a, rr(1.18, 1.8)); A.push({ x, z, y: H(x, z) - .5, s: rr(.7, 1.8), sy: rr(.7, 2.0), a: r() * 6, rx: rr(-.15, .15), rz: rr(-.15, .15) }); }
   for (let i = 0; i < 34; i++) { const a = rr(-1.3, 1.3), [x, z] = at(a, rr(1.14, 1.7)); A.push({ x, z, y: H(x, z) - .3, s: rr(.4, 1.4), a: r() * 6 }); }
   // the ledge with the nest
-  const ny = geo.topRock.boundingBox.max.y * 1.12 - .30; for (const [dx, dz, s, sy] of [[0, -.1, 1.3, 1.12], [1.35, -.9, 1.2, 1.5], [-1.2, -.9, 1.0, 1.0], [.5, -1.9, 1.5, 2.1], [-.85, .75, .5, .45], [1.0, .75, .6, .5]]) A.push({ x: NEST[0] + dx, z: NEST[1] + dz, y: H(NEST[0] + dx, NEST[1] + dz) - .12, s, sy, a: dx * 3 + 1 });
+  const ny = geo.topRock.boundingBox.max.y * .70 - .28; for (const [dx, dz, s, sy] of [[0, -.1, 1.3, .70], [1.35, -.9, 1.2, 1.5], [-1.2, -.9, 1.0, .7], [.5, -1.9, 1.5, 2.1], [-.85, .75, .5, .36], [1.0, .75, .6, .4]]) A.push({ x: NEST[0] + dx, z: NEST[1] + dz, y: H(NEST[0] + dx, NEST[1] + dz) - .12, s, sy, a: dx * 3 + 1 });
   for (const [L, g] of [[A, geo.topRock], [B, geo.topStone]]) scene.add(many(g, solid, L));
 
   // ---- the old tree, its nest carried to the ledge
@@ -99,9 +99,9 @@ export async function build(ctx, isl) {
   const white = paint(), low = [], puff = mesh(scene, geo.airCloud1, white, -17, 1.4, 8.4); puff.castShadow = puff.receiveShadow = false; for (let i = 0; i < 15; i++) { const a = i * 2.4 + .4, q = rr(48, 104); low.push({ x: sin(a) * q, z: cos(a) * q - 10, y: rr(-22, -11), s: rr(2, 4.2), a: r() * 6 }); } const drift = many(geo.airMist, white, low, false); drift.receiveShadow = false; scene.add(drift); isl.sky.visible = false; const high = []; for (let i = 0; i < 9; i++) { const a = i * 2.4 + 1, q = rr(60, 120); high.push({ x: sin(a) * q, z: cos(a) * q, y: rr(14, 40), s: rr(2.4, 4.6), a: rr(-.4, .4) }); } const above = many(geo.airCloud1, white, high, false); above.receiveShadow = false; scene.add(above);
 
   // ---- the five families
-  const P = (x, dy, z) => V(x, H(x, z) + dy, z), tx = TREE[0] + 4, tz = TREE[1] + .5, ty = H(...TREE) - .1, near = (v, x, y, z) => v.clone().add(V(x, y, z)), roost = V(-5.91 + tx, 4.2 + ty, -.35 + tz), larva = near(comb, 0, .345, 0), worm = near(seat, 0, .425, 0), chick = V(NEST[0], H(...NEST) + ny + .66, NEST[1] + .1), perch = V(-3.22 + tx, 1.80 + ty, .98 + tz);
+  const P = (x, dy, z) => V(x, H(x, z) + dy, z), tx = TREE[0] + 4, tz = TREE[1] + .5, ty = H(...TREE) - .1, near = (v, x, y, z) => v.clone().add(V(x, y, z)), roost = V(-5.91 + tx, 4.2 + ty, -.35 + tz), larva = near(comb, 0, .345, 0), worm = near(seat, 0, .425, 0), chick = V(NEST[0], H(...NEST) + ny + .78, NEST[1] + .1), perch = V(-3.22 + tx, 1.80 + ty, .98 + tz);
   const fly = await families(ctx, w, { fast: 7,
-    eagle: { size: .95, k: .88, young: .55, portion: 1.12, home: chick, visit: near(chick, 2.0, .5, 1.0), spot: P(3.0, 2.5, -1.2), path: t => V(.4 + 9.2 * sin(t * .21), 10.4 + .7 * sin(t * .5), -2.4 + 7.6 * cos(t * .21)) },
+    eagle: { size: .95, k: .88, young: .55, portion: 1.12, home: chick, visit: near(chick, 2.0, .7, 1.0), spot: P(3.0, 2.5, -1.2), path: t => V(.4 + 9.2 * sin(t * .21), 10.4 + .7 * sin(t * .5), -2.4 + 7.6 * cos(t * .21)) },
     owl: { size: .66, young: .36, portion: .56, home: V(-4.72 + tx, 1.53 + ty, .98 + tz), spot: perch, path: () => perch },
     bat: { size: .56, k: .65, young: .30, portion: .56, home: V(-4.96 + tx, 3.80 + ty, -.27 + tz), spot: P(-3.6, 2.0, 1.2), call: V(-1.08, -.1, .28), path: (t, n) => roost.clone().lerp(V(-3.6 + 4.4 * sin(t * .8), 4.0 + .7 * sin(t * 1.7), 1.2 + 2.6 * cos(t * .8)), n) },
     butterfly: { size: .50, k: .6, young: .36, portion: .5, home: worm, visit: near(worm, .84, .44, .16), spot: P(BED[0] + 1.6, 1.35, BED[1] + .2), path: t => V(BED[0] + 1.9 * sin(t * .43), 2.1 + .3 * cos(1.9 * t), BED[1] + 1.3 * sin(t * .71)) },

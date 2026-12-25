@@ -38,4 +38,4 @@ To try it on a computer: `python3 -m http.server`, then open http://localhost:80
 Most animal sounds are real recordings with open licences. Each one is credited behind the "i" button on the first screen, which also says which few are not real. Some are CC BY or CC BY-SA, so keep those credits with any copy.
 
 ## Animal Island (test)
-`island/` puts the worlds on one island with a train between them: https://lucmanaly.github.io/animals/island/ . How it works and how to add a place: `making/ISLAND.md`.
+`island/` puts the worlds on one island with a train between them, and a balloon to the top of its mountain: https://lucmanaly.github.io/animals/island/ . How it works and how to add a place: `making/ISLAND.md`.
