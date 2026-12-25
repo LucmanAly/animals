@@ -43,6 +43,7 @@ export function lost(api) {
       for (const n of two) { const q = document.createElement('button'); q.dataset.w = n; q.setAttribute('aria-label', n); q.style.backgroundImage = `url(pic/${n}.webp)`; q.onclick = () => choose(n, q); box.append(q); }
       const ok = await say('l_hi'); if (ok && phase === 'ask' && me === asked) { play(g.id, { vol: .8 }); b.cheer(); }
     },
+    rest() { if (phase === 'back' || phase === 'end') tidy(); else if (phase && !sat) { phase = 'here'; b.guest = false; still(); } mode = ''; hide(); }, // bedtime: the story stops. An animal that already sits on the wagon goes home with the train
     left() { hide(); idle = 0; if (phase === 'ask') phase = 'here'; if (phase === 'end') tidy(); }, // the child goes on
     // ---- the round button, and the train: always the next step
     next() { idle = 0; if (phase === 'here') api.walk.on ? api.walk.toAnimal(a) : api.meet(a); else if (phase === 'come') api.walk.on && !near() ? api.walk.toTrain(wagon()) : L.board(); else if (phase === 'back') api.walk.on ? api.walk.toAnimal(a, a.kids[0]) : L.meets(a); },
