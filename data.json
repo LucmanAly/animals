@@ -28,7 +28,7 @@
   "monkey": 537343,
   "penguin": 335852,
   "elephant": 543277,
-  "snake": 547602,
+  "snake": 567778,
   "dolphin": 622196,
   "horse": 649962,
   "giraffe": 672924,
@@ -57,7 +57,7 @@
   "savanna": 6384011,
   "sea": 10686288,
   "ice": 6051920,
-  "jungle": 6333038,
+  "jungle": 6353214,
   "air": 4688128
  },
  "labels": {

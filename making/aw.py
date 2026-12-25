@@ -44,7 +44,7 @@ elif cmd=='bake':
     build('studio');os.makedirs('rawst',exist_ok=True)
     for n,o in spec(a[1])['bake'].items():
         if len(a)<3 or n in a[2].split(','):
-            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085))}).strip().split('\n')[-2],flush=True)
+            print(run([sys.executable,'src/studio.py',n,str(o.get('size',1024)),str(o.get('tris',14000))],env={'HEAD':str(o['head']),'CELL':str(o.get('cell',.0085)),'EVEN':'1' if o.get('even') else ''}).strip().split('\n')[-2],flush=True)
 elif cmd=='scenery':
     build('env');os.makedirs('rawe',exist_ok=True);s=spec(a[1]);k=s.get('like',{});run(['./env',','.join(sorted({k.get(n,n) for n in s['scenery']})),'rawe']);print(run(['node','src/packEnv.mjs',a[1]]).strip())
 elif cmd=='sound':

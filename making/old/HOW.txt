@@ -1,7 +1,10 @@
 How Animal Worlds was made. sculpt/beasts.h: the land animals. sculpt/env.cpp: scenery and food. bake.sh + src/studio.py: mesh, colour and detail pictures (needs sculpt/beastmain.cpp built as ./studio, xatlas, meshoptimizer). src/packEnv.mjs: scenery packs. src/lines.py: every spoken line; src/tts.py: Kokoro voice; src/sounds.py: sound packs. src/data.py: sizes and names. play.py: test driver (open index.html?test=1).
 
 ICE AND JUNGLE (24 Dec 2026)
-- sculpt/beasts2.h (animals) and sculpt/env2.h (scenery) are included by beasts.h/env.cpp. bake2.sh bakes them; the snake is the exception: HEAD=.02 COST=8 CELL=.0185 python3 src/studio.py snake 1280 22000 (even triangles, or its stripes tear when it bends).
+- sculpt/beasts2.h (animals) and sculpt/env2.h (scenery) are included by beasts.h/env.cpp. bake2.sh bakes them; the snake is the exception: HEAD=.02 COST=8 CELL=.0185 python3 src/studio.py snake 1280 22000, now with EVEN=1 in front (even triangles, or its stripes tear when it bends).
 - core.js crawl(): waddle (penguin), slug (seal, walrus), snake, perch (parrot), hang (sloth). b.pose(B,t) adds a pose on top; b.ride puts a baby on its mother; b.still keeps an animal out of the separation push; uTint colours the fox's summer coat.
 - thumbs2.py needs src/_thumb.html copied to app/_thumb.html while it runs.
 - Check every sound's own page before using it: a "polar bear" was a man talking and a "tiger roar" was AI.
+
+MOUTHS (24 Dec 2026)
+- The mouths of cow, horse, sheep, goat, lion, lioness, elephant, giraffe, zebra, hippo, bear, fox, seal, walrus, tiger, monkey, snake, sloth and the babies calf, kid, ecalf, sealpup, wcalf were made again with sculpt/mouth.h and baked with the settings in bake.sh and bake2.sh (snake: see above). After baking, put the new file sizes in data.json and run node make-offline.mjs.

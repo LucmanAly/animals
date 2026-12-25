@@ -33,9 +33,17 @@ There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes
 - Leave the finished worlds alone. Shared files (`core.js`, `land.js`, `swim.js`, `main.js`) get small additions only.
 - No family names or personal details anywhere: the repo is public.
 
+## Mouths
+Every animal with lips gets its mouth from `making/sculpt/mouth.h` (beaks need nothing: an upper and a lower beak on two bones). The comment at the top of that file explains each number; `cow` (muzzle), `monkey` (flat face) and `feline` (teeth) in the beast files are the examples. In short:
+- Sculpt the head whole and shut, with a real lower jaw under the mouth line, then call `mouth(m,p,{...})` once, after the head and before teeth, tusks, whiskers and beard.
+- The hinge `H` must be the same point as the jaw bone in the bone list.
+- Teeth: `tooth(...)`. Whiskers: `whisk(...)`, at least .0034 thick at the tip, or they fall to crumbs. Tusks: cut room for them first, as in `walrus`. Nothing may reach across the slit.
+- `aw.py bake` then knows where the mouth is: finer grid and more triangles there, the same number in all. The model file also carries the point where food goes (`lip`) and how wide the jaw opens (`open`); `core.js` reads both.
+- `aw.py mouths A,B` or `aw.py mouths W` photographs every mouth shut, half and wide open. An animal is not finished until no gap, floating part or stretched strip can be seen there.
+
 ## Known traps
 - A flyer's height in `pics` and `look` is measured from its `MID`, not from the ground.
 - Animals that sit, ride or fly need `still = true`, or the code that keeps animals apart pushes them away.
-- A long thin body tears when it bends: bake it with `"cell": 0.0185` and `"tris"` just under the count `./studio mesh` prints.
+- A long thin body tears when it bends: bake it with `"cell": 0.0185, "even": 1` (even triangles, none across a joint). The snake is the example.
 - Anything between the camera and an animal hides it. Push `{ o: mesh, r: radius }` to `w.hide`, or move it.
 - `x` lines and moves run together, so a special should last 4 to 7 seconds.

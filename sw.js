@@ -2,7 +2,7 @@
 const CACHE = 'animal-worlds', FILES = {
  "air.js": "ba88345c2d",
  "core.js": "54ee3c8d4a",
- "data.json": "0d2c159b1b",
+ "data.json": "a57b6e2552",
  "farm.js": "8563d8c39c",
  "ice.js": "f2e4258385",
  "icons/animal-worlds-180.png": "607ae637e0",
@@ -59,7 +59,7 @@ const CACHE = 'animal-worlds', FILES = {
  "models/a/shark.json": "75a9c1cc98",
  "models/a/sheep.json": "21ab703518",
  "models/a/sloth.json": "ce5652d8b6",
- "models/a/snake.json": "f8c58e073e",
+ "models/a/snake.json": "5c575ebf61",
  "models/a/tiger.json": "fcd043c96d",
  "models/a/turtle.json": "cc03fdcfd1",
  "models/a/walrus.json": "04560f1735",
