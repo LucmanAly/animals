@@ -29,7 +29,7 @@ export function feeder(api) {
   // ---------- begin and end
   function start(a) {
     stop(); const [W, H] = api.size(), g = a.food(), b = a.beast, q = g.userData.m.geometry; q.computeBoundingBox();
-    f = { a, g, s: g.userData.s, bowl: g.userData.kind === 'bowl', mid: q.boundingBox.min.y * .35 + q.boundingBox.max.y * .65, all: [], phase: 'carry', t: 0, pt: 0, k: 0, z: 1, sx: W / 2, sy: H * .62, home: null, drag: false, id: null, to: null, next: null, eater: null, set: false, first: true, low: $('acts').getBoundingClientRect().top || H - 110 };
+    f = { a, g, s: g.userData.s, bowl: g.userData.kind === 'bowl', mid: q.boundingBox.min.y * .35 + q.boundingBox.max.y * .65, all: [], phase: 'carry', t: 0, pt: 0, k: 0, z: 1, far: .6, sx: W / 2, sy: H * .62, home: null, drag: false, id: null, to: null, next: null, eater: null, set: false, first: true, low: $('acts').getBoundingClientRect().top || H - 110 };
     for (const q of new Set([b, ...a.kids, ...(a.mum ? [a.mum] : [])])) f.all.push({ b: q, ate: false, mv: V(), mx: W / 2, my: H / 2, face: null, spot: null, slow: 0 });
     a.grip = f; play('pop1');
   }
@@ -106,7 +106,7 @@ export function feeder(api) {
     if (f.to) { const m = f.to; f.sx = lerp(f.sx, m.mx, min(1, dt * 5)); f.sy = lerp(f.sy, m.my, min(1, dt * 5)); if (px(m) < near * .6 && f.set) { m.slow += dt; if (!m.b.to && (!a.sea || !m.spot || m.b.pos.distanceTo(m.spot) < .5 * a.size) || m.slow > 3) { m.b.stopGo?.(); return begin(m); } } }
     else if (f.drag) { const m = one; if (px(m) < near) { m.slow += dt; if (m.slow > .35) { f.drag = false; f.to = m; m.slow = 0; } } for (const q of f.all) if (q !== m || px(q) >= near) q.slow = 0; }
     else if (!f.put) { rest(W, H); f.sx = lerp(f.sx, f.home[0], 1 - exp(-dt * 4)); f.sy = lerp(f.sy, f.home[1], 1 - exp(-dt * 4)); }
-    f.z = lerp(f.z, (f.to || f.drag) && px(one) < near * 2.4 ? share(one) : 1, 1 - exp(-dt * 7)); const size = f.s * f.z, p = hold(f.sx, f.sy, f.d, W, H), floor = api.world().H ? api.world().H(p.x, p.z) + .5 * size : -99, up = p.y < floor && cam.position.y > floor + .1 ? (cam.position.y - floor) / (cam.position.y - p.y) : 1; // low in the picture it would sink into the ground: then it comes nearer, and looks just as big
+    const there = (f.to || f.drag) && px(one) < near * 2.4; f.z = lerp(f.z, there ? share(one) : 1, 1 - exp(-dt * 7)); f.far = lerp(f.far, there ? 1 : .6, 1 - exp(-dt * 7)); const size = f.s * f.z, p = hold(f.sx, f.sy, f.d, W, H), floor = api.world().H ? api.world().H(p.x, p.z) + .5 * size : -99, low = p.y < floor && cam.position.y > floor + .1 ? (cam.position.y - floor) / (cam.position.y - p.y) : 1, up = min(low, f.far); // it comes nearer to the camera, and looks just as big: not to sink into the ground, or to hide behind a branch
     g.visible = true; g.position.copy(p.sub(cam.position).multiplyScalar(up).add(cam.position)); g.rotation.set(.1, f.t * .7, sin(f.t * 2) * .1); mesh.position.y = -f.mid * size * up; mesh.scale.setScalar(size * up * (ease(0, 1, f.k) + .1 * sin(f.k * PI)) * (f.drag ? 1.08 : 1 + .05 * sin(f.t * 4)));
 
     // the helping hand shows the way to somebody who has not eaten
@@ -134,7 +134,7 @@ export function feeder(api) {
     const { a } = f, m = f.eater, b = m.b; b.p.jaw = f.pt < CHEW && (f.pt / .28) % 1 < .46 ? .45 : 0; if (f.pt < CHEW) return;
     m.ate = true; b.p.jaw = 0; const all = f.all.every(q => q.ate), g = f, first = f.first; f.eater = null; f.pt = f.t = 0; f.first = false; api.mark(a, 'f');
     if (all) { f.phase = 'party'; api.world().scene.remove(f.g); for (const q of f.all) { q.b.cheer(); hearts(q, 7); } play('star1', { vol: .6 }); say('full'); return; }
-    b.cheer(); hearts(m, 6); f.phase = 'carry'; f.k = 0; f.z = 1; f.home = null; f.put = false; const [W, H] = api.size(); rest(W, H); [f.sx, f.sy] = f.home; if (f.next && !f.next.ate) f.to = f.next; f.next = null; play('pop1', { vol: .5 });
+    b.cheer(); hearts(m, 6); f.phase = 'carry'; f.k = 0; f.z = 1; f.far = .6; f.home = null; f.put = false; const [W, H] = api.size(); rest(W, H); [f.sx, f.sy] = f.home; if (f.next && !f.next.ate) f.to = f.next; f.next = null; play('pop1', { vol: .5 });
     say(['yum', 'yum2', 'yum3'][Math.random() * 3 | 0]).then(ok => { if (ok && first && f === g && f.phase === 'carry' && !f.drag && !f.to) say('hungry'); });
   }
 

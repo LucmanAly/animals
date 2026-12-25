@@ -136,7 +136,7 @@ elif cmd in('pics','shot','cover','test','mouths'):
             g=game(560,560);ids=a[2].split(',') if len(a)>2 else g.evaluate("()=>Object.keys(app.world.animals)");I=[]
             def s_():snap(g,'out/_.png');I.append(Image.open('out/_.png').convert('RGB').resize((250,250)))
             for i in ids:
-                meet(g,i);live(g,3.5);s_();learn(g,'s');live(g,8);learn(g,'f');live(g,2);s_();g.evaluate("()=>{if(app.feed)app.feed.auto=true}");live(g,8);learn(g,'b');live(g,6);s_();live(g,7);learn(g,'x');live(g,2.6);s_();live(g,2);s_()
+                meet(g,i);live(g,3.5);s_();learn(g,'s');live(g,8);learn(g,'f');live(g,2);s_();[(g.evaluate("()=>{const f=app.feed.now;if(f?.phase=='carry')f.to=f.all.find(m=>!m.ate)}"),live(g,1)) for n in range(40) if g.evaluate("()=>app.feed.on")];learn(g,'b');live(g,6);s_();live(g,7);learn(g,'x');live(g,2.6);s_();live(g,2);s_()
                 for n in range(30):
                     if len(g.evaluate(f"()=>[...(app.done['{i}']||[])]"))>3:break
                     live(g,.5)

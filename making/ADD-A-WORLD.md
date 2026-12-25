@@ -33,6 +33,13 @@ There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes
 - Leave the finished worlds alone. Shared files (`core.js`, `land.js`, `swim.js`, `main.js`) get small additions only.
 - No family names or personal details anywhere: the repo is public.
 
+## Feeding
+`feed.js` does it for the main game and the island: the parent, every baby (`kids`) and a second grown-up (`mum`) can each be fed, by dragging or by a tap. A new world gets it for free. What it reads from an animal: `food`, `crumbs`, `munch` (speed of the crunch), `bite(to, b)`, `look`, `pitch`.
+- Walkers and swimmers come together by themselves, where nothing hides them. Babies that ride (`ride`) stay where they are; for those that sit or fly (`still`) `kidCome` is called, and with `visit` the parent flies to the baby.
+- Food in a bowl on the ground: add the animal **and** its baby to `PECK` in `feed.js`.
+- An animal with no jaw bone cannot open its mouth. It only turns to the food.
+- Check: `cd making && python3 feedtest.py W` (then `W game 844x390`, and on the island `W above` and `W foot`, both ways up). It feeds everybody with real taps and drags and must end with `ERRORS none`.
+
 ## Mouths
 Every animal with lips gets its mouth from `making/sculpt/mouth.h` (beaks need nothing: an upper and a lower beak on two bones). The comment at the top of that file explains each number; `cow` (muzzle), `monkey` (flat face) and `feline` (teeth) in the beast files are the examples. In short:
 - Sculpt the head whole and shut, with a real lower jaw under the mouth line, then call `mouth(m,p,{...})` once, after the head and before teeth, tusks, whiskers and beard.

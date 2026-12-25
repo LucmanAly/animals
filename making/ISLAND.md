@@ -22,6 +22,7 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `app.travel('name')` from the map **and** from a neighbour on each side. `app.state` goes ride → load → ride → world.
 - Pictures at 390x844 and 844x390, day and night: nothing floats, nothing stands on the rails or in the sea, no hard edge where the ground meets the island, the mountain shows behind.
 - One animal does all four things (`app.done.id` has s, f, b, x). Back goes to the map.
+- Every parent and baby can be fed: `cd making && python3 feedtest.py name above` and `... name foot`, at `390x844` and `844x390`.
 - `app.gl.info.memory.textures` back on the map is the same as before the trip (8 today). Triangles in the place: at most 1.1 million.
 - The other places and the main game still open without errors.
 
@@ -36,4 +37,4 @@ In the farm, savanna, jungle and ice a button with a walking child goes from the
 - Check: a long random walk must never enter a `solid` square or an animal; all five animals reachable from the start, by tap and by joystick; all four activities on foot, both ways up; the view from above and the train as before; `app.gl.info.memory.textures` back on the map still 8.
 
 ## Rules
-Change only what the new place needs. Do not change the existing worlds, `core.js` or the main menu. One place per pull request.
+Change only what the new place needs. Do not change the existing worlds, `core.js` or the main menu. Branches and the record of the work: `making/PROGRESS.md`.

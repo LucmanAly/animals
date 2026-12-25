@@ -20,9 +20,9 @@
   "pchick": 244847,
   "shark": 726246,
   "wcalf": 283650,
-  "tiger": 644026,
-  "lioness": 456280,
-  "lion": 694117,
+  "tiger": 649646,
+  "lioness": 456836,
+  "lion": 697117,
   "parrot": 508195,
   "octopus": 853972,
   "monkey": 537343,
@@ -53,12 +53,12 @@
   "larva": 122262
  },
  "total": {
-  "farm": 7760828,
-  "savanna": 6384011,
-  "sea": 10686288,
-  "ice": 6051920,
-  "jungle": 6353214,
-  "air": 4688128
+  "farm": 7798218,
+  "savanna": 6424957,
+  "sea": 10723678,
+  "ice": 6089310,
+  "jungle": 6396224,
+  "air": 4725518
  },
  "labels": {
   "berg": "Iceberg",
