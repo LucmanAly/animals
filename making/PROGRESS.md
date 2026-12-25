@@ -824,3 +824,36 @@ Not checked: a real iPhone.
 **For later steps**
 - D3: fill `animals` in `making/worlds/dino.json` with `trex`, `trike`, `brachio`, `stego`, `ankylo`. `b.wag` swings the club, `Q.neck` lowers the long neck. About 1.4 MB are left for sounds, food and pictures. Do not use `p.sit` for the brachiosaurus.
 - D4: lines for `bed-dino.json`, walking, new pictures as noted in D1.
+
+## Step D3, dinosaur sounds, food, activities (25 December 2026, game commit ac65d41)
+**Done**
+- 31 new spoken lines: name, sound, food, baby and special for each of the five, the egg, and counting to three.
+- Sounds: every sound line says "Nobody knows how ... sounded. Maybe like this!" What follows are real recordings of living relatives, a little slower: alligators (CC BY), cassowary, emu, greater rhea, sandhill crane (all CC0). Each page was opened, credits are in both `index.html`. Not used: a "baby crocodile" that turned out to be made with a computer.
+- Food: meat on a bone, cycad leaves, a twig from the top of a tree, fern, leaves with flowers. Three are new sculpts (`pFood` in `env4.h`). 15 button pictures.
+- Special moves: T. rex stamps and waves its tiny arms, and the little one copies it; the three horns of Triceratops shine one after the other while a voice counts; Brachiosaurus bends down and then picks leaves high up; Stegosaurus turns round and its plates sparkle one by one; Ankylosaurus swings its club and brings it down on the ground.
+- The surprise: a tap on the nest, and a few seconds later one egg cracks. A tiny long neck looks out, hops from the nest and stays beside it. This happens once until the page is closed; whoever comes back finds the empty shell and the little one. A tap on it gives a line.
+- Facts looked up at the Natural History Museum (London), UCL, the University of Texas and a report on young T. rex. Long necks probably did not look after their young, and for the others little is known, so nobody says that a baby runs to its mommy (`love`). Nobody says that the five lived at the same time: they did not.
+- `main.js`, `island/main.js`: `world.rest` keeps the view from wandering off by itself while the egg hatches.
+
+**Measured** (in a computer browser of phone size)
+- `aw.py test dino`: OK for all five, 44 taps, all with a line, no errors.
+- `feedtest.py dino`: every parent and baby by tap and by drag, main game and island from above, 390x844 and 844x390, no errors.
+- Most triangles on the island, special moves included: 792,179 upright by day, 861,162 sideways at night. The ride there was not measured again: 968,025 in D2, now at most about 13,000 more (the little one, shells).
+- To load: 6.4 MB (6,521 KB), and about 0.1 MB for the button pictures. Pictures on the map 7 before and 7 after.
+- Bedtime above, upright: all five asleep, 786,596 triangles; the only error is the missing `sound/bed-dino.json` (D4).
+- The nine older places open on the island, and the jungle in the main game, no errors.
+
+**Guesses**
+- The sounds, by their nature. That T. rex was as small as a kitten when it hatched comes from one study of 2026; the line says "maybe". The egg and its pattern.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the five animal sounds and the 31 new lines. They were chosen by their pages and by measuring; emu and rhea are very low, so their low part was cut to let a phone play them.
+- Feeding and special moves on foot: walking is switched on in D4.
+
+**Open for D4** (the work stopped here on 25 December 2026, D4 was not started)
+- `sound/bed-dino.json` with the bedtime lines (`src/bed.py`), walking (`WALKS` in `walk.js`; `start: [3.6, 13, PI], soft: []` worked in D1), then `feedtest.py dino foot` and `bedtest.py dino` in all ways.
+- On foot, look at the nest and the little one (`w.small`): it is in `w.extras` from the beginning, but too small to be seen until the egg has hatched. The tap on the gate on foot gave no answer in one try (D1).
+- About 0.5 MB are left to load.
+- New start picture `island/cover.webp` with the gate, new button picture `pic/dino.webp` with a dinosaur. The land across the railway is rather empty.
+- Then open every place once, compare the pictures on the map, and post check point 6 with the live link. Nothing of D1, D2 and D3 is on main yet.

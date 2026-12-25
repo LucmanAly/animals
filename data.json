@@ -78,7 +78,7 @@
   "yhermit": 178892,
   "hermit": 287055,
   "slpup": 242018,
-  "dino": 968933,
+  "dino": 1135302,
   "stegkid": 260464,
   "trike": 513190,
   "brachkid": 218921,
@@ -100,7 +100,7 @@
   "desert": 6048275,
   "town": 1816721,
   "beach": 5929912,
-  "dino": 5706678
+  "dino": 6678261
  },
  "labels": {
   "berg": "Iceberg",
@@ -223,7 +223,8 @@
   "dinoNest": "Nest with eggs",
   "dragonfly": "Dragonfly",
   "firstFlowers": "First flowers",
-  "timeTunnel": "Time tunnel"
+  "timeTunnel": "Time tunnel",
+  "littleDino": "Baby dinosaur"
  },
  "worlds": {
   "farm": {
@@ -432,7 +433,28 @@
   },
   "dino": {
    "title": "Long ago",
-   "animals": []
+   "animals": [
+    {
+     "id": "trex",
+     "name": "T. rex"
+    },
+    {
+     "id": "trike",
+     "name": "Triceratops"
+    },
+    {
+     "id": "brachio",
+     "name": "Brachiosaurus"
+    },
+    {
+     "id": "stego",
+     "name": "Stegosaurus"
+    },
+    {
+     "id": "ankylo",
+     "name": "Ankylosaurus"
+    }
+   ]
   }
  }
 }

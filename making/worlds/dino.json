@@ -2,7 +2,13 @@
  "title": "Long ago",
  "voice": "40k",
  "hi": "Welcome to long, long ago! This is the land of the dinosaurs.",
- "animals": [],
+ "animals": [
+  {"id": "trex", "name": "T. rex", "n": "This is T. rex! It lived long, long ago.", "s": "Nobody knows how T. rex sounded. Maybe like this!", "f": "T. rex ate meat. Can you give it a piece?", "b": "A baby T. rex! When it hatched, it was maybe as small as a kitten.", "x": "T. rex had tiny arms and big, strong feet. Stomp, stomp, stomp!"},
+  {"id": "trike", "name": "Triceratops", "n": "This is Triceratops! It has a beak, like a parrot.", "s": "Nobody knows how Triceratops sounded. Maybe like this!", "f": "Triceratops ate tough plants. Can you give it some leaves?", "b": "A baby Triceratops! Its horns are still tiny.", "x": "Triceratops has three horns. Count with me!"},
+  {"id": "brachio", "name": "Brachiosaurus", "n": "This is Brachiosaurus! It is bigger than a house.", "s": "Nobody knows how Brachiosaurus sounded. Maybe like this!", "f": "Brachiosaurus ate leaves from tall trees. Can you give it a twig?", "b": "A baby Brachiosaurus! It has a lot of growing to do.", "x": "Its neck is as long as a tree! It can reach the leaves at the very top."},
+  {"id": "stego", "name": "Stegosaurus", "n": "This is Stegosaurus! It has a big body and a small head.", "s": "Nobody knows how Stegosaurus sounded. Maybe like this!", "f": "Stegosaurus ate low plants. Can you give it some fern?", "b": "A baby Stegosaurus! It walks on four feet, just like the big one.", "x": "Stegosaurus has big plates on its back. Look how it shows them!"},
+  {"id": "ankylo", "name": "Ankylosaurus", "n": "This is Ankylosaurus! Hard plates cover its body.", "s": "Nobody knows how Ankylosaurus sounded. Maybe like this!", "f": "Ankylosaurus ate low plants. Can you give it leaves and flowers?", "b": "A baby Ankylosaurus! It is small, but it will grow very heavy.", "x": "Ankylosaurus has a heavy club on its tail. Swing, swing, boom!"}
+ ],
  "things": {
   "volcano": ["Volcano", "This is a volcano. It is far away, and it is asleep."],
   "warmLake": ["Warm lake", "This lake is warm, like a bath."],
@@ -11,11 +17,18 @@
   "fern": ["Fern", "This is a fern. The new leaves are rolled up. Look, they open!"],
   "footprint": ["Giant footprint", "A giant footprint! Somebody very, very big walked here."],
   "dinoNest": ["Nest with eggs", "Look, a nest with eggs! Baby dinosaurs grow inside."],
+  "littleDino": ["Baby dinosaur", "This little dinosaur came out of its egg!"],
   "dragonfly": ["Dragonfly", "A dragonfly! Dragonflies lived long, long ago, and they still live today."],
   "firstFlowers": ["First flowers", "Pretty flowers! Long, long ago, flowers were something new."],
   "timeTunnel": ["Time tunnel", "This is the time tunnel. The train takes us back to today."]
  },
- "extra": {},
+ "extra": {
+  "dino_one": "One!",
+  "dino_two_": "Two!",
+  "dino_three": "Three!",
+  "dino_two": "Look! One is big, and one is small.",
+  "dino_hatch": "Crack! Look, a baby dinosaur comes out of its egg! Hello, little one!"
+ },
  "models": ["trex", "rexkid", "trike", "trikekid", "brachio", "brachkid", "stego", "stegkid", "ankylo", "ankykid"],
  "bake": {
   "trex": {"size": 1024, "tris": 13500, "head": 1.85, "cell": 0.0105, "fine": 42, "colour": 66},
@@ -29,11 +42,22 @@
   "ankylo": {"size": 1024, "tris": 14500, "head": 0.6, "cell": 0.0105, "fine": 42, "colour": 66},
   "ankykid": {"size": 640, "tris": 8000, "head": 0.6, "cell": 0.0105, "fine": 42, "colour": 66}
  },
- "scenery": {"pTrunk": 4200, "pTrunkf": 700, "pRoll": 900, "pCycad": 3400, "pTree": 9000, "pTreef": 1100, "pRock0": 2000, "pRock1": 2400, "pRockf": 420, "pLog": 5000, "pSpring": 6000, "pNest": 9000, "pEgg0": 900, "pEgg1": 900, "pBloom0": 3200, "pBloom1": 3200, "pGate": 12000},
+ "scenery": {"pTrunk": 4200, "pTrunkf": 700, "pRoll": 900, "pCycad": 3400, "pTree": 9000, "pTreef": 1100, "pRock0": 2000, "pRock1": 2400, "pRockf": 420, "pLog": 5000, "pSpring": 6000, "pNest": 9000, "pEgg0": 900, "pEgg1": 900, "pBloom0": 3200, "pBloom1": 3200, "pGate": 12000, "f_meat": 1500, "f_twig": 2600, "f_fern": 2600, "f_cycad": 2600, "f_bloomleaf": 2200},
  "like": {"pTrunkf": "pTrunk", "pTreef": "pTree", "pRockf": "pRock0"},
  "clips": {
   "amb_dino": {"file": "dino-spring.mp3", "from": 0.3, "for": 28, "low": 60, "high": 7000, "loop": true, "kb": "48k"},
-  "geyser": {"file": "dino-geyser.mp3", "from": 8, "for": 5, "low": 80, "high": 9000}
+  "geyser": {"file": "dino-geyser.mp3", "from": 8, "for": 5, "low": 80, "high": 9000},
+  "trex": {"file": "dino-alligator.mp3", "from": 15.5, "for": 2.3, "rate": 0.9, "low": 220},
+  "trike": {"file": "dino-cassowary.mp3", "from": 0.05, "for": 2.0, "rate": 0.85},
+  "brachio": {"file": "dino-emu.mp3", "from": 0.08, "for": 0.36, "rate": 0.8, "low": 420, "again": [3, 0.3]},
+  "stego": {"file": "dino-rhea.mp3", "for": 1.2, "rate": 0.9, "low": 420, "again": [2, 0.4]},
+  "ankylo": {"file": "dino-crane.mp3", "for": 1.3, "rate": 0.75, "low": 150}
  },
- "pics": {}
+ "pics": {
+  "trex": {"face": {"c": [0, 2.08, 1.15], "R": 0.62, "yaw": -0.6}, "baby": ["rexkid", {"head": 1.12, "yaw": -0.7, "fit": 0.74}], "food": "f_meat"},
+  "trike": {"face": {"c": [0, 1.32, 0.95], "R": 0.92, "yaw": -0.5}, "baby": ["trikekid", {"head": 1.08, "yaw": -0.7, "fit": 0.74}], "food": "f_cycad"},
+  "brachio": {"face": {"c": [0, 3.42, 1.35], "R": 0.62, "yaw": -0.6}, "baby": ["brachkid", {"head": 1.10, "yaw": -0.75, "fit": 0.76}], "food": "f_twig"},
+  "stego": {"face": {"c": [0, 1.05, 1.05], "R": 0.72, "yaw": -0.6}, "baby": ["stegkid", {"head": 1.12, "yaw": -0.75, "fit": 0.72}], "food": "f_fern"},
+  "ankylo": {"face": {"c": [0, 0.78, 0.95], "R": 0.66, "yaw": -0.5}, "baby": ["ankykid", {"head": 1.08, "yaw": -0.7, "fit": 0.74}], "food": "f_bloomleaf"}
+ }
 }
