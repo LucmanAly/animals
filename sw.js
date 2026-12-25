@@ -2,7 +2,7 @@
 const CACHE = 'animal-worlds', FILES = {
  "air.js": "d78351e463",
  "core.js": "c1bd05da9d",
- "data.json": "73f2e85a75",
+ "data.json": "acf8ebeb54",
  "desert.js": "498c6b6ec1",
  "farm.js": "8563d8c39c",
  "feed.js": "a6489c166d",
@@ -203,6 +203,8 @@ const CACHE = 'animal-worlds', FILES = {
  "sound/common.json": "ee43f648b1",
  "sound/desert.json": "f5e24e2517",
  "sound/farm.json": "035d78cd3e",
+ "sound/fx-cardoor.json": "af20c88ace",
+ "sound/fx-siren.json": "08e1d12b1e",
  "sound/ice.json": "9f0a86eef5",
  "sound/jungle.json": "f07db84180",
  "sound/savanna.json": "d60205f891",

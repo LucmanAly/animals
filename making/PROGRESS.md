@@ -602,3 +602,33 @@ Not checked: a real iPhone.
 - The two faults of the crossing above: a longest wait for cars before the light turns red again, and more room for the hand at the kerb.
 - For the fire truck: `cab()` with `hide()`, `load`, `slam`, `buckle`, `inCar`, `chase`, and `horn()` for the siren with its button. Take away the `soon` of the fire station in `town.js`; then nothing uses `soon` there any more.
 - Seven round buttons stand as four and three upright. Not looked at yet.
+
+## Step T12, the fire station, the fire truck and the whole town (25 December 2026, game commit GAMECOMMIT). Check point 4
+**Done**
+- `island/fire.js` (the hall, the two firefighters of the game, flame, smoke and water), the game `fire` in `island/plays.js`, the trip with the town's own fire truck (`day.engine` in `island/day.js`). How it works: `ISLAND.md`, "The games of the town".
+- The routine: visit the fire station, helmet on, the bell rings because somebody has seen smoke and told a grown-up, drive out with the fire truck, put out a small fire in a litter bin in the park, drive back into the hall, thank you. It ends with one line that compares with animals.
+- Nobody is in danger or hurt. The firefighters of the game are a woman and a man. The message is "see smoke, tell a grown-up". The siren is short and soft and has its button to turn it off. No badges, no real uniforms.
+- 20 new spoken lines. Two real recordings (CC0, credited, their pages opened): a fire bell and a fire hose.
+- All seven games of the town are there. No door says "Opening soon!" any more. The seven round buttons stand as four and three upright, in one row sideways.
+- Mended, the two faults at the crossing from T11: cars get a fair time of green when the child crosses again and again, and nobody walks into the child or the grown-up at the kerb.
+- Mended on the way: the truck comes back only when nobody stands before the hall; a truck or an ambulance in a hurry keeps the light green only when it is near, so people do not wait long (it had been up to 2 minutes); no bus stands or drives through the picture any more while the truck leaves the hall.
+- Lighter to load: voices of the town and its games at 32 kbit, sounds that two games share are loaded only once.
+
+**Measured**
+- The game runs from start to end at 390x844 and 844x390, day and night, when nobody taps, and once with the real voice on the clock of the computer. Length: about 2 minutes, 3 minutes 30 when nobody taps.
+- Triangles: at most 668,017 during this game. The highest of the town in this step was 696,164 (crossing the road, sideways); T11 had measured 710,731. Limit 1.1 million.
+- To load, not compressed: the town 5.9 MB (T11: 6.1). **The town with any one game: at most 6.5 MB.** With this game 6.4. **All seven games in one visit: 8.5 MB, over 7.** Without the savings it would have been 9.4. As the live page really sends it (text files zipped): about 4.1 MB for the town and 6.0 MB for the whole visit. (Without the eight pictures of the places, 0.84 MB, which belong to the map.)
+- Leaving frees the memory (`shoptest.py` for shop, school, home, hospital and fire): the room is gone each time, also when stopped inside; shapes and pictures do not grow over three visits; 6 to 7 pictures on the map as before.
+- The whole town again as in T8: all seven games run to the end; bedtime from above, on foot and from the map; all eight places, the map and the main game open with no errors.
+- Random runs (`daytest.py`): with the final code 222 simulated minutes in 14 runs, most of them hurried, with games begun and stopped at random and with the child on foot: no jam, no errors, nobody through a wall. One thing seen: a grandparent at the kerb was 1 centimetre too near to a passing bus, for 2 seconds. Longest wait to cross for the people of the town in the runs after the mending: 38 seconds, once 65.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the bell, the water, the 20 lines and the smaller voice files. That the smaller files sound the same to a child is a guess.
+- All seven games in one visit are above 7 MB together, see above. The coordinator reads the limit as the town with one game.
+- Rare, in hurried random runs only, about 50 of them in this step: a car that comes out of the tunnel waits a little over a minute for a gap (3 times); a grandparent stood 5 centimetres inside the child at the kerb for half a second (once), or 1 centimetre too near to a bus (twice); a nurse touched a wall by 8 centimetres for a moment (once).
+- While the truck leaves or enters the hall, cars and buses on the near lane wait before the station, so that they do not stand in the picture. The hospital has no such rule: a bus may pass in front of the camera there.
+
+**For later steps**
+- About 390,000 triangles are free in the town. A new game may load at most about 1 MB.
+- A shared sound goes into an `fx` pack, not into the voice file of one game.

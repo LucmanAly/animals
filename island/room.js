@@ -2,7 +2,7 @@
 //   walls(k, { X0, X1, Z0, Z1, H, wall, low, floor })     one more room in the same scene, far enough to the side. R.move(x) takes the light there (home.js has three rooms)
 //                     bare: no rail on the wall at the back, because the camera looks through it.   R.move(x, [[x, y, z], [x, y, z]])  the two lamps somewhere else
 //   R.dim(u)     1: as always, 0: night, only a little blue light
-// Used by school.js and home.js; the next ones (hospital, fire station) can take it too. The shop is older and has its own copy of this.
+// Used by school.js, home.js, hospital.js and fire.js. The shop is older and has its own copy of this.
 //   const R = shell(ctx, w, { X0, X1, Z0, Z1, H, wall, low, floor, door })     R.k, R.wood: put things in; R.done() makes the shapes; R.scene, R.mat
 //   R.fly(o, to, seconds, up)  o flies in a bow to a point (a function that gives it); its answer has .done         R.tick(dt)  every moment
 //   R.dispose([people], [things that may be in somebody's hands])       gives everything back
