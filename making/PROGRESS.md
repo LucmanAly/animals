@@ -24,7 +24,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T6 | Town: shop | done |
 | T7 | Town: school and school bus | done |
 | T8 | Town: train, walking, night, full check | done, check point 3 |
-| T10 | Town: home | |
+| T10 | Town: home | done |
 | T11 | Town: hospital and ambulance | |
 | T12 | Town: fire station, fire truck, full check | check point 4 |
 | S1 | Beach scenery | |
@@ -540,3 +540,32 @@ Not checked: a real iPhone.
 **For later steps**
 - T10, T11, T12: take away `soon` and the `doorSoon` thing of the house that opens (`town.js`). The row of game buttons is full with four when the phone is upright.
 - S4, D4: a new place joins the bedtime in its own full check.
+
+## Step T10, the home and its routine (25 December 2026, game commit 6303eee)
+**Done**
+- `island/home.js` (kitchen, bathroom, bedroom), the game `home` in `island/plays.js`, a family car only for this game in `island/day.js` (`day.family`). How it works: `ISLAND.md`, "The games of the town".
+- The routine: the family car comes to the platform, belts on, home; wash hands, eat together, brush teeth, sleep. It ends with the lamp out and the house in the night. One line compares with animals: "The cow sleeps in the barn. We sleep in a house."
+- The game makes it evening when it begins, and night when the lamp goes out.
+- The doors of the two homes no longer say "Opening soon!". The hospital and the fire station still do.
+- 19 new spoken lines. Three real recordings (CC0, credited): running water, brushing teeth, a car door.
+- Two faults that the random runs found in the first version, both mended: the family car could be put onto the crossing while people walked there (the same code moves the school bus of the school game); the grown-up could get out of the car right where a neighbour stood.
+
+**Measured**
+- The game runs from start to end at 390x844 and 844x390, day and night, and when nobody taps. Length: about 2 minutes with quick taps. Once with the real voice on the clock of the computer.
+- Triangles: at most 626,000 during this game (the town in all still 698,000 in Step T8).
+- To load: 0.5 MB, only when the game begins. The town with only this game: 6.6 MB. All five games in one visit: about 8.1 MB in all (town 6.1, games 2.0). Each game alone stays under 7.
+- Leaving frees the memory (`shoptest.py home`): the room is gone each time, also when stopped inside; 6 to 7 pictures on the map as before.
+- Random runs after the last change: 85 simulated minutes, 45 of them hurried with only this game, 20 with the child on foot: nobody through a wall, a person or a vehicle, no jam, no errors. Before it, 40 calm minutes and 40 on foot had also passed.
+- The other four games run from start to end; bedtime in the town from above and on foot; all older places, the map and the main game open with no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the new lines and the three sounds. They were chosen by their descriptions and numbers.
+- All five games in one visit are above 7 MB together, see above.
+- When the road is full, the wait for the car is longer: the whole game took at most 2 minutes 30 seconds in calm runs, but in hurried runs up to 5 minutes 15 seconds.
+- Seen once in a hurried run: the shopkeeper touched a wall by 4 centimetres for a moment. Not from this step, and not again.
+- Upright, only the child is seen in the car, and at the table the faces are small. Sideways, the top of the grown-up's head is cut off in the car.
+
+**For later steps**
+- T11, T12: `cab()` in `day.js` for the vehicle of the game, `shell()` and `walls()` in `room.js` for the rooms.
+- T11, T12: five round buttons fit upright (67 pixels each at 390 wide). With six or seven they become smaller than a small finger likes: a second row is needed. All seven games in one visit will load about 9 MB; one could forget the voice of a game when it is over.
