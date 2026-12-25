@@ -8,8 +8,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | A | Mouths mended | done |
 | B | Feed parent, baby or both | done, check point 1 |
 | 1 | Bigger island: a sixth place, the desert, between farm and savanna | done |
-| 2 | Desert scenery | next |
-| 3 | Desert animals and babies | |
+| 2 | Desert scenery | done |
+| 3 | Desert animals and babies | next |
 | 4 | Desert sounds, food, activities | |
 | 5 | Desert: train, walking, night, full check | check point 2 |
 | 7 | Air on the mountain top | |
@@ -83,3 +83,28 @@ Not checked: a real iPhone.
 - The jungle has about 22,000 triangles left when the phone is sideways. Anything new on the island that is seen from every place counts there first.
 - Step 5: take a new `island/cover.webp` when the desert opens.
 - A place across the island (three further) is hidden behind the mountain; a new place higher up (step 7) must show it again.
+
+## Step 2, desert scenery (24 December 2026)
+**Done**
+- `desert.js`, `making/worlds/desert.json`, and the sculpts that start with `d` in `env3.h`. No animals yet. The desert is not on a menu and not in `READY`: open it with `app.open('desert')` in the main game or `app.travel('desert')` on the island, with `?test=1`.
+- Seven dunes to walk over, an oasis with date palms, a rock arch to walk through, a woven tent, a well, desert roses and small flowers, footprints. No cactus.
+- Ten things answer a tap, each with a spoken line: oasis, date palm (dates fall), rock arch, tent (the lamp lights up), well (the bucket goes down and comes up), dust swirl, flowers, footprints (they walk again), campfire (burns for a moment by day), dune (sand slides).
+- Night: about 5,000 extra stars, the Milky Way, a campfire, a lamp in the tent.
+- `island/land.js`: the far-away dunes have a softer front, because up close from the desert they looked cut off. Same number of triangles.
+
+**Measured** (scenery without animals, on the island, most triangles in the views tried)
+- 390x844: 596,980. 844x390: 678,235. So about 420,000 are left for the animals when the phone is sideways.
+- One small picture (the rug, about 1 MB in memory). To load: 1.9 MB with the sounds that are there now. Textures on the map 8 before and 8 after.
+- Tapping by position at both sizes, day and night: every one of the ten kinds answered with its own line, no errors.
+- Walking (switched on only for the test): the dune tops, the arch, the tent, the well and all five animal places can be reached from the front.
+- The six worlds of the main game and the four open places by train still open, no errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- The sound of the place is the wind recording of the air world (public domain, already in the credits), filtered lower. Splash has no recording here yet: a drop is played.
+- `pic/desert.webp` does not exist yet (step 5), so the loading screen asks for a missing picture.
+
+**For later steps**
+- Step 3: `SPOTS` in `desert.js` keeps five places free: camel by the water, fennec at the foot of the dune, meerkats and tortoise in front, ostrich on the open sand on the right. Nothing is strewn there. Give walkers a `free` that keeps them out of the pool, tent, fire and well.
+- Step 4: `sound/desert.json` is made again by `aw.py sound desert`; add a splash to `clips`, and say in the credits that the wind is also used in the desert.
+- Step 5: for walking, this worked in the test: `desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'] }` in `WALKS`.
