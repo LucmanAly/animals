@@ -56,4 +56,5 @@ Every animal with lips gets its mouth from `making/sculpt/mouth.h` (a thin beak 
 - Animals that sit, ride or fly need `still = true`, or the code that keeps animals apart pushes them away.
 - A long thin body tears when it bends: bake it with `"cell": 0.0185, "even": 1` (even triangles, none across a joint). The snake is the example.
 - Anything between the camera and an animal hides it. Push `{ o: mesh, r: radius }` to `w.hide`, or move it.
+- An animal with no real recording: `cry: false, loud: 0` and an `onCry` that plays something honest, as at the end of the food part in `beach.js`. `love` names another line than "it runs to its mommy".
 - `x` lines and moves run together, so a special should last 4 to 7 seconds.

@@ -29,7 +29,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | T12 | Town: fire station, fire truck, full check | done, check point 4 |
 | S1 | Beach scenery | done |
 | S2 | Beach animals and babies | done |
-| S3 | Beach sounds, food, activities | |
+| S3 | Beach sounds, food, activities | done |
 | S4 | Beach: train, walking, night, full check | check point 5 |
 | D1 | Dinosaur land and the way in | |
 | D2 | Five dinosaurs and babies | |
@@ -688,3 +688,27 @@ Not checked: a real iPhone.
 - S3: the pictures of the hermit crab for the buttons need the shell added in `src/_thumb.html`.
 - S3 ideas: the crab walks sideways and snaps (`b.snap`), the flamingo stands on one leg, the pelican fills its pouch, the sea lion barks, the hermit crab moves into a larger shell (move `b.shell`).
 - S4: the `WALKS` line of S1 needs `reach: { flamingo: 5 }`.
+
+## Step S3, beach sounds, food, activities (25 December 2026, game commit GAMEHASH)
+**Done**
+- 26 new spoken lines, foods (fish, shrimp, seaweed, papaya: sculpts that were already there), 15 button pictures.
+- Special moves: the sea lion swims a round in the bay and jumps three times; the flamingos stand on one leg and the chick tries it; the pelican scoops water, lets it run out and swallows the fish; the crab runs sideways and snaps; the hermit crab moves into a larger empty shell that lies behind it (it can be done again and again, the shells change places).
+- Real recordings: sea lion (CC BY) and flamingo (CC0), the splash of the desert again. Each page was opened, credits are in both `index.html`.
+- No real recording for pelican, crab and hermit crab. The game says so, or that a big pelican is nearly always quiet, and plays the waves. Not used: "baby pelicans" from Morro Bay, because brown pelicans do not nest there; crab steps made with finger nails; hermit crab chirps under the old Sampling+ licence.
+- Facts looked up at zoo, park and Audubon pages. Small crabs hatch in the sea, so the baby line does not say that they run to their mother: `love` in an animal names another line for that moment (`main.js`, `island/main.js`).
+- `core.js`: `pose` now also works for birds that walk. The pelican's place is a little nearer to the water. The flamingo chick floats where it cannot stand.
+
+**Measured**
+- `aw.py test beach`: OK for all five, 30 things tapped, all with a line. The only error is the missing `pic/beach.webp` (S4).
+- `feedtest.py beach`: every parent and baby by tap and by drag, main game and island from above, 390x844 and 844x390.
+- To load, not compressed: 5.7 MB (5,790 KB). Most triangles on the island, special moves and night included: 682,844 upright, 814,584 sideways.
+- Textures on the map 7 before and 7 after. No lasting picture was added, so about 81 MB as in S2 (not counted again).
+- All eight older places open on the island and the seven worlds in the main game, no errors.
+
+**Not finished or not checked**
+- A real iPhone. Nobody has listened to the two animal sounds and the new lines: chosen by their pages and pictures of the sound.
+- Feeding and special moves on foot: walking at the beach is switched on in S4.
+
+**For later steps**
+- S4: about 1.2 MB is left to load. On foot, look at the sea lion's round, the pelican at the jetty and the empty shell (it is no obstacle for a child). Run `feedtest.py beach foot` both ways up.
+- S4: bedtime lines for the beach (`bed-beach.json`), see step L2.
