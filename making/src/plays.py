@@ -1,4 +1,4 @@
-# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop|school]          -> ../sound/play-NAME.json
+# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop|school|home]          -> ../sound/play-NAME.json
 # They are loaded only when the first game of that pack begins, so the town itself does not get heavier. A new pack: a line in G.
 import json,base64,subprocess,hashlib,os,sys,numpy as np,soundfile as sf
 G={'road':{
@@ -59,9 +59,30 @@ G={'road':{
  'k_back2':"Look, the school bus is here!",
  'k_off':"The school bus takes us home.",
  'k_end':"We are back! Did you have fun at school?",
- 'k_zoo':"Big meerkats teach their little ones. At school, our teacher teaches us!"}}
+ 'k_zoo':"Big meerkats teach their little ones. At school, our teacher teaches us!"},
+'home':{
+ 'h_hi':"It is evening. Time to go home! Look, here is our family car.",
+ 'h_car':"Children sit in the back. Hop in!",
+ 'h_belt':"We put on our seat belts. Click! Now we can drive.",
+ 'h_look':"Look, that is our home!",
+ 'h_there':"We are home! Our car drives to its parking place.",
+ 'h_in':"It is warm inside. And it smells so good! Dinner is ready.",
+ 'h_wash':"But first, we wash our hands. Turn on the water!",
+ 'h_rub':"Rub, rub, rub! The soap makes bubbles.",
+ 'h_clean':"Now our hands are clean!",
+ 'h_eat':"We all sit down together. Now we eat!",
+ 'h_soup':"Mmm, warm soup!",
+ 'h_full':"That was yummy! Now our tummies are full.",
+ 'h_teeth':"After dinner, we brush our teeth. Take your toothbrush!",
+ 'h_brush':"Brush, brush, brush! Up and down, and round and round.",
+ 'h_white':"Look at that smile! Our teeth are clean.",
+ 'h_bed':"Now we are tired. The bed is soft and warm.",
+ 'h_sleep':"Turn off the light. It is time to sleep.",
+ 'h_night':"Good night! Sleep well.",
+ 'h_zoo':"The cow sleeps in the barn. We sleep in a house."}}
 # recordings: pack: { name: (file, from, seconds, lowest, highest) }. Both CC0: https://freesound.org/people/clubmydia+/sounds/584168/ and https://freesound.org/people/rightpurdy/sounds/243517/
-REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)},'school':{'abc':('town-abc.mp3',0,24.8,120,9000)}} # abc, CC0: https://freesound.org/people/CHallSmith/sounds/870616/
+REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)},'school':{'abc':('town-abc.mp3',0,24.8,120,9000)},'home':{'water':('home-water.mp3',.5,8.0,120,9000),'teeth':('home-teeth.mp3',3.6,7.2,150,9000),'cardoor':('home-cardoor.mp3',4.3,1.1,60,9000)}} # home, all CC0: https://freesound.org/people/miacx/sounds/614487/ https://freesound.org/people/Jofae/sounds/362257/ https://freesound.org/people/NachtmahrTV/sounds/556690/
+# abc, CC0: https://freesound.org/people/CHallSmith/sounds/870616/
 def clip(f,a,d,lo,hi):
     R=32000;x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(a),'-t',str(d),'-i','recordings/'+f,'-ac','1','-ar',str(R),'-af',f'highpass=f={lo},lowpass=f={hi}','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
     x-=x.mean();x=np.tanh(x*min(.17/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9))/.8)*.8;m=int(.25*R);x[:320]*=np.linspace(0,1,320);x[-m:]*=np.linspace(1,0,m);sf.write('out/c.wav',x,R);subprocess.run(['ffmpeg','-y','-loglevel','error','-i','out/c.wav','-b:a','56k','out/c.mp3'],check=True);return base64.b64encode(open('out/c.mp3','rb').read()).decode()

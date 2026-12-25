@@ -1,10 +1,10 @@
 # The games of the town (island/plays.js) from start to end, with pictures. Run from making/:
-#   python3 playtest.py cross|ride|shop|school [390x844] [night] [alone] [real] [pic]      -> out/play-GAME-SIZE[-night].jpg
+#   python3 playtest.py cross|ride|shop|school|home [390x844] [night] [alone] [real] [pic]      -> out/play-GAME-SIZE[-night].jpg
 # pic: makes the picture for its round button, ../pic/g-GAME.webp (with 700x700).   alone: nobody taps, the grown-up does every step.   real: with the voice and the clock of the computer, no pictures except the last (cross and shop about 1 minute, ride about 2, school about 4)
 import sys,os,io,json,threading,functools,http.server,time
 from playwright.sync_api import sync_playwright
 from PIL import Image
-os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];G=next((q for q in z if q in('cross','ride','shop','school')),'cross');W,Hh=map(int,next((q for q in z if 'x' in q and q[0].isdigit()),'390x844').split('x'));night='night' in z;alone='alone' in z;real='real' in z;err=[]
+os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];G=next((q for q in z if q in('cross','ride','shop','school','home')),'cross');W,Hh=map(int,next((q for q in z if 'x' in q and q[0].isdigit()),'390x844').split('x'));night='night' in z;alone='alone' in z;real='real' in z;err=[]
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start();os.makedirs('out',exist_ok=True)
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         if not real and key!=last:
             last=key
             if 'pic' in z:
-                if s[0]=={'cross':'go','ride':'bye','school':'share'}.get(G,s[0]) and s[0]:
+                if s[0]=={'cross':'go','ride':'bye','school':'share','home':'sleep'}.get(G,s[0]) and s[0]:
                     G=='shop' and js("()=>{const[a,k]=app.world.plays.pair;k.place(-1.35,-2.5,2.4);a.place(1.0,-3.2,Math.PI)}");js("()=>{RUN(45,true).then(()=>{app.draw();window.OK=1})}");g.wait_for_function('window.OK');g.add_style_tag(content='button,nav,#top,#point{display:none!important}');js('()=>app.draw()');i=Image.open(io.BytesIO(g.screenshot()));i.convert('RGB').resize((256,256),Image.LANCZOS).save(f'../pic/g-{G}.webp',quality=82,method=6);print('../pic/g-'+G+'.webp');sys.exit()
                 continue
             js("()=>RUN(34,true)");pic(s[0]);continue
