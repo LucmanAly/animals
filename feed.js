@@ -65,7 +65,8 @@ export function feeder(api) {
       if (q.ride || a.visit || q.still) continue;
       if (q === a.mum) { const [x, z] = at(1.25, -.1, S * .4); m.spot = V(x, 0, z); m.face = Y + side * .4; continue; } // a second grown-up stands beside the first
       const free = ([x, z]) => q.free?.(x, z) !== false && api.open?.(x, z) !== false && !(!q.free && api.world().waters?.some(p => hypot(x - p.position.x, z - p.position.z) < (p.geometry.parameters?.radius || 0))) && taken.every(([u, w, r]) => hypot(x - u, z - w) > r + k * .62);
-      const L = a.mum ? [[.5, 1.35], ...SPOTS] : SPOTS, all = L.map(s => at(...s, k)).filter(free), y = p => (a.sea ? P.y - (a.look[0] ? 0 : .3 * S) : api.world().H(p[0], p[1])) + look()[0] * k * 1.1, clear = sees && all.find(p => sees(p[0], y(p), p[1])), best = clear || all[0] || at(...L[min(a.kids.indexOf(q), 2)], k); if (sees && !clear) good = false; taken.push([...best, k * .5]);
+      const L = a.mum ? [[.5, 1.35], ...SPOTS] : SPOTS, all = L.map(s => at(...s, k)).filter(free), y = p => (a.sea ? P.y - (a.look[0] ? 0 : .3 * S) : api.world().H(p[0], p[1])) + look()[0] * k, hx = sin(Y + side * .3) * k * .8, hz = cos(Y + side * .3) * k * .8, clear = sees && all.find(p => sees(p[0] + hx, y(p) + .1 * look()[0] * k, p[1] + hz) && sees(p[0] + hx, y(p) - .3 * look()[0] * k, p[1] + hz)), // the head: eyes and mouth
+        best = clear || all[0] || at(...L[min(a.kids.indexOf(q), 2)], k); if (sees && !clear) good = false; taken.push([...best, k * .5]);
       m.spot = V(best[0], a.sea ? P.y - (a.look[0] ? 0 : .30 * S) : 0, best[1]); m.face = Y + side * .30; }
     return good;
   }
@@ -77,10 +78,15 @@ export function feeder(api) {
 
   // ---------- the camera: far enough back for the whole family
   function frame() {
-    const { a } = f, Y = api.yaw(), [ls, lc] = look(), rx = cos(Y), rz = -sin(Y), h = [], base = a.beast.spot && !a.visit ? a.beast.spot : a.beast.pos; let u0 = 1e9, u1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const m of f.all) { const q = m.b, k = q.scale, p = m.spot || (q === a.beast ? base : q.pos), y = (m.spot && !a.sea ? api.world().H(p.x, p.z) : p.y) + ls * k + (q === a.beast ? a.lift || 0 : 0), dx = p.x - base.x, dz = p.z - base.z, u = dx * rx + dz * rz, w = dx * sin(Y) + dz * cos(Y), A = lc * k * .95, B = lc * k * .74; h.push([u, y, w, A, B]); u0 = min(u0, u - A); u1 = max(u1, u + A); y0 = min(y0, y - B); y1 = max(y1, y + B); }
-    const cu = (u0 + u1) / 2, cy = (y0 + y1) / 2, t = tan(cam.fov * PI / 360); let d = 0; for (const [u, y, w, A, B] of h) d = max(d, (abs(u - cu) + A) / (t * cam.aspect * .97) + w, (abs(y - cy) + B) / (t * .64) + w);
-    return { c: V(base.x + rx * cu, cy, base.z + rz * cu), d };
+    const { a } = f, Y = api.yaw(), q = a.pitch ?? .13, [ls, lc] = look(), base = a.beast.spot && !a.visit ? a.beast.spot : a.beast.pos, H = api.world().H, p = V();
+    const right = V(cos(Y), 0, -sin(Y)), back = V(sin(Y) * cos(q), sin(q), cos(Y) * cos(q)), up = V().crossVectors(back, right), L = []; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; // back: from the family to the camera
+    for (const m of f.all) {
+      const b = m.b, k = b.scale; p.copy(m.spot || (b === a.beast ? base : b.pos)); if (m.spot && !a.sea) p.y = H(p.x, p.z); p.y += ls * k + (b === a.beast ? a.lift || 0 : 0); p.sub(base);
+      const x = p.dot(right), y = p.dot(up), A = lc * k * .95, B = lc * k * .74; L.push([x, y, p.dot(back), A, B]); u0 = min(u0, x - A); u1 = max(u1, x + A); v0 = min(v0, y - B); v1 = max(v1, y + B);
+    }
+    const x0 = (u0 + u1) / 2, y0 = (v0 + v1) / 2, t = tan(cam.fov * PI / 360), [W, S] = api.size(), top = 76, low = W < S ? f.low - 150 : f.low - 8, half = (low - top) / S; let d = 0; // the part of the screen between the name and the buttons; upright, the food lies below
+    for (const [x, y, w, A, B] of L) d = max(d, (abs(x - x0) + A) / (t * cam.aspect * .97) + w, (abs(y - y0) + B) / (t * half) + w);
+    return { c: right.multiplyScalar(x0).addScaledVector(up, y0 + ((top + low) / S - 1 + .17) * t * d).add(base), d };
   }
 
   // ---------- one moment
