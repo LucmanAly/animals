@@ -16,7 +16,11 @@ export async function build(ctx, sub) {
   geo.iSub = sub.hull.geometry; // walk.js finds it by name: one cannot swim through it
   scene.add(sub.root); parked(H, sub.root.position); sub.root.rotation.set(0, HEAD, 0);
   // the animals swim round the submarine, wherever it is
-  w.shy = (g, b) => { const s = sub.root.position, k = b.scale * 1.25 + 2.3, dx = g.x - s.x, dy = g.y - s.y - .4, dz = g.z - s.z, d = hypot(dx, dy, dz) || .01; if (d < k) { g.x += dx / d * (k - d); g.y += max(0, dy / d) * (k - d); g.z += dz / d * (k - d); } return g; };
+  w.shy = (g, b) => { const s = sub.root.position, k = b.scale * .9 + 1.7, dx = g.x - s.x, dy = g.y - s.y - .4, dz = g.z - s.z, d = hypot(dx, dy, dz) || .01; if (d < k) { g.x += dx / d * (k - d); g.y += max(0, dy / d) * (k - d); g.z += dz / d * (k - d); } return g; };
+  // a child swims close to the little specks in the water: round, not square
+  w.snow.material.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(distance(gl_PointCoord,vec2(.5))>.5)discard;'); };
+  // while a child swims, the whale comes lower and closer: high up behind the garden nobody could swim to it
+  { const b = w.animals.whale.beast, high = b.path; b.path = t => ctx.walking?.() ? V(sin(t * .07 + .2) * 7, 4.6 + sin(t * .2) * .3, -5.0 + cos(t * .07 + 2) * 1.8) : high(t); }
   // its lamp at night
   const lamp = new T.PointLight('#ffe9b0', 0, 13, 1.1); scene.add(lamp);
   // on foot one can look out to the open side too: rocks and coral stand there in a half circle. From above they would be in the way, so they are only drawn while the child swims

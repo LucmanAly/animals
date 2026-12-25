@@ -24,7 +24,7 @@ export const WALKS = {
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] },
   air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
-  sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9 }
+  sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } }
 };
 
 // ---------- the map of squares
@@ -148,9 +148,9 @@ export function walker(api) {
   }
   // walking up to an animal, or to its little one, opens the activities
   function greet(push) {
-    for (const [a, t] of rest) if (now - t > 5 || hypot(a.beast.x - me.x, a.beast.z - me.z) > reach(a) + 1) rest.delete(a); if (goal?.kind === 'animal') { const b = goal.beast, d = hypot(b.x - me.x, b.z - me.z); if (d < 9 && !goal.a.trick) b.face = atan2(me.x - b.x, me.z - b.z); }
+    for (const [a, t] of rest) if (WALKS[name].swim ? now - t > 8 : now - t > 5 || hypot(a.beast.x - me.x, a.beast.z - me.z) > reach(a) + 1) rest.delete(a); /* swimmers come and go by themselves: one that was just met does not open again at once */ if (goal?.kind === 'animal') { const b = goal.beast, d = hypot(b.x - me.x, b.z - me.z); if (d < 9 && !goal.a.trick) b.face = atan2(me.x - b.x, me.z - b.z); }
     let best = null, bd = 1e9; const L = []; for (const id in w.animals) { const a = w.animals[id]; L.push([a, a.beast, reach(a)]); for (const k of a.kids) L.push([a, k, a.beast.spot ? 2.5 : 1.0 + 1.2 * k.scale]); if (a.mum) L.push([a, a.mum, reach(a)]); } for (const b of w.extras) if (w.animals[b.id]) L.push([w.animals[b.id], b, reach(w.animals[b.id])]);
-    for (const [a, b, r] of L) { const d = hypot(b.x - me.x, b.z - me.z), mine = goal?.kind === 'animal' && goal.beast === b; if (d > r || d > bd || !(b.spot === undefined && a.beast.spot && b.pos.y > me.y + 1.2) && !W.clear(me.x, me.z, b.x, b.z)) continue; if (a.beast.spot && !mine && b.pos.y > me.y + 4) continue; /* a nest on a ledge can be seen from below; a bird high in the sky is not met by walking under it */ const f = front(a); if (f != null && abs(turn(f, atan2(me.x - b.x, me.z - b.z))) > (mine ? .6 : 1.2)) continue; if (!mine) { if (goal && (goal.kind !== 'spot' || hypot(goal.x - b.x, goal.z - b.z) > r)) continue; if (rest.has(a) || !push && !goal || push && (me.v < .4 || d > r * .88)) continue; if (abs(turn(me.yaw, atan2(b.x - me.x, b.z - me.z))) > .6) continue; } best = a; bd = d; if (mine) break; }
+    for (const [a, b, r] of L) { const d = hypot(b.x - me.x, b.z - me.z), mine = goal?.kind === 'animal' && goal.beast === b; if (d > r || d > bd || !(b.spot === undefined && a.beast.spot && b.pos.y > me.y + 1.2) && !W.clear(me.x, me.z, b.x, b.z)) continue; if (a.beast.spot && !mine && b.pos.y > me.y + (WALKS[name].swim ? 5.5 : 4)) continue; /* a nest on a ledge can be seen from below; a bird high in the sky is not met by walking under it */ const f = front(a); if (f != null && abs(turn(f, atan2(me.x - b.x, me.z - b.z))) > (mine ? .6 : 1.2)) continue; if (!mine) { if (goal && (goal.kind !== 'spot' || hypot(goal.x - b.x, goal.z - b.z) > r)) continue; if (rest.has(a) || !push && !goal || push && (me.v < .4 || d > r * .88)) continue; if (abs(turn(me.yaw, atan2(b.x - me.x, b.z - me.z))) > .6) continue; } best = a; bd = d; if (mine) break; }
     if (best) { const b = goal?.beast; if (b && b !== best.beast) { b.held = false; b.face = null; } goal = path = null; stick.x = stick.y = 0; me.v = 0; api.meet(best); }
   }
 
