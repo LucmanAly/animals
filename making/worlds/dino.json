@@ -16,8 +16,19 @@
   "timeTunnel": ["Time tunnel", "This is the time tunnel. The train takes us back to today."]
  },
  "extra": {},
- "models": [],
- "bake": {},
+ "models": ["trex", "rexkid", "trike", "trikekid", "brachio", "brachkid", "stego", "stegkid", "ankylo", "ankykid"],
+ "bake": {
+  "trex": {"size": 1024, "tris": 15000, "head": 1.85, "cell": 0.0105, "fine": 60},
+  "rexkid": {"size": 640, "tris": 8500, "head": 1.85, "cell": 0.0105, "fine": 60},
+  "trike": {"size": 1024, "tris": 16000, "head": 1, "cell": 0.0105, "fine": 60},
+  "trikekid": {"size": 640, "tris": 8500, "head": 1, "cell": 0.0105, "fine": 60},
+  "brachio": {"size": 1024, "tris": 16000, "head": 3.25, "cell": 0.0125, "fine": 60},
+  "brachkid": {"size": 640, "tris": 8500, "head": 2.45, "cell": 0.0115, "fine": 60},
+  "stego": {"size": 1024, "tris": 16000, "head": 0.8, "cell": 0.0105, "fine": 60},
+  "stegkid": {"size": 640, "tris": 8500, "head": 0.8, "cell": 0.0105, "fine": 60},
+  "ankylo": {"size": 1024, "tris": 17000, "head": 0.6, "cell": 0.0105, "fine": 60},
+  "ankykid": {"size": 640, "tris": 9000, "head": 0.6, "cell": 0.0105, "fine": 60}
+ },
  "scenery": {"pTrunk": 4200, "pTrunkf": 700, "pRoll": 900, "pCycad": 3400, "pTree": 9000, "pTreef": 1100, "pRock0": 2000, "pRock1": 2400, "pRockf": 420, "pLog": 5000, "pSpring": 6000, "pNest": 9000, "pEgg0": 900, "pEgg1": 900, "pBloom0": 3200, "pBloom1": 3200, "pGate": 12000},
  "like": {"pTrunkf": "pTrunk", "pTreef": "pTree", "pRockf": "pRock0"},
  "clips": {
