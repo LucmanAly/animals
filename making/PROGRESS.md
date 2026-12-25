@@ -453,7 +453,7 @@ Not checked: a real iPhone.
 - T11, T12: `traffic.hold = 'stop'` stops the ordinary cars at the light.
 - The row has two round buttons now; more than about five will not fit upright without scrolling.
 
-## Step T6, the shop inside and going shopping (25 December 2026, game commit GAMECOMMIT)
+## Step T6, the shop inside and going shopping (25 December 2026, game commit 214fa3b)
 **Done**
 - `island/shop.js` (the room), the game `shop` in `island/plays.js`, a delivery van in `island/cars.js` and `island/day.js`, `making/shoptest.py`. How it works: `ISLAND.md`, "The games of the town".
 - Eight foods: bread, milk, cheese, apple, banana, egg, carrot, melon. Five are food models the game had already, three are new and made of simple pieces.
