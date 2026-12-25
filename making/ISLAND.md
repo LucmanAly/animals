@@ -29,6 +29,14 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - Swimming is walking with `swim` (how high above the sand) and `speed` in `WALKS.sea`. A swimmer that was just met does not open again for eight seconds, because it comes along by itself.
 - `making/src/lighten.mjs` makes finished models lighter without sculpting them again: `node src/lighten.mjs NAME PIXELS [TRIANGLES]` for an animal, `scenery WORLD` for scenery. `take` in a world's file copies a shape from another world's scenery (the submarine is copied into the island like this). `keep` lists recordings that stay as they are when the voice is made again.
 
+## Who is lost? (`island/lost.js`)
+- In four places an animal of another place stands near the middle: penguin on the farm, tiger in the desert, sheep in the savanna, camel on the ice (`GUESTS`). The child taps it, or its round button on the right, picks its home from two pictures, takes it to the train, rides home with it and brings it to its little one. A wrong picture only tells something. The round button always does the next step, and a hand points after `HINT` seconds of rest.
+- Each animal is lost once until the page is opened again, and there is no guest in the place where one has just come home. Leaving at any moment is fine: before the ride the animal stands in its old spot at the next visit, after the ride it counts as home.
+- **Memory:** the guest is a lighter copy (`models/a/guest-ID.json`, `sound/lost-ID.json`, made as told at the top of `making/src/lost.py`), let go with the place. At home it is the animal that lives there, put on the wagon while it is dark. So the jungle, which has no room left, is only a home and never has a guest.
+- `phase` is here → ask → come → ride → back → end. `world.animals.lost` is the guest: skip an animal with `lost` when you go through all animals in a test. A beast with `guest` is walking with the child: it is not met and not walked round.
+- The open wagon behind the engine is `train.hitch(true)` in `land.js`. It is only there while somebody needs it.
+- **A new guest:** a line in `GUESTS`, its lines in `src/lost.py`, its light model. Its home must be a place on the ring where it has a little one that walks. Only add one where 45,000 triangles are free.
+
 ## Add a place
 1. Build and test it as a normal world with `ADD-A-WORLD.md`, up to and including its tests, but **do not** add it to the main menu in `index.html` unless asked. `app.open('name')` with `?test=1` opens it without a menu button. Keep everything that matters within 20 steps of the centre, and leave z > 13 free: the train is there.
 2. Its name must be in `PLACES`. Add it to `READY`, and to `FREE` in `balloon.js`.
@@ -42,6 +50,7 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - One animal does all four things (`app.done.id` has s, f, b, x). Back goes to the map.
 - Every parent and baby can be fed: `cd making && python3 feedtest.py name above` and `... name foot`, at `390x844` and `844x390`.
 - `app.gl.info.memory.textures` back on the map is the same as before the trip (8 today). Triangles in the place: at most 1.1 million.
+- The guest of the place (`lost.js`) can be taken home from start to end, from above and on foot.
 - The other places and the main game still open without errors.
 
 ## Walking (`island/walk.js`)

@@ -71,12 +71,12 @@ export function lost(api) {
   }
 
   // ---- on its feet
-  const go = (x, z, v) => { b.held = true; b.mode = 'stand'; b.face = null; b.to = { x, z, sp: v / ((b.k.sp || .8) * Math.sqrt(b.scale)), f() {} }; b.stopGo = null; }, still = face => { b.held = true; b.to = null; b.mode = 'stand'; b.face = face ?? null; };
+  const pace = v => v / ((b.k.sp || .8) * Math.sqrt(b.scale)), go = (x, z, v) => { b.held = true; b.mode = 'stand'; b.face = null; b.to = { x, z, sp: pace(v), f() {} }; b.stopGo = null; }, still = face => { b.held = true; b.to = null; b.mode = 'stand'; b.face = face ?? null; };
   // along a list of spots; true when it is there
-  function along(R, v) { while (R.length > 1 && hypot(R[0][0] - b.x, R[0][1] - b.z) < .5) R.shift(); const [x, z] = R[0], d = hypot(x - b.x, z - b.z); if (R.length < 2 && d < .45) { still(); return true; } go(x, z, v); return false; }
+  function along(R, v) { const q = max(.45, .16 + .065 * pace(v)); /* core.js stops a beast this near */ while (R.length > 1 && hypot(R[0][0] - b.x, R[0][1] - b.z) < q + .05) R.shift(); const [x, z] = R[0], d = hypot(x - b.x, z - b.z); if (R.length < 2 && d < q) { still(); return true; } go(x, z, v); return false; }
   // On foot it goes ahead, so that the child sees it, and it waits and looks round when the child stays behind
   function guide(dt, x, z) {
-    const m = api.walk.me, d = hypot(m.x - b.x, m.z - b.z), far = hypot(x - b.x, z - b.z), gap = 1.6 + 1.7 * a.size, waits = d > gap + (b.to ? 2.4 : 1.2) && hypot(x - m.x, z - m.z) > far; if (waits || far < .5) return still(atan2(m.x - b.x, m.z - b.z));
+    const m = api.walk.me, d = hypot(m.x - b.x, m.z - b.z), far = hypot(x - b.x, z - b.z), gap = 1.6 + 1.7 * a.size, waits = d > gap + (b.to ? 2.4 : 1.2) && hypot(x - m.x, z - m.z) > far; if (waits || far < .7) return still(atan2(m.x - b.x, m.z - b.z));
     if (!route || (fresh -= dt) < 0) { fresh = 2.5; route = way(x, z); } along(route, clamp(2.6 + gap - d, 2.1, 3.4)); if (d < gap && d < hypot(x - m.x, z - m.z)) api.walk.slow = 1.1; // not too near, or all one sees is wool
   }
   const way = (x, z) => [...(api.walk.way(b.x, b.z, x, z, b) || []).slice(1), [x, z]], show = dt => { const v = api.world().view; if (!api.fingers()) api.pan.x += (clamp(b.x, v.x[0], v.x[1]) - v.at.x - api.pan.x) * min(1, dt * 1.6); }; // from above: keep it in the picture

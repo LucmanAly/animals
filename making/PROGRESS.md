@@ -14,6 +14,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | 5 | Desert: train, walking, night, full check | done, check point 2 |
 | 7 | Air on the mountain top | done |
 | 8 | Sea as a stop | done |
+| L1 | Who is lost? | done |
+| L2 | Bedtime ending | |
 | T1 | Town: ground, roads, outsides of the buildings | |
 | T2 | Town: people | |
 | T3 | Town: vehicles | |
@@ -239,3 +241,28 @@ Not checked: a real iPhone.
 - The jungle has about 10,000 triangles left on a submarine ride, 20,000 when one looks round, sideways. Nothing may be added to it, nor to what is seen from it.
 - A new place on the ring needs nothing for the submarine, but look at it once from the water.
 - Bedtime can use the night of the sea (`w.n`), which is there now.
+
+## Step L1, who is lost? (24 December 2026, game commit COMMIT)
+**Done**
+- An animal stands in the wrong place and the child takes it home: penguin on the farm, sheep in the savanna, camel on the ice, tiger in the desert. How it works: `ISLAND.md`, "Who is lost?". The code is `island/lost.js`.
+- It asks where the animal lives, with two pictures. The wrong one only tells something about that place. Then the animal goes ahead to the train, rides on a new open wagon, gets off at home and goes to its little one. Hearts, "Thank you for helping!", and that is the end. Each animal once until the page is opened again.
+- It works from above and on foot, by tap and with the joystick. The child can stop at any time. No animal is said to be sad or afraid: it "went for a very long walk".
+- 24 new spoken lines in the same voice. The animals' own sounds are the recordings that were there already.
+- Mended: the helping hand while feeding (step B) never appeared, in the game and on the island. A picture of the type svg does not know `.hidden`. Now it shows.
+
+**Measured** (at 390x844 and 844x390)
+- Whole story from start to end: each of the four animals from above and on foot, both ways up, by day and by night (8 rounds, not every mix), no errors. Textures on the map 8 before and 8 after.
+- Most triangles with a guest, sideways: farm 1,017,909, savanna 1,008,008, desert 1,006,213, ice 840,209, on the train, balloon or submarine or looking round. Riding home into the jungle: 1,043,062.
+- A guest adds to what is loaded: farm 348 KB, savanna 424, ice 443, desert 471. With it, not compressed and without the island itself (which already holds the common sounds): desert 6.88 MB, savanna 6.3, ice 6.0, farm 7.6. The farm was over 7 MB before this step too (7.25 in the same way of counting).
+- Picture memory: reckoned, not counted: about 3 MB more while a guest is there (1.6 in the savanna, which had 114 MB).
+- Stopping while it asks, on the way and at the happy moment, visiting another animal on the way, leaving with the train without it, coming back: all fine. With the joystick never inside anything solid.
+- `feedtest.py` again in all seven places, one view each: no errors. All six worlds of the main game open.
+
+**Not finished or not checked**
+- A real iPhone. Whether a small child understands the two pictures is a guess.
+- Nobody has listened to the new lines.
+- Sideways and from above, the guest on the farm and in the desert stands partly behind the round buttons at the bottom. Its own button on the right is always free.
+
+**For later steps**
+- Step L2: do not start bedtime while `app.lost.phase` is anything but empty or `here`, or finish the story first.
+- Every step that adds a place on the ring may add a guest: see `ISLAND.md`.
