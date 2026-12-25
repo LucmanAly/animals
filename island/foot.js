@@ -32,7 +32,7 @@ export function foot(w, day, [guide, kid], home) {
     start(walker) { run++; waits = []; W = walker; me = W.me; on = true; held = false; side = 1; free(); if (guide.child) guide.letGo(); guide.look = null; ghost(true); if (!near(guide, home[0], .5)) guide.m.to(...home[0]).then(ok => { if (ok) guide.face = .12; }); },
     // back to the view from above, at any moment. If they are under way the two finish it alone and go back to the platform, over the crossing at green
     end() {
-      if (!on) return; on = false; const mid = held; held = false; run++; waits = []; free(); W = null; glance = 0; upTo = false; const mine = run; ghost(false); kid.m.out = true;
+      if (!on) return; on = false; const mid = held; held = kid.led = false; run++; waits = []; free(); W = null; glance = 0; upTo = false; const mine = run; ghost(false); kid.m.out = true;
       // hand in hand they go on together. Without the hand the child stays on its side, and the grown-up comes over to it first: never the child to a grown-up on the road
       const led = !!kid.parentHand, s = side, q = SIDE[s]; if (!led && !mid) { if (s === 1) { kid.place(...home[1], -.08); return; } if (behind(guide, q.kid[1], .12)) kid.place(guide.x + .9, guide.z + .1, q.yaw); else kid.place(...q.kid, q.yaw); }
       (async () => {
@@ -43,19 +43,19 @@ export function foot(w, day, [guide, kid], home) {
       })();
     },
     // a game begins, or the place closes: whatever was going on is over. plays.js puts the two where it needs them
-    drop() { run++; waits = []; on = held = upTo = false; W = null; glance = 0; if (kid.ghost) ghost(false); },
+    drop() { run++; waits = []; on = held = upTo = kid.led = false; W = null; glance = 0; if (kid.ghost) ghost(false); },
     // may the child go over here? Where to stand, to begin with
     kerb: n => SIDE[n].kid, at: (x, z) => abs(x - CROSS[0]) < 1.7 && (abs(z - NEAR) < 1.15 && z > NEAR ? 1 : abs(z - FAR) < 1.15 && z < FAR ? 2 : 0), onCrossing: (x, z) => abs(x - CROSS[0]) < 1.9 && z < NEAR && z > FAR, other: n => SIDE[3 - n].kid, close: (x, z, n) => near({ x, z }, SIDE[n].kid, 2.2) && behind({ x, z }, SIDE[n].kid[1], 0),
     road() { if (clock - told > 6) { told = clock; hush(); say('t_town_road'); } },
     // over the road, by the hand of the grown-up. The answer: did they get there?
     async over(n) {
-      if (held || !on || !F.close(me.x, me.z, n)) return false; /* only from the kerb: the last steps go straight */ held = true; side = n; const mine = run, q = SIDE[n], live = () => mine === run, wait_ = async f => { await f; if (!live()) await new Promise(() => {}); }; // when it was stopped, nothing below goes on
+      if (held || !on || !F.close(me.x, me.z, n)) return false; /* only from the kerb: the last steps go straight */ held = kid.led = true; side = n; const mine = run, q = SIDE[n], live = () => mine === run, wait_ = async f => { await f; if (!live()) await new Promise(() => {}); }; // when it was stopped, nothing below goes on
       me.v = 0; kid.H = day.floor; ghost(true); kid.root.visible = true; kid.place(me.x, me.z, me.yaw); hush(); say(n === 1 ? 't_town_stop' : 't_town_stop2');
       const e = clock + 6, taken = () => day.folk.some(p => p !== kid && p.m.out && !p.ride && p.root.visible && near(p, q.kid, .62)); /* somebody else waits there: then the child stays where it is */
       await wait_(Promise.all([walk(guide, ...q.grown, 14), until(() => clock > e || !taken()).then(() => live() && !taken() && kid.m.straight(...q.kid, .8))])); guide.face = q.yaw; kid.face = q.yaw;
-      await wait_(until(() => traffic.cars !== 'slow' && abs(turn(kid.yaw, q.yaw)) < .3)); const t0 = clock; glance = clock; if (traffic.cars === 'go') { traffic.hold = 'go'; await wait_(sec(3.4)); traffic.hold = null; traffic.t = 13; } // look to both sides first
-      await wait_(until(() => traffic.cars === 'stop')); traffic.hold = 'stop'; await wait_(until(() => clock - t0 > 3.4)); upTo = true; guide.p.smile = 1; await wait_(able().hand(guide, kid, 1)); guide.look = kid; upTo = false; /* the child looks up at the grown-up who comes to take its hand */ await wait_(sec(.8)); await wait_(until(() => P.may(1, guide.m))); guide.look = null; await wait_(sec(.3)); hush(); say('t_town_green'); play('star1', { vol: .4 });
-      await wait_(walk(guide, ...q.over, 16)); free(); guide.letGo(); side = 3 - n; await wait_(sec(.25)); me.yaw = q.yaw + turn(q.yaw, me.yaw); ghost(true); held = false;
+      await wait_(until(() => traffic.cars !== 'slow' && abs(turn(kid.yaw, q.yaw)) < .3)); const t0 = clock; glance = clock; await wait_(sec(1.4)); traffic.ask(); await wait_(until(() => clock - t0 > 3.4)); // look to both sides first
+      upTo = true; guide.p.smile = 1; await wait_(able().hand(guide, kid, 1)); guide.look = kid; upTo = false; /* the child looks up at the grown-up who comes to take its hand */ await wait_(sec(.8)); /* the hand first and the light then: so the cars do not stand longer than they must */ await wait_(until(() => { if (traffic.cars === 'stop') return true; traffic.ask(); return false; })); traffic.hold = 'stop'; await wait_(until(() => P.may(1, guide.m))); guide.look = null; await wait_(sec(.3)); hush(); say('t_town_green'); play('star1', { vol: .4 });
+      await wait_(walk(guide, ...q.over, 16)); free(); traffic.t = Math.max(traffic.t, 21.4); /* they are over: green for the cars soon */ guide.letGo(); side = 3 - n; await wait_(sec(.25)); me.yaw = q.yaw + turn(q.yaw, me.yaw); ghost(true); held = kid.led = false;
       guide.p.smile = 1; guide.look = kid; back++; const b = back; (n === 1 ? guide.m.to(...SIDE[2].rest) : guide.m.to(...home[0])).then(async ok => { if (!ok || !live() || b !== back) return; guide.face = n === 1 ? -.9 : .12; await sec(1.5); if (live()) guide.look = null; }); return true;
     },
     // every moment. While they cross, the child is led: the eyes go with it

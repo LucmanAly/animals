@@ -225,6 +225,8 @@ export class Traffic {
   back(c) { if (c.away && !this.queue.includes(c)) this.queue.push(c); c.leaving = false; return c; }
   nose(c) { return c.long / 2 - c.S.zf; }
   tail(c) { return c.S.zf + c.long / 2; }
+  // is a vehicle on its way to the crossing, or standing before it, nearer than m steps?
+  comes(m) { return this.cars.some(c => { const g = c.ahead(wrap(-c.dir * LINE)) - this.nose(c); return !c.way && g > -.05 && g < m; }); }
   // who may use the side road now. One at a time
   side() {
     const L = this.cars, g = this.gate; for (const c of L) { // out
