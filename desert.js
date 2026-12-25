@@ -1,7 +1,7 @@
 // The desert: sand dunes to walk over, an oasis with date palms, a rock arch, a woven tent, a well, and thousands of stars at night.
 // Five families live here: camel, fennec, meerkat (sculpted standing up, runs on four legs), ostrich (the father) and tortoise.
 import * as T from 'three';
-import { U, paint, ground, grass, many, pond, seed, r, rr, clamp, lerp, ease, wait, play, turn } from './core.js';
+import { U, paint, ground, grass, many, pond, seed, r, rr, clamp, lerp, ease, wait, play, turn, pulse } from './core.js';
 import { outdoors, stand, fetcher } from './land.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, cbrt, exp } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
@@ -101,7 +101,7 @@ export async function build(ctx) {
 
   // ---- date palms. Young ones have no trunk yet
   const L = [], young = []; for (const [x, z, s, a] of [[2.0, -5.6, 1.02, .4], [4.4, -6.6, 1.2, 2.2], [7.2, -6.0, 1.0, 4], [9.6, -3.6, 1.12, 5.4], [10.0, .8, .92, .9], [-15.2, -4.6, 1.1, 3.4], [-13.4, -5.8, .95, 1.2], [15.4, 2.2, 1.05, 2.8], [18.4, 6.4, .9, .2], [-18.6, 6.0, 1.0, 1.7]]) L.push({ x, z, y: H(x, z) - .12, s, a });
-  const Lf = []; for (let i = 0; i < 14; i++) { const a = rr(-2.9, -.24), q = rr(30, 62), x = cos(a) * q * 1.1, z = sin(a) * q; Lf.push({ x, z, y: H(x, z) - .3, s: rr(1.1, 1.7), a: r() * 6 }); } for (const [x, z, s] of [[8.9, 2.4, .55], [1.2, -4.0, .5], [-14.6, 2.8, .7], [11.4, -5.8, .75], [6.0, -5.2, .45]]) young.push({ x, z, y: H(x, z) - .05, s, a: r() * 6 });
+  const Lf = []; for (let i = 0; i < 14; i++) { const a = rr(-2.9, -.24), q = rr(30, 62), x = cos(a) * q * 1.1, z = sin(a) * q; Lf.push({ x, z, y: H(x, z) - .3, s: rr(1.1, 1.7), a: r() * 6 }); } for (const [x, z, s] of [[8.9, 2.4, .55], [1.2, -4.0, .5], [-14.6, 2.8, .7], [8.7, -7.8, .75], [6.0, -5.2, .45]]) young.push({ x, z, y: H(x, z) - .05, s, a: r() * 6 });
   scene.add(many(geo.dTrunk, palmy, L), many(crown(30, V(.42, 5.62, 0), 2.8), leaf, L), many(geo.dTrunkf, palmy, Lf, false), many(crown(15, V(.42, 5.62, 0), 2.8), leaf, Lf, false), many(crown(15, V(0, .05, 0), 2.5, .35), leaf, young));
 
   // ---- water, reeds and green ground round it
@@ -172,11 +172,11 @@ export async function build(ctx) {
   // the fennec fans its ears and the heat floats away. A round picture shows the small ears of the arctic fox
   const heat = (B, q, t) => { for (const [n, g] of [['L', 1], ['R', -1]]) { B['ear' + n].rotation.z += g * q * (.10 + .20 * sin(t * 7)); B['ear' + n].rotation.x += q * .10 * sin(t * 7 + 1); } }; follow(A.fennec.beast, 'fan', 6, heat);
   A.fennec.special = async b => {
-    const at = V(), up = V(0, 1.75 * b.scale, 0), side = ctx.sideOf(b); let gone = false, sign = null; const tex = await new T.TextureLoader().loadAsync('pic/a-fox.webp').catch(() => null);
+    const at = V(), up = V(0, 1.4 * b.scale, 0), side = ctx.sideOf(b); let gone = false, sign = null; const tex = await new T.TextureLoader().loadAsync('pic/a-fox.webp').catch(() => null);
     if (tex) { tex.colorSpace = T.SRGBColorSpace; const flat = o => new T.MeshBasicMaterial({ toneMapped: false, fog: false, ...o }); sign = new T.Group(); const rim = new T.Mesh(new T.CircleGeometry(1.1, 48), flat({ color: '#fffdf7' })), sky = new T.Mesh(new T.CircleGeometry(1, 48), flat({ color: '#bfe4f7' })), pic = new T.Mesh(new T.CircleGeometry(1, 48), flat({ map: tex, transparent: true })); sky.position.z = .01; pic.position.z = .02; sign.add(rim, sky, pic); sign.scale.setScalar(.001); scene.add(sign); }
-    let q = 0; const show = dt => { if (!sign) return; q += ((gone ? 0 : 1) - q) * (1 - exp(-dt * 5)); const y = ctx.camYaw(); at.copy(b.pos).add(up); sign.position.set(at.x - cos(y) * side * -1.25 * b.scale, at.y + .25 * b.scale, at.z + sin(y) * side * -1.25 * b.scale); sign.quaternion.copy(ctx.cam.quaternion); sign.scale.setScalar(max(.001, .55 * b.scale * q)); }; soft.push(show);
+    let q = 0; const show = dt => { if (!sign) return; q += ((gone ? 0 : 1) - q) * (1 - exp(-dt * 5)); const y = ctx.camYaw(); at.copy(b.pos).add(up); sign.position.set(at.x - cos(y) * side * -1.25 * b.scale, at.y - .1 * b.scale, at.z + sin(y) * side * -1.25 * b.scale); sign.quaternion.copy(ctx.cam.quaternion); sign.scale.setScalar(max(.001, .55 * b.scale * q)); }; soft.push(show);
     b.fan = 1; play('swish2', { vol: .6 });
-    for (let i = 0; i < 12; i++) { b.b[i % 2 ? 'earL' : 'earR'].getWorldPosition(at); at.y += .45 * b.scale; bits.burst('puff', 1, at, { col: ['#ffb36a', '#ffd9a0'], size: .13, v: .9, s: .2, g: .35, life: 1.5 }); if (i === 6) play('swish1', { vol: .5 }); await wait(380); }
+    for (let i = 0; i < 12; i++) { b.b[i % 2 ? 'earL' : 'earR'].getWorldPosition(at); at.y += .45 * b.scale; bits.burst('puff', 1, at, { col: ['#fff3e0', '#ffe2bd'], size: .15, v: .9, s: .2, g: .35, life: 1.5 }); if (i === 6) play('swish1', { vol: .5 }); await wait(380); }
     b.fan = 0; gone = true; await wait(700); soft.splice(soft.indexOf(show), 1); if (sign) { scene.remove(sign); tex.dispose(); for (const m of sign.children) { m.geometry.dispose(); m.material.dispose(); } }
   };
   // one meerkat keeps watch and calls: the others run to the burrow, go down, look out and come back
@@ -192,7 +192,7 @@ export async function build(ctx) {
   };
   // the ostrich runs two rounds, wings out, sand flying
   A.ostrich.special = async b => {
-    const f = b.face, o = [b.x, b.z], D = 6.4, c = [o[0] + .3, o[1] - 2.3], rx = 3.0, rz = 2.3; b.face = null; b.fixed = true; let puff = 0; const y0 = b.yaw; play('swish1');
+    const f = b.face, o = [b.x, b.z], D = 6.4, c = [o[0] - .3, o[1] - 3.0], rx = 1.9, rz = 3.0; b.face = null; b.fixed = true; let puff = 0; const y0 = b.yaw; play('swish1');
     await b.do('run', D, (q, s, B) => { const u = s / D, k = ease(0, .10, u) * (1 - ease(.90, 1, u)), a = PI * 4 * (u < .15 ? u * u / .3 : u > .85 ? .85 - (1 - u) ** 2 / .3 : u - .075) / .85, x = c[0] + rx * sin(a), z = c[1] + rz * cos(a); q.yaw += turn(q.yaw, atan2(rx * cos(a), -rz * sin(a))) * min(1, .10 + s * .6); q.x = x + (o[0] - c[0]) * (1 - ease(0, .12, u)); q.z = z; q.speed = 5.2 * k; for (const [n, g] of [['L', 1], ['R', -1]]) B['ear' + n].rotation.z = g * k * (.95 + .22 * sin(s * 13)); q.roll -= .10 * k; if (k > .5 && s > puff) { puff = s + .11; bits.burst('puff', 1, V(q.x, H(q.x, q.z) + .12, q.z), { col: ['#f3d6a0', '#e9bf82'], size: .30, v: .8, s: .5, g: -.6, life: .9 }); play('tick', { vol: .3, rate: .6 }); } });
     b.fixed = false; await b.go(o[0], o[1], 1.6); b.face = f; b.cheer(); await wait(500);
   };
