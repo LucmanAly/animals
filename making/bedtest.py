@@ -48,8 +48,15 @@ with sync_playwright() as p:
     print(w,how,f'{W}x{Hh}','ready, textures',tex,f'{time.time()-t0:.0f}s',flush=True);g.evaluate("()=>app.bed.soon()");go(.5)
     if how not in('focus','feed','lost'):
         for k,q in enumerate((.15,.4,.6,1)):until(f"app.bed.u>={q}",70);snap(f'dusk{k}') if pics or k==3 else 0
-    else:until("app.bed.due",70);busy=until("app.bed.phase==='bed'",10,False);print('  busy with',g.evaluate("()=>app.state+' '+app.lost.phase+(app.feed.on?' feeding':'')"),'and bedtime cuts in:',busy);
-    if how=='map':until("app.state==='ride'",20);print('  the train takes the child to a place');
+    else: # the child goes on touching things: bedtime has to wait for it
+        for _ in range(32):
+            go(2.5)
+            if g.evaluate("()=>app.bed.phase==='bed'"):break
+            if how=='feed':g.evaluate("()=>app.feed.on?app.feed.tap(innerWidth/2,innerHeight/2):app.learn('f')")
+            elif how=='focus':g.evaluate("()=>{if(!app.world.animals[app.who?.id]?.trick)app.learn('sb'[Math.random()*2|0])}")
+            else:g.evaluate("()=>app.lost.next()")
+        busy=g.evaluate("()=>app.bed.phase==='bed'");print('  busy with',g.evaluate("()=>app.state+' '+app.lost.phase+(app.feed.on?' feeding':'')"),'and bedtime cuts in:',busy);
+    if how=='map':[g.wait_for_timeout(30) for _ in range(300) if not g.evaluate("()=>GO(6,()=>app.state==='ride')")];print('  the train takes the child to a place');
     until("app.bed.phase==='bed'",90 if how!='lost' else 120)
     until("app.world&&app.C&&true",1);go(4);snap('night');until("app.bed.rolling||!!app.sail",25);go(2.5);snap('leaves');go(3);snap('leaves2');n=0;seen=None
     until("!app.who&&app.bed.level>.06",25);snap('tired');order=[]

@@ -23,7 +23,7 @@ const REST = {
   horse: UP, zebra: UP, elephant: { neck: .16, nod: .16 }, giraffe: { neck: .22, nod: .30 },
   hen: { sink: .5, neck: .2, nod: .5 }, chick: { sink: .2, neck: .1, nod: .3 }, ostrich: { sink: 1, neck: .5, nod: .2 }, ochick: { sink: .4, neck: .3, nod: .3 },
   monkey: { sit: 1, neck: .12, nod: .16 }, penguin: { neck: .3, nod: .55 }, pchick: { neck: .3, nod: .45 }, parrot: { neck: .1, nod: .5 }, sloth: { nod: .35 }, seal: { neck: .34, nod: .1 }, walrus: { neck: .34, nod: .1 },
-  meerkat: { sit: .4, neck: .2, nod: .4 }, snake: { open: true }, tortoise: { tuck: .7 }
+  meerkat: { sit: .4, neck: .2, nod: .4 }, snake: { open: true }, hippo: { sit: .45, neck: .1, nod: .1 }, tortoise: { tuck: .7 }
 };
 for (const [a, b] of [['mpup', 'meerkat'], ['sealpup', 'seal'], ['wcalf', 'walrus'], ['hatchling', 'tortoise']]) REST[a] = REST[b];
 export function doze(b) {
@@ -47,6 +47,7 @@ export function lids(b, dt, tired) { const g = b.gz, to = max(tired * .42, b.shu
 // ---------- when it is time, and what happens then
 export const PLAY = 11, FALL = 60; // minutes of playing before the sun goes down, and how many seconds that takes. The good night comes after it, about 12 to 15 minutes from the start
 const AWAKE = ['owl', 'bat']; // they wake up when the others go to sleep
+const LAND = { eagle: [1.0, .30, -.15], butterfly: [.62, .16, -.05], bee: [.52, .14, -.05] }; // where a flyer comes down to sleep, seen from its little one
 const NEXT = [[.72, .95], [.02, 1.45], [1.35, .55], [-1.15, .95], [1.5, 1.2], [-.6, 1.6]]; // where a little one lies beside its mother: to the side, towards the camera. The first free one is used
 
 // api: state(), world(), name(), job(), fingers(), busy() something is being shown, feeding(), walk, lost, who(), focus(a) look at this family, night(v) or night() → how dark it is, ui(), isl(), all, C, size(),
@@ -94,9 +95,9 @@ export function bed(api, minutes = PLAY) {
     const w = api.world(), [W, H] = api.size(), tall = W < H, v = w.view;
     if (view === 'above') { const up = (w.up || 0) * w.n; Object.assign(G, { x: v.at.x, y: v.at.y + (w.rise || 0) * w.n, z: v.at.z, d: tall ? v.tall : v.dist, yaw: 0, p: v.pitch + (tall ? .06 : 0) - up }); return; }
     api.carrier(at); if (view === 'train') { const dx = from.x - at.x, dy = from.y - at.y, dz = from.z - at.z, d = hypot(dx, dy, dz); Object.assign(G, { x: at.x, y: at.y, z: at.z, d, yaw: atan2(dx, dz), p: asin(dy / d) }); }
-    else Object.assign(G, { x: at.x, y: at.y, z: at.z, d: view === 'gas' ? (tall ? 26 : 20) : (tall ? 15 : 12), yaw: view === 'gas' ? -.5 : .3, p: view === 'gas' ? .06 : .02 });
+    else Object.assign(G, { x: at.x, y: at.y, z: at.z, d: view === 'gas' ? (tall ? 26 : 20) : (tall ? 17 : 13), yaw: view === 'gas' ? -.5 : .3, p: view === 'gas' ? .06 : .10 });
   }
-  function follow(C, G, dt) { const o = view === 'above' ? 1.35 : 1.7; for (const n of ['x', 'y', 'z', 'd', 'yaw', 'p']) { const g = n === 'yaw' ? C.yaw + turn(C.yaw, G.yaw) : G[n], x = C[n] - g, v = vel[n] || 0, a = (v + o * x) * dt, e = exp(-o * dt); C[n] = g + (x + a) * e; vel[n] = (v - o * a) * e; } }
+  function follow(C, G, dt) { const o = view === 'above' ? 1.35 : 1.9; for (const n of ['x', 'y', 'z', 'd', 'yaw', 'p']) { const g = n === 'yaw' ? C.yaw + turn(C.yaw, G.yaw) : G[n], x = C[n] - g, v = vel[n] || 0, a = (v + o * x) * dt, e = exp(-o * dt); C[n] = g + (x + a) * e; vel[n] = (v - o * a) * e; } }
   const darker = (to, s) => { aim = to; rate = abs(to - level) / s; };
 
   // ---- everybody comes to rest
@@ -113,6 +114,8 @@ export function bed(api, minutes = PLAY) {
       if (hypot(ex, ez) > room || m < .05 || m > .95) q.go(x, z, 1.5).then(there); else { const r = (room + .35) * (dz * (x - b.x) - dx * (z - b.z) >= 0 ? 1 : -1); q.go(b.x + dz / d * r, b.z - dx / d * r, 1.5).then(() => q.go(x, z, 1.5)).then(there); }
     }
   }
+  // to sleep; a flyer lands beside its little one
+  function sleep(a, b = a.beast) { doze(b); const o = LAND[a.id]; if (b !== a.beast || !o || !a.visit) return; const p = a.visit.clone(), k = a.kids[0], q = V(k.x + o[0], k.y + o[1], k.z + o[2]); (async () => { for (let i = 1; i <= 30; i++) { a.visit.lerpVectors(p, q, ease(0, 30, i)); await pause(.08); } })(); }
   const fizz = w => w.sea_ ? q => w.bits.burst('bubble', 8, q.b.jaw || q.b.head ? q.mouth(V()) : q.pos.clone(), { col: ['#ffffff', '#d2f6ff'], size: .13 * max(.5, q.scale), v: 1, s: .4, g: .7, life: 2.4, jit: .2, gap: .07 }) : null;
 
   // ---- the good night
@@ -127,9 +130,9 @@ export function bed(api, minutes = PLAY) {
     for (const b of w.extras) if (!all.some(a => a.mum === b) && !AWAKE.includes(b.id)) doze(b); if (api.lost.a && !riding(api.lost.a.beast)) doze(api.lost.a.beast);
     // from one family to the next. The one the child was with comes last
     all.sort((a, b) => a.beast.x - b.beast.x); const end = all.includes(dear) && !awake(dear) ? dear : all.filter(a => !awake(a)).pop(); all.splice(all.indexOf(end), 1); let i = 0;
-    for (const a of all) { darker(.10 + .28 * ++i / all.length, 7); api.focus(a); await pause(2.1); const said = say('b_' + a.id); if (awake(a)) { a.beast.cheer(); await Promise.all([said, pause(4.2)]); continue; } yawn(a.beast, bubbles); await pause(1.3); a.kids.forEach((k, j) => pause(j * .4).then(() => yawn(k, bubbles))); if (a.mum) pause(.7).then(() => yawn(a.mum)); await pause(2.6); doze(a.beast); await pause(1.1); a.kids.forEach(doze); if (a.mum) doze(a.mum); await Promise.all([said, pause(1.7)]); }
+    for (const a of all) { darker(.10 + .28 * ++i / all.length, 7); api.focus(a); await pause(2.1); const said = say('b_' + a.id); if (awake(a)) { a.beast.cheer(); await Promise.all([said, pause(4.2)]); continue; } yawn(a.beast, bubbles); await pause(1.3); a.kids.forEach((k, j) => pause(j * .4).then(() => yawn(k, bubbles))); if (a.mum) pause(.7).then(() => yawn(a.mum)); await pause(2.6); sleep(a); await pause(1.1); a.kids.forEach(doze); if (a.mum) doze(a.mum); await Promise.all([said, pause(1.7)]); }
     // the last ones yawn, and yawn again, and it gets darker and darker
-    { const a = end, grown = [a.beast, ...(a.mum ? [a.mum] : [])]; api.focus(a); darker(.62, 13); await pause(2.4); const said = say('b_' + a.id); grown.forEach(b => yawn(b, bubbles)); await pause(1.7); a.kids.forEach((k, j) => pause(j * .5).then(() => yawn(k, bubbles))); await Promise.all([said, pause(4.4)]); grown.forEach(b => yawn(b, bubbles)); await pause(1.9); a.kids.forEach((k, j) => pause(j * .4).then(() => yawn(k, bubbles))); await pause(1.6); darker(1, 13); grown.forEach(doze); await pause(2.2); a.kids.forEach(doze); await both('b_end', 5); while (level < 1) await pause(.1); }
+    { const a = end, grown = [a.beast, ...(a.mum ? [a.mum] : [])]; api.focus(a); darker(.62, 13); await pause(2.4); const said = say('b_' + a.id); grown.forEach(b => yawn(b, bubbles)); await pause(1.7); a.kids.forEach((k, j) => pause(j * .5).then(() => yawn(k, bubbles))); await Promise.all([said, pause(4.4)]); grown.forEach(b => yawn(b, bubbles)); await pause(1.9); a.kids.forEach((k, j) => pause(j * .4).then(() => yawn(k, bubbles))); await pause(1.6); darker(1, 13); sleep(a); if (a.mum) doze(a.mum); await pause(2.2); a.kids.forEach(doze); await both('b_end', 5); while (level < 1) await pause(.1); }
     await pause(1); phase = 'asleep'; ambience(null); api.close(); $('sleep').classList.add('end');
   }
 
