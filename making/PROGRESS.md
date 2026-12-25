@@ -653,6 +653,7 @@ Not checked: a real iPhone.
 **Not finished or not checked**
 - A real iPhone. How fast the water runs there is a guess: it is worked out for every point of the picture.
 - Nobody has listened to the waves and the 11 new lines. The recording was chosen by its description and loudness.
+- Each visit to a place leaves two small shapes in memory (four visits counted). The desert does the same, so it is not from the beach. No pictures stay. Left as it is.
 - `pic/beach.webp` does not exist yet (S4), so the loading screen asks for a missing picture.
 
 **For later steps**
