@@ -14,12 +14,12 @@ const BITE = .51, CHEW = .84;
 // view(animal, distance): on foot, turn to where the whole family can be seen; open(x, z): on foot, can one stand there?
 // eye(c, d): where the camera will be, beasts(): all animals of the place
 export function feeder(api) {
-  const { cam } = api, $ = i => document.getElementById(i), hand = $('hand'), ndc = V(), v = V(), to = V();
+  const { cam } = api, $ = i => document.getElementById(i), hand = $('hand'), hide = on => hand.toggleAttribute('hidden', on), /* an svg has no .hidden */ ndc = V(), v = V(), to = V();
   let f = null;
   const F = {
     get on() { return !!f; }, get now() { return f; }, get beasts() { return f.all.map(m => m.b); },
     start, stop, frame, tick, down, move, up, tap,
-    drop() { f = null; hand.hidden = true; }, // the whole place is being closed
+    drop() { f = null; hide(true); }, // the whole place is being closed
   };
   const small = () => { const [W, H] = api.size(); return min(W, H); };
   const look = () => f.a.look || [1, 1.28];
@@ -35,7 +35,7 @@ export function feeder(api) {
   }
   function release() {
     const { a } = f; for (const { b } of f.all) { b.eating = false; b.p.jaw = b.p.look = b.p.nod = b.p.neck = 0; if (b === a.beast) continue; b.stopGo?.(); b.held = false; b.face = null; b.mode = 'stand'; b.timer = 1.5; }
-    if (a.visit) a.with = null; a.grip = null; hand.hidden = true;
+    if (a.visit) a.with = null; a.grip = null; hide(true);
   }
   // the child may stop at any moment: the food goes, everybody is free again
   function stop() { if (!f) return; api.world()?.scene.remove(f.g); release(); f = null; }
@@ -110,7 +110,7 @@ export function feeder(api) {
     g.visible = true; g.position.copy(p.sub(cam.position).multiplyScalar(up).add(cam.position)); g.rotation.set(.1, f.t * .7, sin(f.t * 2) * .1); mesh.position.y = -f.mid * size * up; mesh.scale.setScalar(size * up * (ease(0, 1, f.k) + .1 * sin(f.k * PI)) * (f.drag ? 1.08 : 1 + .05 * sin(f.t * 4)));
 
     // the helping hand shows the way to somebody who has not eaten
-    const wait = f.first ? 3.2 : 1.6, m = hungry(), show = !f.drag && !f.to && f.t > wait && f.set && m && !m.b.to; hand.hidden = !show; if (show) { const q = ((f.t - wait) / 2.2) % 1, u = ease(.15, .8, q); hand.style.transform = `translate(${lerp(f.sx, m.mx, u) - 20}px,${lerp(f.sy, m.my, u) - 4}px)`; hand.style.opacity = 1 - ease(.88, 1, q); }
+    const wait = f.first ? 3.2 : 1.6, m = hungry(), show = !f.drag && !f.to && f.t > wait && f.set && m && !m.b.to; hide(!show); if (show) { const q = ((f.t - wait) / 2.2) % 1, u = ease(.15, .8, q); hand.style.transform = `translate(${lerp(f.sx, m.mx, u) - 20}px,${lerp(f.sy, m.my, u) - 4}px)`; hand.style.opacity = 1 - ease(.88, 1, q); }
   }
   // a place for the food low in the picture and away from every mouth
   function rest(W, H) {
@@ -119,7 +119,7 @@ export function feeder(api) {
   }
 
   // ---------- eating
-  function begin(m) { const { a, g } = f, b = m.b; f.phase = 'eat'; f.pt = 0; f.bites = 0; f.eater = m; f.to = null; f.drag = false; f.n = m.b === a.beast || m.b === a.mum ? 4 : 3; m.slow = 0; b.eating = true; hand.hidden = true; b.p.nod = b.p.neck = 0;
+  function begin(m) { const { a, g } = f, b = m.b; f.phase = 'eat'; f.pt = 0; f.bites = 0; f.eater = m; f.to = null; f.drag = false; f.n = m.b === a.beast || m.b === a.mum ? 4 : 3; m.slow = 0; b.eating = true; hide(true); b.p.nod = b.p.neck = 0;
     if (f.bowl) { const k = b.scale, p = b.front(PECK[b.id][2], 0); g.position.set(p.x, api.world().H(p.x, p.z) + .02, p.z); g.rotation.set(0, 0, 0); g.userData.m.position.y = 0; g.userData.m.scale.setScalar(f.s * share(m)); } }
   function eat() {
     const { a, g } = f, m = f.eater, b = m.b, i = Math.floor(f.pt / BITE), s = f.pt - i * BITE, open = s < .34, S = b.scale;

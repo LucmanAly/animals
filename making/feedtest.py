@@ -23,7 +23,7 @@ with sync_playwright() as p:
     g.goto(U+('island/' if how!='game' else '')+'index.html?test=1');g.wait_for_function("document.title=='ready'")
     if how!='game':g.click('#start');until("()=>app.state=='map'",2000,4,30);go(20);g.evaluate(f"()=>{{app.travel('{w}')}}");until("()=>app.state=='world'&&!app.world.map",4000,10,15)
     else:g.evaluate(f"()=>app.open('{w}')");g.wait_for_function("app.state=='world'",timeout=90000)
-    for i in only or g.evaluate("()=>Object.keys(app.world.animals)"):
+    for i in only or g.evaluate("()=>Object.keys(app.world.animals).filter(i=>!app.world.animals[i].lost)"):
         said=[]
         for way in ('tap','drag'):
             if how=='foot':
