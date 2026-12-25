@@ -1,12 +1,12 @@
 # Pictures of the town's vehicles by themselves, without a place. Run from making/:
-#   python3 carstest.py [car,bus,schoolbus,ambulance,firetruck] [night] [open] [size]     out/cars-NAME.jpg: four sides, with a driver
+#   python3 carstest.py [car,bus,schoolbus,ambulance,firetruck,van] [night] [open] [size]     out/cars-NAME.jpg: four sides, with a driver
 import sys,os,io,base64,threading,functools,http.server,shutil
 from playwright.sync_api import sync_playwright
 from PIL import Image
-os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];ALL=['car','bus','schoolbus','ambulance','firetruck'];size=int(next((q for q in z if q.isdigit()),620));night='night' in z;wide='open' in z;who=next((q for q in z if q.split(',')[0] in ALL),','.join(ALL)).split(',')
+os.chdir(os.path.dirname(os.path.abspath(__file__)));z=sys.argv[1:];ALL=['car','bus','schoolbus','ambulance','firetruck','van'];size=int(next((q for q in z if q.isdigit()),620));night='night' in z;wide='open' in z;who=next((q for q in z if q.split(',')[0] in ALL),','.join(ALL)).split(',')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
-FOLK={'car':[['driver','woman'],['front','man',{'face':'man2'}],['back','girl']],'bus':[['driver','man',{'job':'driver'}],['a','grandmother']],'schoolbus':[['driver','woman',{'job':'driver','face':'scarf'}],['a','boy'],['b','girl']],'ambulance':[['driver','woman',{'job':'nurse','skin':2}],['front','man',{'job':'doctor'}]],'firetruck':[['driver','woman',{'job':'firefighter','face':'woman2'}],['front','man',{'job':'firefighter'}]]}
+FOLK={'car':[['driver','woman'],['front','man',{'face':'man2'}],['back','girl']],'bus':[['driver','man',{'job':'driver'}],['a','grandmother']],'schoolbus':[['driver','woman',{'job':'driver','face':'scarf'}],['a','boy'],['b','girl']],'ambulance':[['driver','woman',{'job':'nurse','skin':2}],['front','man',{'job':'doctor'}]],'van':[['driver','man',{'cloth':'#3f9f62'}]],'firetruck':[['driver','woman',{'job':'firefighter','face':'woman2'}],['front','man',{'job':'firefighter'}]]}
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start();err=[];os.makedirs('out',exist_ok=True);page=f'_cars{os.getpid()}.html';shutil.copy('src/_cars.html','../'+page)
 try:
     with sync_playwright() as p:

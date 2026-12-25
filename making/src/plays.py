@@ -1,4 +1,4 @@
-# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road]          -> ../sound/play-NAME.json
+# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop]          -> ../sound/play-NAME.json
 # They are loaded only when the first game of that pack begins, so the town itself does not get heavier. A new pack: a line in G.
 import json,base64,subprocess,hashlib,os,sys,numpy as np,soundfile as sf
 G={'road':{
@@ -20,7 +20,26 @@ G={'road':{
  'r_bell':"Press the bell! Then the bus stops for us.",
  'r_out':"The bus stops. Out we go!",
  'r_bye':"Thank you, driver! Bye-bye!",
- 'r_zoo':"A little penguin rides on its father's feet. We ride on the bus!"}}
+ 'r_zoo':"A little penguin rides on its father's feet. We ride on the bus!"},
+'shop':{
+ 's_hi':"Let's go shopping! We need some food.",
+ 's_open':"Good morning! The shop is open again. Let's go shopping!",
+ 's_van':"Look, the delivery van! It brings fresh food to the shop.",
+ 's_in':"We are in the shop. Look, so much food!",
+ 's_list':"This is our list. We need three things.",
+ 'n_apple':"Apples!",'n_banana':"Bananas!",'n_carrot':"Carrots!",'n_egg':"Eggs!",'n_melon':"Watermelon!",'n_bread':"Bread!",'n_milk':"Milk!",'n_cheese':"Cheese!",
+ 'f_apple':"Can you find the apples?",'f_banana':"Can you find the bananas?",'f_carrot':"Can you find the carrots?",'f_egg':"Can you find the eggs?",'f_melon':"Can you find the watermelon?",'f_bread':"Can you find the bread?",'f_milk':"Can you find the milk?",'f_cheese':"Can you find the cheese?",
+ 's_all':"We found everything! Now we go and pay.",
+ 's_pay':"We give the shopkeeper some money. Then the food is ours.",
+ 's_bag':"Thank you! Your food goes into the bag.",
+ 's_thanks':"Now we say thank you!",
+ 's_welcome':"You're welcome! Bye-bye!",
+ 's_zoo':"The cow finds her grass in the field. We find our food in the shop."}}
+# recordings: pack: { name: (file, from, seconds, lowest, highest) }. Both CC0: https://freesound.org/people/clubmydia+/sounds/584168/ and https://freesound.org/people/rightpurdy/sounds/243517/
+REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)}}
+def clip(f,a,d,lo,hi):
+    R=32000;x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(a),'-t',str(d),'-i','recordings/'+f,'-ac','1','-ar',str(R),'-af',f'highpass=f={lo},lowpass=f={hi}','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
+    x-=x.mean();x=np.tanh(x*min(.17/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9))/.8)*.8;m=int(.25*R);x[:320]*=np.linspace(0,1,320);x[-m:]*=np.linspace(1,0,m);sf.write('out/c.wav',x,R);subprocess.run(['ffmpeg','-y','-loglevel','error','-i','out/c.wav','-b:a','56k','out/c.mp3'],check=True);return base64.b64encode(open('out/c.mp3','rb').read()).decode()
 K=None;os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..');os.makedirs('tts/out',exist_ok=True);os.makedirs('out',exist_ok=True)
 def say(t):
     global K;p='tts/out/'+hashlib.md5((t+'0.9240k').encode()).hexdigest()[:12]+'.mp3'
@@ -29,4 +48,4 @@ def say(t):
         x,r=K.create(t,voice='af_heart',speed=.92,lang='en-us');i=np.flatnonzero(abs(x)>.01);x=x[max(0,i[0]-int(.04*r)):i[-1]+int(.12*r)];sf.write('out/play.wav',x/abs(x).max()*.86,r);subprocess.run(['ffmpeg','-y','-loglevel','error','-i','out/play.wav','-ac','1','-ar','24000','-b:a','40k',p],check=True)
     return base64.b64encode(open(p,'rb').read()).decode()
 for n in sys.argv[1:] or G:
-    f=f'../sound/play-{n}.json';json.dump({k:say(t) for k,t in G[n].items()},open(f,'w'),separators=(',\n',':'));print(n,len(G[n]),'lines',os.path.getsize(f)>>10,'KB')
+    f=f'../sound/play-{n}.json';P={k:say(t) for k,t in G[n].items()};P.update({k:clip(*q) for k,q in REC.get(n,{}).items()});json.dump(P,open(f,'w'),separators=(',\n',':'));print(n,len(P),'sounds',os.path.getsize(f)>>10,'KB')

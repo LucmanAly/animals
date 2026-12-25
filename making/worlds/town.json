@@ -120,6 +120,10 @@
    "Fire truck",
    "This is the fire truck. It has a long ladder."
   ],
+  "van": [
+   "Delivery van",
+   "This is the delivery van. It brings fresh food to the shop."
+  ],
   "guide": [
    "Hello!",
    "Hello! Do you want to come along? Tap a picture down there!"

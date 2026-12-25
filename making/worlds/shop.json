@@ -1,0 +1,31 @@
+{
+ "title": "Shop",
+ "note": "The inside of the shop in the town (island/shop.js). Its food comes from the other worlds: node src/lighten.mjs take shop. Its voice and recordings: src/plays.py shop",
+ "take": {
+  "apple": [
+   "farm",
+   "f_apple",
+   700
+  ],
+  "banana": [
+   "jungle",
+   "f_banana",
+   900
+  ],
+  "egg": [
+   "jungle",
+   "f_egg",
+   500
+  ],
+  "carrot": [
+   "farm",
+   "carrot",
+   500
+  ],
+  "melon": [
+   "savanna",
+   "f_melon",
+   900
+  ]
+ }
+}

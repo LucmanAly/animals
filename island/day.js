@@ -8,7 +8,7 @@ import { Person, forgetPeople } from './people.js';
 import { Car, Traffic, forgetCars, PAINTS } from './cars.js';
 import { Paths } from './paths.js';
 import { Kit } from './kit.js';
-import { loopLength as LEN, PLOTS, BUS } from './town.js';
+import { loopLength as LEN, lane, PLOTS, BUS } from './town.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 export const PARTS = ['morning', 'midday', 'evening', 'night'];
@@ -20,7 +20,7 @@ const CAST = {
   grandma: ['grandmother', { skin: 1 }], grandpa: ['grandfather', { skin: 1 }], girl: ['girl', { skin: 0, hair: 'red', cloth: '#5a86c8' }], boy: ['boy', { skin: 1, hair: 'fair', cloth: '#58b0a0' }],
   shopkeeper: ['man', { job: 'shopkeeper', skin: 2, hair: 'dark' }], nurse: ['man', { job: 'nurse', face: 'man2', skin: 5, hair: 'black' }], doctor: ['woman', { job: 'doctor', face: 'scarf', skin: 2 }], teacher: ['woman', { job: 'teacher', face: 'woman2', skin: 4 }], firefighter: ['woman', { job: 'firefighter', skin: 1 }],
 };
-const DRIVERS = { bus: ['woman', { job: 'driver', skin: 2, hair: 'dark' }], schoolbus: ['man', { job: 'driver', skin: 4, hair: 'black' }], red: ['woman', { face: 'scarf', skin: 3, hair: '#d9839c', cloth: '#8fb7e0' }], blue: ['man', { skin: 0, hair: 'fair', cloth: '#6fae6a' }], green: ['woman', { face: 'woman2', skin: 5, cloth: '#f2c14a' }] };
+const DRIVERS = { bus: ['woman', { job: 'driver', skin: 2, hair: 'dark' }], schoolbus: ['man', { job: 'driver', skin: 4, hair: 'black' }], red: ['woman', { face: 'scarf', skin: 3, hair: '#d9839c', cloth: '#8fb7e0' }], blue: ['man', { skin: 0, hair: 'fair', cloth: '#6fae6a' }], green: ['woman', { face: 'woman2', skin: 5, cloth: '#f2c14a' }], van: ['woman', { skin: 4, hair: 'dark', cloth: '#3f9f62' }] };
 const SILL = { home1: 0, home2: 0, shop: 0, school: .65, hospital: 1.05, fire: 0 }; // where the wall of the door stands, in the measures of the house
 
 export async function live(ctx, w, mat, solids) {
@@ -34,8 +34,8 @@ export async function live(ctx, w, mat, solids) {
   for (const n in who) { const p = who[n]; p.name = n; p.H = floor; p.m = P.walker(p); p.root.visible = false; scene.add(p.root); folk.push(p); }
   for (const p of folk) p.at = { mum: 'home1', dad: 'home1', son: 'home1', baby: 'home1', grandma: 'home2', grandpa: 'home2', girl: 'home2', boy: 'home2', doctor: 'hospital', teacher: 'school', firefighter: 'fire', shopkeeper: 'bus', nurse: 'bus' }[p.name];
   // ---- the vehicles
-  const cars = w.cars = new Traffic(w), V_ = {}, make = (n, kind, o) => { const v = V_[n] = Car.make(kind, o); v.name = n; scene.add(v.root); return v; }; make('red', 'car', { paint: PAINTS.red }); make('blue', 'car', { paint: PAINTS.blue, speed: 3.6 }); make('green', 'car', { paint: PAINTS.green, speed: 3.4 }); make('bus', 'bus'); make('schoolbus', 'schoolbus'); make('ambulance', 'ambulance'); make('firetruck', 'firetruck');
-  for (const n in drivers) V_[n].board(drivers[n], 'driver'); V_.red.place(24, 1); V_.blue.place(-14, -1); V_.green.place(50, -1); cars.add(V_.red, V_.blue, V_.green); for (const n of ['bus', 'schoolbus']) { const v = V_[n]; v.place(20, 1); v.away = true; v.root.visible = false; }
+  const cars = w.cars = new Traffic(w), V_ = {}, make = (n, kind, o) => { const v = V_[n] = Car.make(kind, o); v.name = n; scene.add(v.root); return v; }; make('red', 'car', { paint: PAINTS.red }); make('blue', 'car', { paint: PAINTS.blue, speed: 3.6 }); make('green', 'car', { paint: PAINTS.green, speed: 3.4 }); make('bus', 'bus'); make('schoolbus', 'schoolbus'); make('van', 'van'); make('ambulance', 'ambulance'); make('firetruck', 'firetruck');
+  for (const n in drivers) V_[n].board(drivers[n], 'driver'); V_.red.place(24, 1); V_.blue.place(-14, -1); V_.green.place(50, -1); cars.add(V_.red, V_.blue, V_.green); for (const n of ['bus', 'schoolbus', 'van']) { const v = V_[n]; v.place(20, 1); v.away = true; v.root.visible = false; }
   // these two stand in their places. Later steps let them drive
   const stands = (v, n, X, Z) => { const [x, z] = at(n, X, Z); v.set = true; v.parked = true; v.root.position.set(x, .06, z); v.root.rotation.y = PLOTS[n].a; }; stands(V_.ambulance, 'hospital', -4.75, -2.3); stands(V_.firetruck, 'fire', -3.35, -3.62); V_.ambulance.root.position.y = .03;
   const basket = () => { const k = new Kit(); k.box(.40, .20, .26, 0, -.10, 0, '#c08a55', { bev: .04, kind: 6 }); return k; }, basketEmpty = basket().mesh(mat), basketFull = (() => { const k = basket(); [['#e23b30', -.12, .04], ['#ffb52e', .02, -.05], ['#8cc545', .13, .05]].forEach(([c, x, z]) => k.ball(.085, x, .13, z, c, 9)); k.lathe([[.045, 0], [.05, .22], [0, .26]], 9, -.04, .08, .06, '#d99a4e'); return k.mesh(mat); })(), ball = (() => { const k = new Kit(); k.ball(.15, 0, 0, 0, '#f0504a', 14); k.lathe([[.151, -.035], [.153, 0], [.151, .035]], 14, 0, 0, 0, '#ffffff'); const o = k.mesh(mat); o.visible = false; scene.add(o); return o; })();
@@ -79,7 +79,7 @@ export async function live(ctx, w, mat, solids) {
   }, { take, talk, hand, getIn, getOut } = skills(sec, until);
   const putIn = (p, v, s) => { p.root.visible = true; p.m.out = false; v.board(p, s); p.at = v.name; };
   // a sound from somebody or something: softer when it is far from what the child looks at
-  const tone = (id, o, vol = .4, more) => { const c = ctx.cam.position, x = o.root.getWorldPosition(tv); const d = c.distanceTo(x); if (over || d > 60) return null; return play(id, { vol: vol * clamp(1.25 - d / 48, .12, 1), ...more }); }, tv = V();
+  const tone = (id, o, vol = .4, more) => { const c = ctx.cam.position, x = o.root.getWorldPosition(tv); const d = c.distanceTo(x); if (over || w.inside || d > 60) return null; return play(id, { vol: vol * clamp(1.25 - d / 48, .12, 1), ...more }); }, tv = V();
   async function halt(v, s) { v.blink = -1; await v.stopAt(s); v.blink = 0; const I = INTO[v.kind]; if (I) { tone('busdoor', v, .5); v.open(I.door); await sec(1.0); } } async function drive(v) { const I = INTO[v.kind]; if (I) { tone('busdoor', v, .5); v.shut(I.door); await until(() => v.closed); } v.blink = 1; v.go(); const s = v.s; await until(() => abs(((v.s - s + LEN * 1.5) % LEN) - LEN / 2) > 5); v.blink = 0; }
   const returns = async v => { v.leaving = false; if (v.away) { cars.back(v); await until(() => !v.away); } }, home = async v => { v.leaving = true; await until(() => v.away || !v.leaving); };
 
@@ -131,6 +131,11 @@ export async function live(ctx, w, mat, solids) {
   round(async (part, n) => { const p = who.doctor; if (part === 0) return; await sec(part === 1 ? 8 : 14); await leave(p, 'hospital'); await go(p, ...at('hospital', 3.35, 3.5)); face(p, 14, 0); await sec(3); await wave(p); const e = clock + 40; while (!stale(n) && clock < e) await sec(1); await enter(p, 'hospital'); });
   // ---- the fire station: the door of the hall is open by day, the firefighter looks after the truck
   round(async (part, n) => { const p = who.firefighter; if (part < 2) { await sec(6); ajar.hall1 = 1; if (p.at === 'fire') { await sec(1.5); await leave(p, 'fire'); } const S = [[-1.05, 1.0], [-4.95, 1.15], [-3.3, 1.75]]; let i = 0; while (day.part < 2) { const s = at('fire', ...S[i++ % 3]); await go(p, ...s); face(p, ...at('fire', -3.35, -1)); await sec(5 + random() * 4); if (day.part < 2 && random() < .6) { p.face = 0; await wave(p); } } } if (p.at !== 'fire') await enter(p, 'fire'); ajar.hall1 = 0; });
+  // ---- the delivery van brings the food to the shop, once every morning, and stands on the road before it with its wide door open. A game may ask for it, see plays.js: call() puts it there at once (only while the picture is covered, and only if there is room), and it stays until wait is false
+  const FOODSTOP = (() => { let b = 0, bd = 1e9; const [X, Z] = at('shop', 0, 5); for (let s = 0; s < LEN; s += .25) { const [x, z] = lane(s, 1.4), d = hypot(x - X, z - Z); if (d < bd) { bd = d; b = s; } } return b; })(), van = day.van = { car: V_.van, wait: false, here: false, busy: false,
+    call() { const v = V_.van; if (van.here) return van.wait = true; const s = FOODSTOP + v.S.zf, far = c => abs(((c.s - s + LEN * 1.5) % LEN) - LEN / 2); if (van.busy || cars.gate?.turned || cars.cars.some(c => c.dir > 0 && far(c) < (((c.s - s + LEN * 1.5) % LEN) < LEN / 2 ? 9.5 : 7.5))) return false; van.busy = van.wait = true; v.place(s, 1); v.root.visible = true; cars.add(v); unload(true); return true; } };
+  const unload = async quick => { const v = V_.van; van.here = true; v.open('cargo'); if (quick) v.doors.cargo.k = 1; else tone('door', v, .4); await sec(quick ? 1 : 13); await until(() => !van.wait); await v.shut('cargo'); van.here = false; await drive(v); await home(v); van.busy = false; };
+  (async () => { const v = V_.van; for (;;) { await until(() => day.part === 0 && !van.busy); const n = day.n; await sec(32); if (day.n === n && !van.busy) { van.busy = true; await returns(v); await halt(v, FOODSTOP); await unload(false); } await until(() => day.n !== n); } })();
   // ---- the red car comes and goes
   (async () => { const v = V_.red; for (;;) { await until(() => day.part === 3); await sec(6); await home(v); await until(() => day.part !== 3); await sec(20); await returns(v); } })();
 
@@ -141,17 +146,19 @@ export async function live(ctx, w, mat, solids) {
   // ---- one engine to hear: the nearest vehicle that drives, softly. It is silent when nothing is near
   let motor = null, asked = false, rev = 0, loud = 0, pitch = 1; const engine = dt => {
     if (!asked) { asked = true; play('motor', { loop: true, vol: 0 }).then(m => { if (over) m?.stop(.05); else if (m) motor = m; else sec(5).then(() => { asked = false; }); }); } if (!motor) return; rev = max(0, rev - dt);
-    let best = null, bd = 55; for (const v of cars.cars) { if (!v.root.visible) continue; const d = ctx.cam.position.distanceTo(v.root.position); if (d < bd) { bd = d; best = v; } } const u = best ? clamp(best.v / 3.6) : 0, to = best ? clamp(1.15 - bd / 55) * (.05 + .13 * u + .14 * min(1, rev)) : 0, k = 1 - Math.exp(-dt * 3);
+    let best = null, bd = 55; for (const v of cars.cars) { if (!v.root.visible || w.inside) continue; const d = ctx.cam.position.distanceTo(v.root.position); if (d < bd) { bd = d; best = v; } } const u = best ? clamp(best.v / 3.6) : 0, to = best ? clamp(1.15 - bd / 55) * (.05 + .13 * u + .14 * min(1, rev)) : 0, k = 1 - Math.exp(-dt * 3);
     loud += (to - loud) * k; if (best) pitch += ((best.kind === 'car' ? 1 : .74) * (.86 + .34 * u + .25 * min(1, rev)) - pitch) * k; motor.g.gain.value = loud; motor.s.playbackRate.value = pitch;
   };
 
   // ============ every moment
   const start = n => { day.n = n; day.part = n % 4; day.t = 0; }, tellTime = say_ => { const p = day.part, me = day.n; ambience(p === 3 ? 'amb_night' : w.amb, p === 3 ? .9 : .8); if (p === 0) play('bell', { vol: .5 }); if (say_) wait(p === 0 ? 900 : 150).then(() => day.n === me && !over && say('t_town_' + PARTS[p])); day.changed(p); };
-  day.next = () => { if (wrote === null) { level = w.night; wrote = level; } start(day.n + 1); fast = 1; tellTime(true); return day.part; }; day.who = who; day.cars = V_; day.paths = P; day.folk = folk; day.doors = doors; Object.assign(day, { skills, floor, kerb, step, spotIn, tone, scene, now: () => clock, traffic: () => cars.cars }); /* for plays.js */
+  day.next = () => { if (wrote === null) { level = w.night; wrote = level; } start(day.n + 1); fast = 1; tellTime(true); return day.part; }; 
+  day.morning = () => { if (day.part < 2) return false; if (wrote === null) { level = w.night; wrote = level; } start(day.n + 4 - day.part); fast = 1; tellTime(false); return true; }; // at once, without a word: a game that needs the shop open
+  day.who = who; day.cars = V_; day.paths = P; day.folk = folk; day.doors = doors; Object.assign(day, { skills, floor, kerb, step, spotIn, tone, scene, now: () => clock, traffic: () => cars.cars }); /* for plays.js */
   day.tick = (dt, t) => {
     clock += dt; if (level === null) { level = w.night; wrote = w.night; if (level > .5) start(3); else level = 0; } // the first moment: it is night here if it was night where the child came from
     if (wrote !== null && abs(w.night - wrote) > 1e-6) wrote = null; // somebody else makes it dark (bedtime): the town follows, and its own clock rests
-    if (wrote !== null) { day.t += dt; if (day.t > LAST[day.part]) { start(day.n + 1); fast = 0; tellTime(false); } const to = LIGHT[day.part]; level += clamp(to - level, -dt / (fast ? 2.5 : 14), dt / (fast ? 2.5 : 14)); w.night = wrote = level; } else if (w.night > .5 && day.part !== 3) start(day.n + 3 - day.part);
+    if (wrote !== null) { if (!day.rests) day.t += dt; if (day.t > LAST[day.part]) { start(day.n + 1); fast = 0; tellTime(false); } const to = LIGHT[day.part]; level += clamp(to - level, -dt / (fast ? 2.5 : 14), dt / (fast ? 2.5 : 14)); w.night = wrote = level; } else if (w.night > .5 && day.part !== 3) start(day.n + 3 - day.part);
     { const e = day.part === 2 && wrote !== null ? 1 : 0, s = fast ? 2.5 : 14; w.warm += clamp(e - w.warm, -dt / s, dt / s); }
     const i = day.part, h = lerp(HOUR[i], HOUR[i + 1], clamp(day.t / LAST[i])), d = ((h - hour) % 24 + 24) % 24; hour += d > .02 ? min(d, dt * max(.05, d) * 1.6) : d; w.houses.school.userData.time(hour);
     // homes are bright in the evening, and dark when everybody is asleep
