@@ -36,6 +36,7 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - With `dino` at one end the ride is always a train ride (`own()`, `past` in `travel()` and `enter()`). From sea or mountain the child first leaves by submarine or balloon and then comes out of the tunnel. On the way back `i_today` is spoken before the line of the next place.
 - `wayFar()` in `way.js` is the gate on the map and seen from the mountain, between farm and desert. `isl.way.userData.show(on)` switches it. It must stay invisible everywhere else: the jungle has no triangle to spare. It also leaves out the few trees that would stand before it, and puts them back.
 - `SPOTS` in `dino.js` keeps five places free, `shore(x, z)` is the distance to the water, `STEPS` are the footprints (made by `foot()`, pressed into fine pieces of ground by `track()`), `leaves()` makes every fern.
+- One egg of the nest hatches (`hatch()` in `dino.js`): a tap on the nest, and after about four seconds the little one climbs out. `born` remembers it until the page is closed: whoever comes back finds the empty shell and the little one (`w.small`, in `w.extras`). Until then it is there but too small to be seen.
 - As long as nobody lives there it has no bedtime: `empty()` in `bed.js` sends the train to the farm. This ends by itself when `animals` is filled.
 
 ## The town (`island/town.js`, `houses.js`, `street.js`, `kit.js`, `townfar.js`)
