@@ -16,6 +16,7 @@ export const EYE = 1.2, BODY = .42, SHY = .85, SPEED = 3.1, LENS = { tall: 66, w
 // gate: opens by itself. swing: doors that move, and the angles they pass; the child stays clear of all of them
 export const WALKS = {
   farm: { start: [1.2, 12.2, PI + .12], soft: ['reed', 'lily0', 'lily1', 'cabbage', 'carrot'], gate: 'gate', swing: { barndoor: [.18, .7, 1.2, 1.9] } },
+  desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'] },
   savanna: { start: [-2.5, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1'], reach: { hippo: 5 } },
   jungle: { start: [-2, 11.6, PI], soft: ['reed', 'lily0', 'lily1', 'fernj'], front: { parrot: 0, sloth: 0 } },
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] }
@@ -125,8 +126,9 @@ export function walker(api) {
       if ((g.t += dt) > .8) { g.t = 0; const m = hypot(me.x - g.last[0], me.z - g.last[1]); g.last = [me.x, me.z]; g.stuck = m < .12 && abs(turn(me.yaw, g.way ?? me.yaw)) < .8 ? g.stuck + 1 : 0; path = plan(...aim(g), g.beast) || path; path.i ??= 0; }
       let i = path.i; while (i < path.length - 1 && hypot(path[i][0] - me.x, path[i][1] - me.z) < .35) i++; for (let j = min(path.length - 1, i + 24); j > i; j--) if (free(me.x, me.z, ...path[j]) && open(...path[j])) { i = j; break; } path.i = i;
       const e = path[path.length - 1], left = length(), dx = path[i][0] - me.x, dz = path[i][1] - me.z, d = hypot(dx, dz) || 1; g.way = left > .5 ? atan2(dx, dz) : g.kind === 'spot' ? me.yaw : atan2(g.x - me.x, g.z - me.z); vx = dx / d; vz = dz / d; want = min(SPEED, .5 + left * 2.2) * (abs(turn(me.yaw, g.way)) > 1 ? .3 : 1);
+      const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g); if (close) g.way = atan2(g.x - me.x, g.z - me.z); // near enough: turn to it, not along the way round it
       if (now - hand > 1.4 || !hand) me.yaw += clamp(turn(me.yaw, g.way) * (1 - exp(-dt * 4)), -2.6 * dt, 2.6 * dt);
-      const close = g.kind === 'train' ? hypot(g.x - me.x, g.z - me.z) < 5 : g.kind === 'thing' && hypot(g.x - me.x, g.z - me.z) < g.thing.r + 2.6 && faces(g), there = hypot(e[0] - me.x, e[1] - me.z) < .22;
+      const there = hypot(e[0] - me.x, e[1] - me.z) < .22;
       if (g.kind === 'animal') { if (there || g.stuck > 2) { want = 0; W.stop(); if (hypot(g.x - me.x, g.z - me.z) < reach(g.a) * 1.7) return api.meet(g.a); } }
       else if (there || close || g.stuck > 2) { if (g.kind === 'spot' || g.stuck > 2) W.stop(); else { const face = atan2(g.x - me.x, g.z - me.z); want = 0; if (abs(turn(me.yaw, face)) < .25) { W.stop(); g.kind === 'thing' ? api.fire(g.thing) : api.train(); } else me.yaw += clamp(turn(me.yaw, face), -2.4 * dt, 2.4 * dt); } }
     }
