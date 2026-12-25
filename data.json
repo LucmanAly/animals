@@ -67,7 +67,7 @@
   "guest-tiger": 284130,
   "guest-sheep": 253630,
   "town": 34087,
-  "beach": 1101817,
+  "beach": 1185533,
   "sealion": 346348,
   "pelican": 453476,
   "flamingo": 392557,
@@ -88,7 +88,7 @@
   "air": 4725518,
   "desert": 6048275,
   "town": 1816721,
-  "beach": 5146830
+  "beach": 5929912
  },
  "labels": {
   "berg": "Iceberg",
@@ -385,7 +385,28 @@
   },
   "beach": {
    "title": "Beach",
-   "animals": []
+   "animals": [
+    {
+     "id": "sealion",
+     "name": "Sea lion"
+    },
+    {
+     "id": "flamingo",
+     "name": "Flamingo"
+    },
+    {
+     "id": "pelican",
+     "name": "Pelican"
+    },
+    {
+     "id": "redcrab",
+     "name": "Crab"
+    },
+    {
+     "id": "hermit",
+     "name": "Hermit crab"
+    }
+   ]
   }
  }
 }
