@@ -1,7 +1,8 @@
 # The running day of the town, without drawing: does anybody walk through a car, a wall or somebody else, does a car stand for long, does everybody do their round? Run from making/:
-#   python3 daytest.py [minutes, 30] [hurry] [games] [foot [road]] [only school] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
+#   python3 daytest.py [minutes, 30] [hurry] [games] [foot [road]] [taps] [only school] [from 0-3] [seed 1]      hurry: the button with the sun and the moon is pressed at random      from: the part of the day it begins with
 # games: the games of plays.js are begun, tapped, left alone and stopped half-way at random. only NAME: always this game
 # foot: the child is on foot. It walks to things and spots at random, by finger and by joystick, goes over the road by the hand, and stops at any moment
+# taps: the traffic light is tapped at random, every 12 seconds or so, and once more 2 to 5 seconds later, as a child does from above: just when the first ones step onto the road
 # foot road: the hard one. It goes to the crossing again and again, stops half-way and begins again at once
 # The walls are read here again from the finished shapes, finer than the game does it: the check does not believe the map that the people use.
 import sys,os,json,threading,functools,http.server,time
@@ -11,7 +12,7 @@ SEED=int(z[z.index('seed')+1]) if 'seed' in z else 1
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*q):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start()
-WATCH="""async([start,hurry,games,only,foot,road])=>{const K=await import('/island/town.js'),T=app.T,w=app.world,d=w.day,Q=.05,X0=-37,Z0=-23,NX=1480,NZ=800,wall=new Uint8Array(NX*NZ),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),m=new T.Matrix4(),e=new T.Vector3();for(let i=0;i<start;i++)d.next();
+WATCH="""async([start,hurry,games,only,foot,road,taps])=>{const K=await import('/island/town.js'),T=app.T,w=app.world,d=w.day,Q=.05,X0=-37,Z0=-23,NX=1480,NZ=800,wall=new Uint8Array(NX*NZ),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),m=new T.Matrix4(),e=new T.Vector3();for(let i=0;i<start;i++)d.next();
   // everything between knee and shoulder that stands still. Doors, swings, people and vehicles are looked at on their own
   const moving=new Set([...d.folk.map(p=>p.root),...Object.values(d.cars).filter(v=>!v.parked||v.kind=='firetruck').map(v=>v.root),w.line]);w.scene.updateMatrixWorld(true);
   const far=o=>{if(!o.geometry)return false;o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.radius>45};
@@ -39,7 +40,7 @@ WATCH="""async([start,hurry,games,only,foot,road])=>{const K=await import('/isla
       if(o&&!(f.held&&kid.parentHand&&w.traffic.cars==='stop'&&!V.some(v=>v.v>.05&&Math.abs(v.root.position.z-K.CROSS[1])<3&&Math.abs(v.root.position.x)-v.long/2<2)))W(G.road,'road',0);
       for(const p of d.folk)if(p!==kid&&p!==kid?.parentHand&&p.root.visible&&!p.ride&&p.at!=='indoors'){const g=Math.hypot(p.x-x,p.z-z)-body(p)-B;G.body=Math.min(G.body,g);if(g<0)W(G.bodies,p.name,g)}
       for(const v of V)if(v.root.visible){const g=gap(box(v),x,z)-B;G.car=Math.min(G.car,g);if(g<0)W(G.cars,v.name,g)}}}
-  window.GO=async n=>{const dt=1/30;for(let k=0;k<n;k++){cl+=dt;L.n++;if(hurry&&Math.random()<dt/28)d.next();if(foot)FOOT(dt);if(games)PLAYS(dt);const t0=performance.now();w.update(dt,cl);const ms=performance.now()-t0;L.maxMs=Math.max(L.maxMs,ms);L.ms[L.n/1800|0]=(L.ms[L.n/1800|0]||0)+ms;for(let i=0;i<4;i++)await 0;if(d.n!==was){L.parts+=d.n-was;was=d.n;}
+  window.GO=async n=>{const dt=1/30;for(let k=0;k<n;k++){cl+=dt;L.n++;if(hurry&&Math.random()<dt/28)d.next();if(taps&&(Math.random()<dt/12||L.again&&L.n>=L.again)){L.taps=(L.taps||0)+1;L.again=L.again&&L.n>=L.again?0:L.n+30*(2.5+Math.random()*2.5)|0;w.things.find(t=>t.id==='trafficLight').act()}if(foot)FOOT(dt);if(games)PLAYS(dt);const t0=performance.now();w.update(dt,cl);const ms=performance.now()-t0;L.maxMs=Math.max(L.maxMs,ms);L.ms[L.n/1800|0]=(L.ms[L.n/1800|0]||0)+ms;for(let i=0;i<4;i++)await 0;if(d.n!==was){L.parts+=d.n-was;was=d.n;}
     const F=d.folk.filter(p=>p.root.visible&&!p.ride&&p.at!=='indoors'),C=V.filter(v=>v.root.visible).map(v=>[v,box(v)]);
     for(const p of F){const r=body(p);if(p.at!==lastAt[p.name]){lastAt[p.name]=p.at;L.seen[p.name].push(p.at);}
       if(!p.bus&&!p.inDoor){const q=p.sitting?9:clear(p.x,p.z,.45)-r;if(q<L.wall)L.wall=q;if(q<-.03)note(L.walls,p.name,q,()=>where(p));}
@@ -60,11 +61,11 @@ with sync_playwright() as p:
             if js(q):return
             js("()=>{if(app.world)for(let i=0;i<4&&app.world;i++)app.step(.05)}");g.wait_for_timeout(15)
         sys.exit('waited in vain for '+q+' '+str(err[:3]))
-    until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");print('squares with a wall',js(WATCH,[START,hurry,'games' in z,z[z.index('only')+1] if 'only' in z else None,'foot' in z,'road' in z]));t=time.time();mem=lambda:js("()=>{gc();return [Math.round(performance.memory.usedJSHeapSize/1048576),app.gl.info.memory.geometries,app.gl.info.memory.textures,app.world.scene.children.length]}");m0=mem()
+    until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");print('squares with a wall',js(WATCH,[START,hurry,'games' in z,z[z.index('only')+1] if 'only' in z else None,'foot' in z,'road' in z,'taps' in z]));t=time.time();mem=lambda:js("()=>{gc();return [Math.round(performance.memory.usedJSHeapSize/1048576),app.gl.info.memory.geometries,app.gl.info.memory.textures,app.world.scene.children.length]}");m0=mem()
     for i in range(int(MIN*4)):
         js("async()=>{await GO(450)}")
         if err:break
-    L=js("L");print(f"{L['n']/1800:.1f} simulated minutes in {time.time()-t:.0f} s, {L['parts']} parts of the day",'| hurried' if hurry else '','| games '+json.dumps(L['games']) if L.get('games') else '')
+    L=js("L");print(f"{L['n']/1800:.1f} simulated minutes in {time.time()-t:.0f} s, {L['parts']} parts of the day",'| hurried' if hurry else '',f"| light tapped {L['taps']} times" if L.get('taps') else '','| games '+json.dumps(L['games']) if L.get('games') else '')
     print('nearest to a wall',round(L['wall'],2),'| to somebody else',round(L['pair'],2),'| person to car',round(L['car'],2),'| car to car',round(L['cars'],2),'(steps between the bodies, below 0: touched)')
     for k,t_ in (('walls','THROUGH A WALL'),('pairs','THROUGH SOMEBODY'),('carHit','THROUGH A CAR'),('carsHit','CARS TOUCH'),('road','ON THE ROAD, NOT ALLOWED'),('alone','CHILD ALONE ON THE ROAD')):print(t_+':',json.dumps(L[k]) if L[k] else 'never')
     if L.get('foot'):
