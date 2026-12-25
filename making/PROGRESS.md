@@ -109,7 +109,7 @@ Not checked: a real iPhone.
 - Step 4: `sound/desert.json` is made again by `aw.py sound desert`; add a splash to `clips`, and say in the credits that the wind is also used in the desert.
 - Step 5: for walking, this worked in the test: `desert: { start: [-.4, 12.2, PI + .1], soft: ['reed', 'lily1', 'drygrass0', 'drygrass1', 'dBloom0', 'dBloom1', 'dBloom2'] }` in `WALKS`.
 
-## Step 3, desert animals and babies (24 December 2026, game commit GAMEHASH)
+## Step 3, desert animals and babies (24 December 2026, game commit 088a6af)
 **Done**
 - `making/sculpt/beasts4.h`: camel and calf, fennec fox and kit, meerkat and pup, ostrich and chick, tortoise and hatchling. All ten have a mouth from `mouth.h`.
 - They stand on their five places in `desert.js`, walk, run and graze. The camel moves both legs of one side together, the ostrich's heel folds backwards, the meerkats stand upright and run on four legs. Two more meerkats belong to the group (`w.extras`).
