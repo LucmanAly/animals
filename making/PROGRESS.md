@@ -467,13 +467,13 @@ Not checked: a real iPhone.
 - The game runs from start to end at 390x844 and 844x390, day and night, also when nobody taps, and with the real voice on the clock of the computer (1 minute with quick taps, 3 minutes without any).
 - Leaving frees the memory (`shoptest.py`, three times to the end, three times stopped inside): shapes 314 in the town, 327 inside, 314 after; pictures 102, 106, 102. After leaving for the map from inside, 7 pictures as before.
 - Triangles: 78,000 inside; at most 696,000 in the town during the game. Pictures: about 5 MB more while inside, the town has 69 MB. To load: 0.4 MB, only when the game begins; the town itself about 6 MB as before.
-- 50 simulated minutes with all games begun and stopped at random: nobody through a wall, a person or a vehicle, no jam, no errors.
+- 90 simulated minutes with games begun and stopped at random: nobody through a wall, a person or a vehicle, no jam, no errors.
 - All seven older places, the town, the map and the main game open with no errors.
 
 **Not finished or not checked**
 - A real iPhone.
 - Nobody has listened to the new lines, the till and the coins. They were chosen by their description.
-- When the road is full, the van is not seen in the game. It is then left out without a word.
+- When the road is full, the van is not seen in the game. It is then left out without a word. In 12 games at random it was there in 11.
 
 **For later steps**
 - T7, T10: make the school and the hospital inside in the same way as `shop.js`. A person inside is a new `Person` that shares head and body with somebody in the town, so nobody has to be taken out of the day.
