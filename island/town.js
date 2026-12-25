@@ -148,8 +148,11 @@ export async function build(ctx, isl) {
   w.doors = {}; for (const n in PLOTS) w.doors[n] = w.houses[n].userData.doors; w.lit = {}; w.ajar = {}; let hall = 0; const slow = {}; /* w.lit.shop = 0: this house is dark at night, whatever the hour */
   // ---- everybody who lives here, and the hours of the day: see day.js
   const { live } = await import('./day.js'); play_.userData.seats.forEach(o => { o.userData.swings = true; }); for (const n in w.doors) for (const d in w.doors[n]) w.doors[n][d].o.userData.swings = true; await live(ctx, w, mat, scene.children.filter(o => !flatOnes.has(o) && !o.isLight && o.renderOrder !== -10));
+  // the low sun of the evening: warm light, a sky like a peach. w.warm 0 to 1, set by the day
+  const rays = scene.children.find(o => o.isDirectionalLight), dome = scene.children.find(o => o.renderOrder === -10).userData.u, noon = dome.a.value.map(c => c.clone()), late = ['#6d97d6', '#f4c6b0', '#ffd3a0'].map(c => new T.Color(c).convertLinearToSRGB()), red = new T.Color('#ffa65e'), peach = new T.Color('#f6cdb0'); w.warm = 0; let dawn = 0;
+  const evening = () => { const e = w.warm * (1 - ease(.35, .8, w.n)); if (!e && !dawn) return; dawn = e; dome.a.value.forEach((c, i) => c.copy(noon[i]).lerp(late[i], e)); rays.color.lerp(red, .62 * e); scene.fog.color.lerp(peach, .7 * e); };
   w.tick = (dt, t) => {
-    w.day?.tick(dt, t);
+    w.day?.tick(dt, t); evening();
     clock = t; const u = sea.material.uniforms; u.n.value = w.n; u.haze.value.copy(scene.fog.color).convertLinearToSRGB(); u.far.value.set(130, 480); const on = ease(.35, .8, w.n);
     ['home1', 'home2', 'shop', 'school', 'hospital', 'fire'].forEach((n, i) => soft(n, max(on * (w.lit[n] ?? 1), since(n === 'fire' ? 'fire' : n) < 3.5 ? .75 : 0), dt)); lamps.street = lamps.stop = on; lamps.always = 1; light.userData.u.n.value = on; warm.intensity = on * 20; cool.intensity = on * 26; well.userData.u.n.value = w.n; well.userData.u.k.value = 1 + .8 * gate('fountain'); well.userData.u.px.value = innerHeight * min(devicePixelRatio || 1, 2) * .5;
     { const q = traffic.t % 24.5, left = 24.5 - q; traffic.left = left; if (!(traffic.walkers && q > 15.5 && left < 1.2)) traffic.t += dt; } /* people who are still on the crossing: the light waits for them */ const now = traffic.cars = traffic.hold || phase(); soft('red', +(now === 'stop'), dt); soft('amber', +(now === 'slow'), dt); soft('green', +(now === 'go'), dt); soft('walk', +(now === 'stop'), dt); soft('wait', +(now !== 'stop'), dt);

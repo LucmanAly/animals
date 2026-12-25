@@ -12,7 +12,7 @@ import { loopLength as LEN, PLOTS, BUS } from './town.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 export const PARTS = ['morning', 'midday', 'evening', 'night'];
-const LAST = [130, 125, 130, 75], HOUR = [7.5, 12, 16.5, 20, 31.5], LIGHT = [0, 0, .30, 1]; // seconds each part lasts, the hour it begins on the clock of the school, how dark it is
+const LAST = [130, 125, 130, 75], HOUR = [7.5, 12, 16.5, 20, 31.5], LIGHT = [0, 0, .16, 1]; // seconds each part lasts, the hour it begins on the clock of the school, how dark it is
 
 // who lives and works here. Heads and bodies are shared, so that the pictures of 23 parts are enough for everybody
 const CAST = {
@@ -126,6 +126,17 @@ export async function live(ctx, w, mat, solids) {
   // ---- the red car comes and goes
   (async () => { const v = V_.red; for (;;) { await until(() => day.part === 3); await sec(6); await home(v); await until(() => day.part !== 3); await sec(20); await returns(v); } })();
 
+  // ---- everybody and everything that drives answers a tap. Whoever holds a hand waves with the other one
+  const hello = p => { p.p.smile = 1; p.wave(2.4, p.child ? -p.leadSide : p.parentHand ? p.parentHand.leadSide : -1); play('pop1', { vol: .4 }); sec(3).then(() => { p.p.smile = .5; }); };
+  for (const p of folk) w.things.push({ id: p.name, obj: p.root, at: V(0, .75 * p.K.eye.at[1] * p.scale, 0), r: p.K.eye.at[1] * p.scale < 1.2 ? .62 : .72, act: () => hello(p), gone: () => !p.root.visible || !!p.ride });
+  for (const n in V_) { const v = V_[n]; w.things.push({ id: v.kind, obj: v.root, at: V(0, v.kind === 'car' ? .8 : 1.3, 0), r: v.kind === 'car' ? 1.5 : 2.2, act: () => { if (v.parked) play('button', { vol: .4 }); else rev = 1.2; }, gone: () => !v.root.visible }); }
+  // ---- one engine to hear: the nearest vehicle that drives, softly. It is silent when nothing is near
+  let motor = null, asked = false, rev = 0, loud = 0, pitch = 1; const engine = dt => {
+    if (!asked) { asked = true; play('motor', { loop: true, vol: 0 }).then(m => { if (over) m?.stop(.05); else if (m) motor = m; else sec(5).then(() => { asked = false; }); }); } if (!motor) return; rev = max(0, rev - dt);
+    let best = null, bd = 55; for (const v of cars.cars) { if (!v.root.visible) continue; const d = ctx.cam.position.distanceTo(v.root.position); if (d < bd) { bd = d; best = v; } } const u = best ? clamp(best.v / 3.6) : 0, to = best ? clamp(1.15 - bd / 55) * (.05 + .13 * u + .14 * min(1, rev)) : 0, k = 1 - Math.exp(-dt * 3);
+    loud += (to - loud) * k; if (best) pitch += ((best.kind === 'car' ? 1 : .74) * (.86 + .34 * u + .25 * min(1, rev)) - pitch) * k; motor.g.gain.value = loud; motor.s.playbackRate.value = pitch;
+  };
+
   // ============ every moment
   const start = n => { day.n = n; day.part = n % 4; day.t = 0; }, tellTime = say_ => { const p = day.part, me = day.n; ambience(p === 3 ? 'amb_night' : w.amb, p === 3 ? .9 : .8); if (p === 0) play('bell', { vol: .5 }); if (say_) wait(p === 0 ? 900 : 150).then(() => day.n === me && !over && say('t_town_' + PARTS[p])); day.changed(p); };
   day.next = () => { if (wrote === null) { level = w.night; wrote = level; } start(day.n + 1); fast = 1; tellTime(true); return day.part; }; day.who = who; day.cars = V_; day.paths = P; day.folk = folk; day.doors = doors;
@@ -133,13 +144,14 @@ export async function live(ctx, w, mat, solids) {
     clock += dt; if (level === null) { level = w.night; wrote = w.night; if (level > .5) start(3); else level = 0; } // the first moment: it is night here if it was night where the child came from
     if (wrote !== null && abs(w.night - wrote) > 1e-6) wrote = null; // somebody else makes it dark (bedtime): the town follows, and its own clock rests
     if (wrote !== null) { day.t += dt; if (day.t > LAST[day.part]) { start(day.n + 1); fast = 0; tellTime(false); } const to = LIGHT[day.part]; level += clamp(to - level, -dt / (fast ? 2.5 : 14), dt / (fast ? 2.5 : 14)); w.night = wrote = level; } else if (w.night > .5 && day.part !== 3) start(day.n + 3 - day.part);
+    { const e = day.part === 2 && wrote !== null ? 1 : 0, s = fast ? 2.5 : 14; w.warm += clamp(e - w.warm, -dt / s, dt / s); }
     const i = day.part, h = lerp(HOUR[i], HOUR[i + 1], clamp(day.t / LAST[i])), d = ((h - hour) % 24 + 24) % 24; hour += d > .02 ? min(d, dt * max(.05, d) * 1.6) : d; w.houses.school.userData.time(hour);
     // homes are bright in the evening, and dark when everybody is asleep
     for (const [n, L] of [['home1', ['mum', 'dad', 'son', 'baby']], ['home2', ['grandma', 'grandpa', 'girl', 'boy']]]) { const all = L.every(k => who[k].at === n); doors[n].asleep = i === 3 && all && !doors[n].busy ? (doors[n].asleep || 0) + dt : 0; lit[n] = doors[n].asleep > 14 ? 0 : 1; } if (who.shopkeeper.at === 'bus' && i === 3) lit.shop = 0; lit.school = who.teacher.at === 'school' && i > 1 ? 0 : 1;
     { const L = waits; waits = []; for (const q of L) if (q[0]()) q[1](); else waits.push(q); }
     P.update(dt); cars.people = P.count[2]; cars.update(dt, t); for (const n of ['ambulance', 'firetruck']) { const v = V_[n]; v.night = w.n > .5 ? 1 : 0; if (n === 'firetruck') v.root.visible = (w.doors.fire.hall1.o.position.y > .1); if (v.root.visible) v.update(dt, t, 0); }
-    for (const p of folk) if (!p.ride && p.root.visible) p.update(dt, t); day.flies?.();
+    for (const p of folk) if (!p.ride && p.root.visible) p.update(dt, t); day.flies?.(); engine(dt);
   };
-  day.close = async () => { over = true; waits = []; for (const p of [...folk, ...Object.values(drivers)]) p.dispose(); for (const n in V_) V_[n].dispose(); forgetCars(); await forgetPeople(); };
+  day.close = async () => { over = true; waits = []; motor?.stop(.2); for (const p of [...folk, ...Object.values(drivers)]) p.dispose(); for (const n in V_) V_[n].dispose(); forgetCars(); await forgetPeople(); };
   return day;
 }

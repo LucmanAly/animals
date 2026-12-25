@@ -76,7 +76,7 @@
   "jungle": 6396224,
   "air": 4725518,
   "desert": 6048275,
-  "town": 837222
+  "town": 1442350
  },
  "labels": {
   "berg": "Iceberg",
@@ -159,7 +159,25 @@
   "busStop": "Bus stop",
   "playground": "Playground",
   "fountain": "Fountain",
-  "trainBridge": "Bridge"
+  "trainBridge": "Bridge",
+  "mum": "Mother",
+  "dad": "Father",
+  "son": "Boy",
+  "baby": "Baby",
+  "grandma": "Grandmother",
+  "grandpa": "Grandfather",
+  "girl": "Girl",
+  "boy": "Boy",
+  "shopkeeper": "Shopkeeper",
+  "nurse": "Nurse",
+  "doctor": "Doctor",
+  "teacher": "Teacher",
+  "firefighter": "Firefighter",
+  "car": "Car",
+  "bus": "Bus",
+  "schoolbus": "School bus",
+  "ambulance": "Ambulance",
+  "firetruck": "Fire truck"
  },
  "worlds": {
   "farm": {

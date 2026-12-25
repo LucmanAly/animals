@@ -4,24 +4,171 @@
  "hi": "Welcome to the town! This is where people live.",
  "animals": [],
  "things": {
-  "home": ["Home", "This is a home. A family lives here."],
-  "shop": ["Shop", "This is the shop. People buy their food here."],
-  "school": ["School", "This is the school. Children learn and play here."],
-  "hospital": ["Hospital", "This is the hospital. Doctors and nurses help us feel better."],
-  "fireStation": ["Fire station", "This is the fire station. Firefighters come fast to help."],
-  "trafficLight": ["Traffic light", "This is a traffic light. Red means stop. Green means go."],
-  "crossing": ["Crossing", "This is a crossing. We stop, look both ways, and hold hands."],
-  "busStop": ["Bus stop", "This is the bus stop. People wait here for the bus."],
-  "playground": ["Playground", "This is the playground. Up we go, and down the slide!"],
-  "fountain": ["Fountain", "Splash! This is the fountain in the park."],
-  "trainBridge": ["Bridge", "The train goes over this long bridge, across the sea."]
+  "home": [
+   "Home",
+   "This is a home. A family lives here."
+  ],
+  "shop": [
+   "Shop",
+   "This is the shop. People buy their food here."
+  ],
+  "school": [
+   "School",
+   "This is the school. Children learn and play here."
+  ],
+  "hospital": [
+   "Hospital",
+   "This is the hospital. Doctors and nurses help us feel better."
+  ],
+  "fireStation": [
+   "Fire station",
+   "This is the fire station. Firefighters come fast to help."
+  ],
+  "trafficLight": [
+   "Traffic light",
+   "This is a traffic light. Red means stop. Green means go."
+  ],
+  "crossing": [
+   "Crossing",
+   "This is a crossing. We stop, look both ways, and hold hands."
+  ],
+  "busStop": [
+   "Bus stop",
+   "This is the bus stop. People wait here for the bus."
+  ],
+  "playground": [
+   "Playground",
+   "This is the playground. Up we go, and down the slide!"
+  ],
+  "fountain": [
+   "Fountain",
+   "Splash! This is the fountain in the park."
+  ],
+  "trainBridge": [
+   "Bridge",
+   "The train goes over this long bridge, across the sea."
+  ],
+  "mum": [
+   "Mother",
+   "This is the mother. She walks to school with her son, and then she goes to the shop."
+  ],
+  "dad": [
+   "Father",
+   "This is the father. He takes the baby to the park."
+  ],
+  "son": [
+   "Boy",
+   "This boy lives in the town. He holds hands on the way to school."
+  ],
+  "baby": [
+   "Baby",
+   "This is the baby. Little steps, one, two, three!"
+  ],
+  "grandma": [
+   "Grandmother",
+   "This is the grandmother. She waits for the school bus with the children."
+  ],
+  "grandpa": [
+   "Grandfather",
+   "This is the grandfather. He likes to sit in the park."
+  ],
+  "girl": [
+   "Girl",
+   "This girl rides the school bus. She waits until it stops."
+  ],
+  "boy": [
+   "Boy",
+   "This boy rides the school bus. He plays ball at school."
+  ],
+  "shopkeeper": [
+   "Shopkeeper",
+   "This is the shopkeeper. He opens the shop in the morning."
+  ],
+  "nurse": [
+   "Nurse",
+   "This is the nurse. He helps people feel better."
+  ],
+  "doctor": [
+   "Doctor",
+   "This is the doctor. She looks after everybody, day and night."
+  ],
+  "teacher": [
+   "Teacher",
+   "This is the teacher. She learns and plays with the children."
+  ],
+  "firefighter": [
+   "Firefighter",
+   "This is the firefighter. She looks after the big red truck."
+  ],
+  "car": [
+   "Car",
+   "This is a car. It stops when people cross the road."
+  ],
+  "bus": [
+   "Bus",
+   "This is the town bus. It takes people to work and home again."
+  ],
+  "schoolbus": [
+   "School bus",
+   "This is the school bus. It takes the children to school."
+  ],
+  "ambulance": [
+   "Ambulance",
+   "This is the ambulance. It takes people to the hospital. If somebody is hurt, tell a grown-up."
+  ],
+  "firetruck": [
+   "Fire truck",
+   "This is the fire truck. It has a long ladder."
+  ]
  },
- "extra": {},
+ "extra": {
+  "t_town_morning": "Good morning! The town wakes up.",
+  "t_town_midday": "It is the middle of the day. The children play at school, and people go shopping.",
+  "t_town_evening": "It is evening. The children come home, and the shop closes.",
+  "t_town_night": "It is night. The windows light up, and the families go to sleep. Good night!"
+ },
  "models": [],
  "bake": {},
  "scenery": {},
- "take": { "tOak": ["farm", "oak", 1500], "tOakf": ["farm", "oakf", 380], "tBush": ["farm", "bush", 420] },
+ "take": {
+  "tOak": [
+   "farm",
+   "oak",
+   1500
+  ],
+  "tOakf": [
+   "farm",
+   "oakf",
+   380
+  ],
+  "tBush": [
+   "farm",
+   "bush",
+   420
+  ]
+ },
  "like": {},
- "clips": {},
+ "clips": {
+  "motor": {
+   "file": "town-engine.mp3",
+   "from": 1,
+   "for": 5.5,
+   "low": 60,
+   "high": 1500,
+   "loop": true
+  },
+  "busdoor": {
+   "file": "town-busdoor.mp3",
+   "from": 0.9,
+   "for": 2.0,
+   "low": 90
+  },
+  "door": {
+   "file": "town-door.mp3",
+   "from": 0.5,
+   "for": 0.75,
+   "low": 120
+  }
+ },
  "pics": {}
 }
