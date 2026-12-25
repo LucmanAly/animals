@@ -1,4 +1,4 @@
-# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop|school|home]          -> ../sound/play-NAME.json
+# The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop|school|home|hospital]          -> ../sound/play-NAME.json
 # They are loaded only when the first game of that pack begins, so the town itself does not get heavier. A new pack: a line in G.
 import json,base64,subprocess,hashlib,os,sys,numpy as np,soundfile as sf
 G={'road':{
@@ -79,9 +79,34 @@ G={'road':{
  'h_bed':"Now we are tired. The bed is soft and warm.",
  'h_sleep':"Turn off the light. It is time to sleep.",
  'h_night':"Good night! Sleep well.",
- 'h_zoo':"The cow sleeps in the barn. We sleep in a house."}}
+ 'h_zoo':"The cow sleeps in the barn. We sleep in a house."},
+'hospital':{
+ 'a_hi':"Ouch! We fell down, and now the knee hurts.",
+ 'a_tell':"When something hurts, tell a grown-up!",
+ 'a_call':"Good that you told me! Now we get help.",
+ 'a_comes':"Listen, the siren! Here comes the ambulance.",
+ 'a_in':"The doors open. Let's hop in!",
+ 'a_belt':"We put on our belts. Click!",
+ 'a_ride':"The ambulance takes us to the hospital. Its blue and red lights flash!",
+ 'a_look':"Look, there is the hospital!",
+ 'a_there':"Here we are! Doctors and nurses help us here.",
+ 'a_in2':"Hello! Come in! We will look at your knee.",
+ 'a_heart':"First, a check-up! The doctor listens to your heart.",
+ 'a_beat':"Boom-boom, boom-boom. Can you hear it? That is a heart!",
+ 'a_strong':"Your heart beats well!",
+ 'a_plaster':"Now the knee. First we make it clean, and then it gets a bandage.",
+ 'a_clean':"Soft and gentle. All clean!",
+ 'a_done':"Look, a bandage with a star! It keeps the knee clean, and the knee gets well.",
+ 'a_jump':"How does it feel now? Let's try a little jump!",
+ 'a_better':"Hop, hop, hop! That feels much better.",
+ 'a_home':"Say thank you to the doctor and the nurse. Then we go home.",
+ 'a_bye':"You're welcome! Bye-bye, and get well soon!",
+ 'a_car':"Look, here comes our car. It takes us home.",
+ 'a_drive':"Belts on, and off we go!",
+ 'a_end':"We are home again, and the knee feels better!",
+ 'a_zoo':"When a baby elephant falls down, the big elephants help it up. When we are hurt, doctors and nurses help us."}}
 # recordings: pack: { name: (file, from, seconds, lowest, highest) }. Both CC0: https://freesound.org/people/clubmydia+/sounds/584168/ and https://freesound.org/people/rightpurdy/sounds/243517/
-REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)},'school':{'abc':('town-abc.mp3',0,24.8,120,9000)},'home':{'water':('home-water.mp3',.5,8.0,120,9000),'teeth':('home-teeth.mp3',3.6,7.2,150,9000),'cardoor':('home-cardoor.mp3',4.3,1.1,60,9000)}} # home, all CC0: https://freesound.org/people/miacx/sounds/614487/ https://freesound.org/people/Jofae/sounds/362257/ https://freesound.org/people/NachtmahrTV/sounds/556690/
+REC={'shop':{'till':('shop-till.mp3',1.4,2.9,90,9000),'coin':('shop-coin.mp3',2.0,.95,200,9000)},'school':{'abc':('town-abc.mp3',0,24.8,120,9000)},'home':{'water':('home-water.mp3',.5,8.0,120,9000),'teeth':('home-teeth.mp3',3.6,7.2,150,9000),'cardoor':('home-cardoor.mp3',4.3,1.1,60,9000)},'hospital':{'siren':('town-siren.mp3',3.72,7.7,300,2600),'beat':('hospital-heart.mp3',.2,6.6,45,1500),'cardoor':('home-cardoor.mp3',4.3,1.1,60,9000)}} # hospital, both CC0: https://freesound.org/people/brunoboselli/sounds/469363/ https://freesound.org/people/modusmogulus/sounds/831630/   home, all CC0: https://freesound.org/people/miacx/sounds/614487/ https://freesound.org/people/Jofae/sounds/362257/ https://freesound.org/people/NachtmahrTV/sounds/556690/
 # abc, CC0: https://freesound.org/people/CHallSmith/sounds/870616/
 def clip(f,a,d,lo,hi):
     R=32000;x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(a),'-t',str(d),'-i','recordings/'+f,'-ac','1','-ar',str(R),'-af',f'highpass=f={lo},lowpass=f={hi}','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()

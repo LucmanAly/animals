@@ -1,4 +1,4 @@
-# A room inside, again and again: is everything given back? Run from making/:  python3 shoptest.py [school|home]      (about 1 minute)
+# A room inside, again and again: is everything given back? Run from making/:  python3 shoptest.py [school|home|hospital]      (about 1 minute)
 # Goes there three times to the end, three times stopped half-way inside, once away to the map from inside, and counts shapes, pictures, programs and things in the town each time.
 import sys,os,threading,functools,http.server
 from playwright.sync_api import sync_playwright
@@ -18,7 +18,7 @@ with sync_playwright() as p:
         sys.exit('waited in vain for '+q+' '+str(err[:3]))
     def town():until("app.state=='map'");js("()=>{app.travel('town')}");until("app.state=='world'&&app.world.scene");js(FAST);js("()=>app.draw()")
     def count(n):print(f'{n:34}',js("()=>{app.draw();gc();const m=app.gl.info;let k=0;app.world?.scene?.traverse(()=>k++);return `shapes ${m.memory.geometries}  pictures ${m.memory.textures}  programs ${m.programs.length}  things in the town ${k}  memory ${Math.round(performance.memory.usedJSHeapSize/1048576)} MB  room ${app.world?.plays?.room?'there':'gone'}`}"))
-    G=next((q for q in ('school','home') if q in sys.argv),'shop')
+    G=next((q for q in ('school','home','hospital') if q in sys.argv),'shop')
     def go(end):
         js("g=>{app.world.plays.start(g)}",G)
         for i in range(700):
