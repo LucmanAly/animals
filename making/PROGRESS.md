@@ -17,8 +17,8 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | L1 | Who is lost? | done |
 | L2 | Bedtime ending | done |
 | T1 | Town: ground, roads, outsides of the buildings | done |
-| T2 | Town: people | |
-| T3 | Town: vehicles | |
+| T2 | Town: people | done |
+| T3 | Town: vehicles | done |
 | T4 | Town: the running day | |
 | T5 | Town: crossing the road, bus ride | |
 | T6 | Town: shop | |
@@ -361,3 +361,31 @@ Not checked: a real iPhone.
 - Give back: `p.dispose()` for each, then `await forgetPeople()` when the town closes.
 - T3: a seat for somebody who sits is the height of its top (a bench .5, for a child .34). T4: `p.go()` walks in a straight line, so rooms need way points. T5: grown-ups hold their hands on the wheel by themselves only if a target is given: the arms take targets inside `update`, see `hk` there.
 - Ideas: a push chair, a school bag, a bow for the dress.
+
+## Step T3, town vehicles (25 December 2026, game commit bc0c5c5)
+**Done**
+- `island/cars.js` (car in any colour, town bus, school bus, ambulance, fire truck, and how they drive) and `island/shell.js` (makes smooth hollow bodies from an outline). How to use them: `ISLAND.md`, "The vehicles of the town".
+- Wheels turn and steer, all doors open, the insides have seats, a steering wheel and room for people. Head lamps with light on the road at night, brake lamps, blinkers, lamps on the roof. The school bus has red lamps and a stop arm with a white hand. The ambulance has a bed, the fire truck a ladder. All signs and stripes are invented; no brands or badges.
+- People can sit in them and a driver holds the wheel (`grips` in `people.js`).
+- `Traffic` keeps the distance between vehicles and stops them at the crossing.
+
+**Measured** (390x844 and 844x390, day and night, `cartown.py`)
+- All seven (three cars and one of each other kind) went round the loop at least twice in 95 simulated seconds. Each of them was once the first at a red light: it stood .37 before the line and drove on at green. Nobody crossed the line at red (18 crossings).
+- Two bodies never came nearer than .27. A wheel slips sideways at most .06 a second. In the bends a corner of the long ones hangs up to .20 over the pavement.
+- Triangles: car 18,600, town bus 22,700, school bus 25,900, ambulance 17,600, fire truck 22,900. All seven 145,000, drawn once (the first guess was 150,000). With their shadows, seven drivers and the train, the town has at most 517,000 sideways and 395,000 upright (without the vehicles and drivers 258,000 and 224,000 in the same views).
+- No pictures and nothing to load, apart from 64 KB of program. Shapes and textures are given back when they go (map: 7 textures afterwards, as before).
+- All seven places and the town open with no errors. The people of the town measure as before (woman and driver). The files of the main game were not touched.
+
+**Not finished or not checked**
+- A real iPhone.
+- The vehicles are silent: no engine, horn, door or siren yet.
+- Nobody drives in the town of the game yet: that is T4. The checks put them there themselves.
+- Vehicles do not look out for people. Getting in and out is not shown: somebody is put on the seat.
+- The bed and the ladder do not move by themselves yet.
+
+**For later steps**
+- T4: people keep .3 away from the kerb in the bends. 13 people and seven vehicles with drivers together were not measured; added up it is about 670,000 sideways (a sum, not a measurement).
+- T4 or T5: find real recordings of an engine, a bus door, and a short soft siren that can be turned off.
+- T5: hold the light with `w.traffic.hold = 'stop'` and wait until every `v` of a vehicle near the crossing is 0 before anybody crosses. Seats of the bus: `a` to `e`.
+- T7, T11, T12: `flash`, `bed`, `ladder`, `open('back')` are ready. By its measures the fire truck fits in a hall of the fire station (6.3 long, 2.9 high); this was not tried.
+- A car behind another keeps about 1 step of distance.
