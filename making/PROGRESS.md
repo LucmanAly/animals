@@ -330,7 +330,7 @@ Not checked: a real iPhone.
 - T8: add `town` to `READY`, `WALKS` and `src/bed.py` (there are no animals, so bedtime needs a way of its own), the line `i_town`, `pic/town.webp`. The map of `walk.js` is 54 x 42 steps, the town needs about 76 x 52. Sideways the town is below the edge of the picture when the map opens: turn the first view or go further back. New `island/cover.webp`.
 - T4 and T8: find a real recording of a quiet street.
 
-## Step T2, town people (25 December 2026, game commit GAMECOMMIT)
+## Step T2, town people (25 December 2026, game commit 7d95eb8)
 **Done**
 - `island/people.js` (who there is, colours, movements) and `models/p/` (10 heads, 13 bodies). Man, woman, boy, girl, baby, grandfather and grandmother on one skeleton of 28 bones. Grown-ups share all heads, bodies and clothes: every face can do every job.
 - Three more faces for grown-ups: a man with a beard, a woman with curls, a woman with a headscarf. Six skin tones, seven hair colours, clothes in any colour. All of them invented.
