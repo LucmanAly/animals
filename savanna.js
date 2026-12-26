@@ -1,4 +1,5 @@
 // The savanna: golden grass, flat-topped acacias, a fat old baobab, a watering hole, warm rocks, and a far snowy mountain.
+import { dressSavanna } from './savanna-detail.js';
 import * as T from 'three';
 import { U, paint, plain, ground, grass, many, pond, r, rr, clamp, lerp, ease, pulse, wait, play } from './core.js';
 import { outdoors, stand, fetcher } from './land.js';
@@ -32,6 +33,7 @@ export async function build(ctx) {
   // ---- animals
   const mk = stand(ctx, w, H), A = {}; A.lion = await mk('lion', { x: -7.6, z: -1.4, yaw: .6, size: 1.02, home: 1.7 }); const lady = await mk('lioness', { x: -10.2, z: .2, yaw: .9, size: .94, home: 1.5, baby: 'lioness', bs: .42, bh: 1.28 }); w.extras.push(lady.beast); A.lion.kids = lady.kids; A.lion.mum = lady.beast;
   A.elephant = await mk('elephant', { x: -1.4, z: -4.6, yaw: .7, size: 1.62, home: 1.8, baby: 'ecalf', bs: .72, bh: 1.10 }); A.giraffe = await mk('giraffe', { x: -.6, z: -14.0, yaw: .3, size: 1.55, home: 1.8, baby: 'giraffe', bs: .84, bh: 1.10 }); A.zebra = await mk('zebra', { x: 7.2, z: 7.6, yaw: -.7, size: 1.02, home: 2.2, baby: 'zebra', bs: .56, bh: 1.08 }); A.hippo = await mk('hippo', { x: 5.0, z: .6, yaw: .5, size: 1.22, home: 1.5, baby: 'hippo', bs: .56, bh: 1.10 }); { const z2 = await mk('zebra', { x: 10.6, z: 9.2, yaw: 2.2, size: .98, home: 2 }); w.extras.push(z2.beast); const g2 = await mk('giraffe', { x: 10.6, z: -16.5, yaw: -.8, size: 1.45, home: 2.4 }); w.extras.push(g2.beast); }
+  for (const b of [A.lion.beast, A.elephant.beast, A.giraffe.beast, ...w.extras.filter(b => b.id === "giraffe")]) dressSavanna(b);
   const dry = (x, z) => hole(x, z) > HOLE[2] + 1.0 && hypot(x - KOP[0], z - KOP[1]) > 4.6 && hypot(x + 3.4, z + 11.4) > 1.2; for (const id of ['lion', 'elephant', 'giraffe', 'zebra']) { A[id].beast.free = dry; for (const k of A[id].kids) k.free = dry; } for (const b of w.extras) b.free = dry; const wade = (x, z) => { const q = hole(x, z); return q > 2.6 && q < 5.2; }; A.hippo.beast.free = wade; A.hippo.kids[0].free = wade;
   const food = fetcher(ctx, w); A.lion.food = food('f_meat', .60); A.lion.crumbs = ['#c9503c', '#e8a08c']; A.elephant.food = food('f_melon', 1.0); A.elephant.crumbs = ['#f0434a', '#3f9a48', '#f5fbe0']; A.giraffe.food = food('f_acacia', .95); A.zebra.food = food('f_grass', .78); A.hippo.food = food('f_grass', 1.0); A.elephant.wide = 1.25; A.hippo.pitch = .36; A.hippo.lift = .1; A.giraffe.wide = 1.12; A.lion.wide = 1.12;
   A.elephant.bite = (to, b) => { b.p.tr1 = -.55; b.p.tr2 = -1.0; b.p.tr3 = -.9; clearTimeout(b.tz_); b.tz_ = setTimeout(() => { b.p.tr1 = b.p.tr2 = b.p.tr3 = 0; }, 500); };

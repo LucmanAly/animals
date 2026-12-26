@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="../../">
+<title>Savanna • Animal Island</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff0d7;color:#402819;font:16px system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;text-align:center}
+header,footer{padding:12px;z-index:1}header{padding-top:max(16px,env(safe-area-inset-top))}footer{padding-bottom:max(15px,env(safe-area-inset-bottom))}
+main{position:relative;min-height:0}canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{display:flex;gap:5px;justify-content:center;margin:auto;flex-wrap:wrap}
+button{font:inherit;font-size:clamp(14px,2vw,17px);font-weight:650;min-height:42px;padding:7px 15px;border:0;border-radius:28px;color:inherit;background:#ffffffa8;cursor:pointer}
+button[aria-pressed=true]{background:#234f45;color:white}
+#versions button[aria-pressed=true]{background:#a3421d}
+small{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:#9f502b;display:block;margin-bottom:10px}
+p{font-size:13px;margin:8px 0;color:#745440}#zoom{display:block;accent-color:#234f45;width:155px;margin:12px auto 4px}
+@media(max-height:510px){body{grid-template-rows:1fr;grid-template-columns:130px 1fr 135px;align-items:center}nav{flex-direction:column}main{height:100dvh}#zoom{width:100%}button{min-height:36px}p{font-size:11px}}
+</style>
+<header><small>Animal Island</small><nav id="species"><button>Lion</button><button>Elephant</button><button>Giraffe</button></nav></header>
+<main><canvas aria-label="Drag to rotate the 3D animal"></canvas></main>
+<footer><nav id="versions"><button>Before</button><button>After</button></nav>
+<input type="range" aria-label="Zoom to face" id="zoom" min="0" max="100" value="0">
+<p id="hint">Loading the savanna…</p>
+<nav id="moves"><button>Idle</button><button>Walk</button><button>Call</button><button id="pause">Pause</button></nav></footer>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Beast } from './core.js';
+import { dressSavanna } from './savanna-detail.js';
+
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas');
+const scene=new T.Scene(), cam=new T.PerspectiveCamera(25,1,.01,80);
+const gl=new T.WebGLRenderer({canvas,antialias:true});
+gl.setPixelRatio(Math.min(2,devicePixelRatio));
+scene.background=new T.Color(0xfff0d7);
+const pm=new T.PMREMGenerator(gl);
+scene.environment=pm.fromScene(new RoomEnvironment()).texture;
+pm.dispose();
+scene.environmentIntensity=.38;
+for(const [color,strength,x,y,z] of [[0xffecd0,2.65,4,5,4],[0xffe5c1,2.3,-4,3,-3]]){
+  const light=new T.DirectionalLight(color,strength);
+  light.position.set(x,y,z);
+  scene.add(light);
+}
+scene.add(new T.HemisphereLight(0xfff4e5,0xc79576,1.15));
+const floor=document.createElement('canvas');
+floor.width=floor.height=128;
+const ctx=floor.getContext('2d'), grad=ctx.createRadialGradient(64,64,0,64,64,64);
+grad.addColorStop(0,'#6a371a70');
+grad.addColorStop(1,'#804b1700');
+ctx.fillStyle=grad;
+ctx.fillRect(0,0,128,128);
+const shadow=new T.Mesh(new T.PlaneGeometry(2,3.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(floor),transparent:true}));
+shadow.rotation.x=-Math.PI/2;
+scene.add(shadow);
+
+let id=0, version=1, mode=0, paused=false, angle=.65, tilt=.09, last=0, time=0, pair;
+const cache=[], names=['lion','elephant','giraffe'];
+function select(group,n) {
+  [...$(group).children].forEach((el,i)=>el.setAttribute('aria-pressed',i===n));
+}
+async function load(n) {
+  id=n;
+  select('species',id);
+  $('hint').textContent='Loading…';
+  const models=await (cache[n]??=Promise.all([0,1].map(async updated=>{
+    const b=await Beast.make(names[n]);
+    if(updated) dressSavanna(b);
+    b.seed=.35; b.phase=0; b.held=false; b.timer=1e8;
+    return b;
+  })));
+  if(id!==n)return;
+  pair?.forEach(b=>scene.remove(b.root));
+  pair=models;
+  pair.forEach(b=>scene.add(b.root));
+  $('hint').textContent='Drag to turn · Slide to zoom';
+}
+[...$('species').children].forEach((el,i)=>el.onclick=()=>load(i));
+[...$('versions').children].forEach((el,i)=>el.onclick=()=>select('versions',version=i));
+[...$('moves').children].slice(0,3).forEach((el,i)=>el.onclick=()=>{
+  select('moves',mode=i); paused=false; $('pause').textContent='Pause'; time=0;
+});
+$('pause').onclick=()=>{paused=!paused; $('pause').textContent=paused?'Play':'Pause';};
+select('moves',mode);select('versions',version);
+let x,y;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY;};
+canvas.onpointermove=e=>{
+  if(!canvas.hasPointerCapture(e.pointerId))return;
+  angle-=(e.clientX-x)*.012;
+  tilt=T.MathUtils.clamp(tilt+(e.clientY-y)*.008,-.22,1);
+  x=e.clientX;y=e.clientY;
+};
+new ResizeObserver(()=>{
+  gl.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  cam.aspect=canvas.clientWidth/canvas.clientHeight;
+  cam.updateProjectionMatrix();
+}).observe(canvas);
+const face=new T.Vector3(),target=new T.Vector3();
+function draw(ms){
+  const dt=paused?0:Math.min((ms-last)*.001,.05);
+  last=ms;time+=dt;
+  const call=mode===2 && time%3.6<1.85;
+  for(const [i,b] of pair.entries()){
+    b.root.visible=version===i;
+    if(!dt && b.initialized)continue;
+    b.initialized=true;
+    b.held=mode===2;
+    b.mode=mode===1?'walk':'stand';
+    b.tx=b.z=0;b.tz=100;
+    b.gz.bl=2.65-time%3.62;
+    b.gz.t=100;
+    b.gz.tx=.14*Math.sin(time*1.37);
+    b.p.nod=call?-.22:0;
+    b.p.neck=call?-.10:0;
+    b.p.jaw=call?.55+.45*Math.abs(Math.sin(time*7)):0;
+    if(b.id==='elephant'){
+      b.p.tr1=call?-1.15:0;
+      b.p.tr2=call?-.75:0;
+      b.p.tr3=call?-.35:0;
+    }
+    b.update(dt,time);
+    b.root.position.z=0;
+    b.root.visible=version===i;
+  }
+  const b=pair[version], n=names.indexOf(b.id), zoom=Number($('zoom').value)/100;
+  const up=n===1?Math.abs(b.q.tr1)/1.15:0;
+  b.b.head.localToWorld(face.set(0,[.015,-.155,.07][n],[.143,.41,.21][n]));
+  target.set(0,[.98,1.075,1.64][n]+.57*up,[.05,.22,.22][n]).lerp(face,zoom);
+  const d=T.MathUtils.lerp([7.58,7.9,8.72][n]+2*up,[3.48,5.6,2.08][n],zoom)/Math.min(1,cam.aspect);
+  cam.position.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt)).multiplyScalar(d).add(target);
+  cam.lookAt(target);
+  gl.render(scene,cam);
+  requestAnimationFrame(draw);
+}
+load(0).then(()=>requestAnimationFrame(draw)).catch(e=>{$('hint').textContent='Could not load the models.';console.error(e);});
+</script>
+</html>
