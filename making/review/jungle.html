@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jungle • Animal Island</title>
+<base href="../../">
+<style>
+*{box-sizing:border-box}body{background:#eef6e4;color:#163e35;font:16px system-ui,sans-serif;margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;text-align:center}
+header,footer{z-index:1;padding:14px 8px}header{padding-top:max(14px,env(safe-area-inset-top))}footer{padding-bottom:max(15px,env(safe-area-inset-bottom))}
+main{position:relative;min-height:0}canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:clamp(14px,1.6vw,17px);font-weight:650;border:0;background:#ffffffca;border-radius:30px;color:inherit;cursor:pointer;padding:8px 15px;min-height:42px}
+button[aria-pressed=true]{background:#164d3e;color:white}#versions button[aria-pressed=true]{background:#aa451e}
+small{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:800;display:block;margin-bottom:11px}
+p{margin:7px 0;color:#476557;font-size:13px}#zoom{display:block;width:180px;margin:14px auto 5px;accent-color:#164d3e}#young{outline:1px solid #739881;outline-offset:-1px}
+@media(max-width:660px) and (orientation:portrait){#species{max-width:368px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}button{padding:7px 12px}}
+@media(orientation:landscape) and (max-height:570px){body{grid-template-rows:100%;grid-template-columns:123px minmax(0,1fr) 132px;align-items:center}nav{flex-direction:column;gap:4px}main{height:100dvh}small{font-size:10px;margin-bottom:6px}button{font-size:13px;padding:5px;min-height:32px}#zoom{width:100%;margin:7px auto}p{font-size:11px}footer,header{padding:3px 10px}}
+</style>
+<header><small>Animal Island &nbsp; / &nbsp; Jungle</small><nav id="species"><button>Monkey</button><button>Tiger</button><button>Parrot</button><button>Snake</button><button>Sloth</button><button>Tree frog</button></nav></header>
+<main><canvas aria-label="Rotate the 3D animal by dragging"></canvas></main>
+<footer>
+<nav id="versions"><button>Before</button><button>After</button><button id="young">Baby</button></nav>
+<input type="range" id="zoom" aria-label="Zoom to face" min="0" max="100" value="0">
+<p id="hint">Loading the jungle…</p>
+<nav id="moves"><button>Idle</button><button id="move">Walk</button><button id="call">Call</button><button id="pause">Pause</button></nav>
+</footer>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+<script type="module" src="./making/review/jungle.js"></script>
+</html>
