@@ -28,6 +28,7 @@ export const WALKS = {
   ice: { start: [0, 11.8, PI], soft: [], holes: [[-4.5, -7.4, .95]] },
   air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
   sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } },
+  dino: { start: [-.4, 12.6, PI + .08], soft: [], side: { stego: -.25, brachio: .3 } },
   town: { start: [-.9, 13.6, PI + .1], soft: [] } // it brings its own map (w.grid) and somebody who helps over the road (w.foot): see foot.js
 };
 
@@ -169,9 +170,10 @@ export function walker(api) {
 
   // ---- a finger on the picture: what is there?
   const ray = new T.Raycaster(), v2 = new T.Vector2(); W.pick = (nx, ny) => {
-    ray.setFromCamera(v2.set(nx, ny), api.cam); const o = ray.ray.origin, r = ray.ray.direction, hit = ray.intersectObjects(meshes, true)[0], p = V(); let g = 0; for (let t = .4; t < 60; t += .2) { p.copy(o).addScaledVector(r, t); if (p.y < w.H(p.x, p.z)) { g = t; break; } } if (hit && (!g || hit.distance < g + .1)) return { far: hit.distance, at: hit.point, solid: hit.object }; if (g) return { far: g, at: p.clone() }; return null; };
+    ray.setFromCamera(v2.set(nx, ny), api.cam); const o = ray.ray.origin, r = ray.ray.direction, hit = ray.intersectObjects(meshes, true)[0], p = V(); let g = 0; for (let t = .4; t < 60; t += .2) { p.copy(o).addScaledVector(r, t); if (p.y < (w.top || w.H)(p.x, p.z)) { g = t; break; } } if (hit && (!g || hit.distance < g + .1)) return { far: hit.distance, at: hit.point, solid: hit.object }; if (g) return { far: g, at: p.clone() }; return null; };
   W.tapGround = (nx, ny) => { const h = W.pick(nx, ny); ray.setFromCamera(v2.set(nx, ny), api.cam); const r = ray.ray.direction, l = hypot(r.x, r.z) || 1, q = min(h ? hypot(h.at.x - me.x, h.at.z - me.z) : 7, 17); W.to(me.x + r.x / l * q, me.z + r.z / l * q); };
-  W.thing = h => { if (!h || h.solid && w.bridges?.some(b => h.solid.parent === b.o)) return null; let best = null, bd = 1e9; for (const t of w.things) { if (t.gone?.() || w.foot && t.obj) continue; const p = t.obj ? t.obj.position : t.at, d = hypot(h.at.x - p.x, h.at.z - p.z), flat = !h.solid && t.at.y > .65, R = h.solid ? t.r * 1.2 + .5 : t.r; if (flat || d > R || d / R > bd) continue; bd = d / R; best = t; } return best; };
+  // of a thing in a world: far: it answers from where the child stands. air: a tap beside or through it counts too (steam, the light in a gate), see point() in main.js. on(x, z): all of this ground belongs to it (a lake)
+  W.thing = h => { if (!h || h.solid && w.bridges?.some(b => h.solid.parent === b.o)) return null; let best = null, bd = 1e9; for (const t of w.things) { if (t.gone?.() || w.foot && t.obj) continue; const p = t.obj ? t.obj.position : t.at, d = hypot(h.at.x - p.x, h.at.z - p.z), flat = !h.solid && t.at.y > .65, R = t.on?.(h.at.x, h.at.z) ? 99 : h.solid ? t.r * 1.2 + .5 : t.r; if (flat || d > R || d / R > bd) continue; bd = d / R; best = t; } return best; };
 
   addEventListener('keydown', e => { if (e.key.length === 1) keys[e.key.toLowerCase()] = true; else keys[e.key] = true; }); addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   return W;
