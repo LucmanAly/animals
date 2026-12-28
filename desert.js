@@ -7,7 +7,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, cbrt, exp, floor } = Ma
 
 const POOL = [4.8, -.9, 3.9], ARCH = [-12.2, -11.2], TENT = [-10.6, -1.4, .62], FIRE = [-6.2, 3.0], WELL = [12.4, 4.4];
 // free places: [x, z, how much room]. The camel by the water, the fox at the foot of the dune, the meerkats and the tortoise in front, the ostrich on the open sand
-export const SPOTS = { camel: [-.9, .4, 2.6], fennec: [-3.2, -4.2, 1.8], meerkat: [-4.4, 8.0, 2.2], ostrich: [13.2, -4.6, 3], tortoise: [4.6, 7.4, 2], hedgehog: [.6, 9.0, 1.7], chameleon: [10.6, 7.2, 1.5] };
+export const SPOTS = { camel: [-.9, .4, 2.6], fennec: [-3.2, -4.2, 1.8], meerkat: [-4.4, 8.0, 2.2], ostrich: [13.2, -4.6, 3], tortoise: [4.6, 7.4, 2], hedgehog: [.1, 9.4, 1.7], chameleon: [10.6, 7.2, 1.5] };
 const BURROW = [-5.5, 6.3]; // behind the meerkats, a little to the side
 
 // ---------- the shape of the sand
@@ -217,7 +217,8 @@ export async function build(ctx) {
   A.chameleon.special = async b => {
     const k = A.chameleon.kids[0], l = b.b.jaw.userData.lip || [0, -.03, .4], at = V(), p = V(), o = V(); k.stopGo?.(); k.held = true; b.fixed = true; b.b.head.add(tongue); tongue.position.set(l[0], l[1], l[2] - .10); let n = 0;
     await b.do('colours', 6.4, (q, s) => { const u = min(3.999, s / 1.6), i = floor(u), e = ease(.05, .75, u - i); b.mat.color.copy(TINT[i]).lerp(TINT[i + 1], e); const v = min(3.999, max(0, s - .3) / 1.6), j = floor(v); k.mat.color.copy(TINT[j]).lerp(TINT[j + 1], ease(.05, .75, v - j)); if (i >= n && i < 4) { n = i + 1; play('star1', { vol: .4, rate: .8 + .12 * i }); } });
-    b.mat.color.set(1, 1, 1); k.mat.color.set(1, 1, 1); const dx = sin(b.yaw), dz = cos(b.yaw), D = 1.95 * b.scale; at.set(b.x + dx * D, 0, b.z + dz * D); const y0 = (w.H || H)(at.x, at.z); prey.rotation.y = b.yaw + 1.9; let got = 0;
+    b.mat.color.set(1, 1, 1); k.mat.color.set(1, 1, 1); const c = ctx.cam.position, to = atan2(c.x - b.x, c.z - b.z), off = atan2(sin(b.yaw - to), cos(b.yaw - to)), aim = to + off * .5, dx = sin(aim), dz = cos(aim), D = 1.75 * b.scale; // half towards the camera, so that it stays in the picture
+    at.set(b.x + dx * D, 0, b.z + dz * D); const y0 = (w.H || H)(at.x, at.z); prey.rotation.y = b.yaw + 1.9; let got = 0;
     await b.do('hop', 1.3, (q, s) => { prey.visible = true; const u = min(1, s / .55); prey.position.set(at.x + dz * .9 * (1 - u), y0 + .02 + .75 * sin(u * PI) * (1 - .2 * u), at.z - dx * .9 * (1 - u)); if (s < .05) play('tick', { vol: .5, rate: 1.6 }); });
     b.p.nod = .10; b.p.jaw = .45; await wait(450); play('swish3', { vol: .6 });
     await b.do('tongue', .62, (q, s, B) => { b.b.head.updateWorldMatrix(true, false); o.copy(prey.position); if (!got) o.y += .16 * .62; const e = s < .16 ? s / .16 : 1 - ease(.24, .60, s), loc = b.b.head.worldToLocal(p.copy(got ? at : o)).sub(tongue.position); if (!got) at.copy(o); const len = loc.length() * e; tongue.visible = true; tongue.quaternion.setFromUnitVectors(o.set(0, 0, 1), loc.normalize()); tongue.userData.a.scale.set(1, 1, max(.001, len)); tongue.userData.z.position.z = len; if (s > .17 && !got) { got = 1; play('pop0', { vol: .7 }); } if (got) { tongue.userData.z.getWorldPosition(prey.position); prey.position.y -= .10; prey.scale.setScalar(.62 * lerp(.45, 1, e)); } });
