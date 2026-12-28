@@ -40,8 +40,8 @@
   "farm": 1817454,
   "savanna": 949767,
   "sea": 845706,
-  "ice": 939344,
-  "jungle": 1479689,
+  "ice": 958015,
+  "jungle": 1498769,
   "air": 537944,
   "caterpillar": 176024,
   "eaglet": 158063,
@@ -96,14 +96,21 @@
   "cheetah": 457961,
   "ccub": 237701,
   "rhino": 344598,
-  "rcalf": 174050
+  "rcalf": 174050,
+  "rdcalf": 190739,
+  "gbaby": 182194,
+  "toucan": 338743,
+  "gorilla": 399653,
+  "puffin": 332711,
+  "puffling": 188729,
+  "reindeer": 439234
  },
  "total": {
   "farm": 8571474,
   "savanna": 7440524,
   "sea": 6576372,
-  "ice": 6062204,
-  "jungle": 6385470,
+  "ice": 7087735,
+  "jungle": 7317106,
   "air": 4700878,
   "desert": 6032563,
   "town": 1800369,
@@ -352,6 +359,14 @@
     {
      "id": "fox",
      "name": "Arctic fox"
+    },
+    {
+     "id": "reindeer",
+     "name": "Reindeer"
+    },
+    {
+     "id": "puffin",
+     "name": "Puffin"
     }
    ]
   },
@@ -377,6 +392,14 @@
     {
      "id": "sloth",
      "name": "Sloth"
+    },
+    {
+     "id": "gorilla",
+     "name": "Gorilla"
+    },
+    {
+     "id": "toucan",
+     "name": "Toucan"
     }
    ]
   },

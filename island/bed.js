@@ -26,7 +26,7 @@ const REST = {
   meerkat: { sit: .4, neck: .2, nod: .4 }, snake: { open: true }, hippo: { sit: .45, neck: .1, nod: .1 }, tortoise: { tuck: .7 },
   sealion: { neck: .34, nod: .1 }, flamingo: { perch: true, neck: .1, nod: .3 }, fchick: { neck: .2, nod: .4 }, pelican: { neck: .2, nod: .3 }, redcrab: {}, hermit: {}
 };
-for (const [a, b] of [['mpup', 'meerkat'], ['sealpup', 'seal'], ['wcalf', 'walrus'], ['hatchling', 'tortoise'], ['slpup', 'sealion'], ['pechick', 'pelican'], ['ycrab', 'redcrab'], ['yhermit', 'hermit'], ['brachkid', 'brachio']]) REST[a] = REST[b];
+for (const [a, b] of [['mpup', 'meerkat'], ['sealpup', 'seal'], ['wcalf', 'walrus'], ['hatchling', 'tortoise'], ['slpup', 'sealion'], ['pechick', 'pelican'], ['ycrab', 'redcrab'], ['yhermit', 'hermit'], ['brachkid', 'brachio'], ['toucan', 'parrot'], ['puffin', 'penguin'], ['puffling', 'pchick']]) REST[a] = REST[b];
 export function doze(b) {
   const R = REST[b.id] && !(b.o.baby && [UP, REST.elephant, REST.giraffe].includes(REST[b.id])) ? REST[b.id] : b.sea ? {} : LIE; b.dozing = true;
   if (R.sit) b.p.sit = R.sit; b.p.neck = R.neck || 0; b.p.nod = R.nod || 0; if (R.tuck) b.tuck = R.tuck; if (R.perch) b.perch = 1; /* on one leg: see beach.js */

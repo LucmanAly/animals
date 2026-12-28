@@ -1,0 +1,113 @@
+{
+ "more": true,
+ "title": "Ice",
+ "animals": [
+  {
+   "id": "reindeer",
+   "name": "Reindeer",
+   "n": "This is a reindeer. It has big antlers on its head.",
+   "s": "Listen! This reindeer wears a bell and pulls a sled.",
+   "f": "Reindeer eat soft moss. Can you feed the reindeer?",
+   "b": "A baby reindeer is called a calf.",
+   "x": "The reindeer digs in the snow, and finds its food!"
+  },
+  {
+   "id": "puffin",
+   "name": "Puffin",
+   "n": "This is a puffin. Its bill has bright colors.",
+   "s": "A puffin growls softly in its home. Listen!",
+   "f": "Puffins catch fish. Can you feed the puffin?",
+   "b": "A baby puffin is called a puffling.",
+   "x": "The puffin flies over the sea, and comes back with fish!"
+  }
+ ],
+ "clips": {
+  "reindeer": {
+   "file": "ice-reindeer.mp3",
+   "from": 1.2,
+   "for": 4.0,
+   "low": 200
+  },
+  "puffin": {
+   "file": "ice-puffin.mp3",
+   "from": 0,
+   "for": 3.4,
+   "low": 150
+  }
+ },
+ "models": [
+  "bear",
+  "penguin",
+  "pchick",
+  "seal",
+  "sealpup",
+  "walrus",
+  "wcalf",
+  "fox",
+  "reindeer",
+  "rdcalf",
+  "puffin",
+  "puffling"
+ ],
+ "bake": {
+  "reindeer": {
+   "size": 1024,
+   "tris": 15000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "rdcalf": {
+   "size": 512,
+   "tris": 7500,
+   "head": 1.1,
+   "fine": 78
+  },
+  "puffin": {
+   "size": 896,
+   "tris": 12000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "puffling": {
+   "size": 512,
+   "tris": 6000,
+   "head": 0.9,
+   "fine": 78
+  }
+ },
+ "scenery": {
+  "f_moss": 1100
+ },
+ "pics": {
+  "reindeer": {
+   "face": {
+    "face": 1.15,
+    "yaw": -0.5,
+    "up2": -0.1
+   },
+   "baby": [
+    "rdcalf",
+    {
+     "head": 1.2,
+     "yaw": -0.7,
+     "fit": 0.74
+    }
+   ],
+   "food": "f_moss"
+  },
+  "puffin": {
+   "face": {
+    "face": 1.04,
+    "yaw": -0.55
+   },
+   "baby": [
+    "puffling",
+    {
+     "yaw": -0.6,
+     "fit": 0.8
+    }
+   ],
+   "food": "f_fish"
+  }
+ }
+}

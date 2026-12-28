@@ -1,0 +1,112 @@
+{
+ "more": true,
+ "title": "Jungle",
+ "animals": [
+  {
+   "id": "gorilla",
+   "name": "Gorilla",
+   "n": "This is a gorilla. It is big and strong, and very gentle.",
+   "s": "A gorilla beats on its chest. You can do it too, just like this!",
+   "f": "Gorillas eat lots of leaves. Can you feed the gorilla?",
+   "b": "A baby gorilla likes to ride on a big, strong back.",
+   "x": "Look, the gorilla stands up tall! Boom, boom, boom!"
+  },
+  {
+   "id": "toucan",
+   "name": "Toucan",
+   "n": "This is a toucan. Its bill is big and bright.",
+   "s": "A toucan croaks, almost like a frog!",
+   "f": "Toucans love berries. Can you feed the toucan?",
+   "b": "A baby toucan is called a chick.",
+   "x": "The toucan throws a berry up, and catches it!"
+  }
+ ],
+ "clips": {
+  "gorilla": {
+   "file": "jungle-chest.mp3",
+   "from": 0,
+   "for": 2.6,
+   "low": 80
+  },
+  "toucan": {
+   "file": "jungle-toucan.mp3",
+   "from": 0,
+   "for": 1.8,
+   "low": 200,
+   "again": [
+    2,
+    0.35
+   ]
+  }
+ },
+ "models": [
+  "monkey",
+  "tiger",
+  "parrot",
+  "snake",
+  "sloth",
+  "gorilla",
+  "gbaby",
+  "toucan"
+ ],
+ "bake": {
+  "gorilla": {
+   "size": 1024,
+   "tris": 14000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "gbaby": {
+   "size": 512,
+   "tris": 7500,
+   "head": 1.1,
+   "fine": 78
+  },
+  "toucan": {
+   "size": 896,
+   "tris": 12000,
+   "head": 1.1,
+   "fine": 78
+  }
+ },
+ "scenery": {},
+ "take": {
+  "f_berry": [
+   "ice",
+   "f_berry",
+   1400
+  ]
+ },
+ "pics": {
+  "gorilla": {
+   "face": {
+    "face": 1.06,
+    "yaw": -0.55
+   },
+   "baby": [
+    "gbaby",
+    {
+     "head": 1.22,
+     "yaw": -0.7,
+     "fit": 0.74
+    }
+   ],
+   "food": "f_leaf"
+  },
+  "toucan": {
+   "face": {
+    "face": 1.05,
+    "yaw": -0.55
+   },
+   "baby": [
+    "toucan",
+    {
+     "head": 1.1,
+     "yaw": -0.7,
+     "fit": 0.9
+    }
+   ],
+   "food": "f_berry"
+  }
+ }
+}
