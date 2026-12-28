@@ -929,6 +929,15 @@ The owner wishes more animals in every place, better graphics, one look and move
 - Feeding by tap and by drag: farm, savanna, desert, ice, dinosaurs. Bedtime on the farm: all eight families asleep.
 - Not checked: a real iPhone; nobody has listened to the three recordings and the new lines.
 
+**Check point 10: two more animals in every other place, and a cat in the town** (28 December 2026)
+- Savanna: rhino, cheetah. Jungle: gorilla, toucan. Ice: reindeer, puffin. Desert: hedgehog, chameleon. Beach: seagull, sea otter. Dinosaurs: Parasaurolophus, Pteranodon. Air: hummingbird, ladybug. Sea: clownfish, manta ray. Town: a cat with two kittens (`island/cat.js`). Each has a baby, its own food, lines, a trick and a place to sleep.
+- All animals of the air and the sea are sculpted new in the common look (`sculpt/beasts10.h`, `beasts11.h`): no eyebrows, no pink cheeks. The crab in the sea is the one of the beach. `src/seamouth.mjs` is not needed any more: these models have their mouths from `mouth.h`.
+- The town keeps a strip of grass free for the cat (`w.keep`, read by `day.js`): nobody walks there, a child meets the cat from the pavement. The fence in front is not drawn while one looks at the cat.
+- Real recordings for rhino, gorilla, toucan, reindeer, puffin, hedgehog, seagull, hummingbird, cat. The cheetah purrs with the voice of a house cat, and the game says so. Parasaurolophus: a French horn (the page is called "Rhinoceros Trumpeting Angry", its text says what it is); Pteranodon: a crane. No voice, and the game says so: chameleon, ladybug, clownfish, manta ray. All credits are now on both pages.
+- Measured, phone size, no errors: all places by day, at night and on foot; the six worlds of the main menu both ways up; feeding of every new family, parents and babies, by tap and by drag; bedtime. Most triangles at any moment: sea on foot 830,943, dinosaurs at bedtime 840,736, jungle in the main menu 933,860.
+- To load, zipped as the web server sends it: desert 6.9 MB, dinosaurs 6.0, town 5.5 (with one game about 6), beach 5.1, air 4.4, sea 4.3. Pictures in memory: at most 109 MB for animals (dinosaurs). The cat adds about 6.5 MB to the town, so with one game open that is about 120 MB (added up, not measured; the aim is 100 to 115).
+- Not checked: a real iPhone. Nobody has listened to the new recordings and lines.
+
 ## Open in the whole project (28 December 2026, after step V)
 - Never tried on a real iPhone: speed, memory, sound, and how easy it is for a small child.
 - Not listened to: all voice lines and recordings since step 4. They were chosen by their pages and by numbers.

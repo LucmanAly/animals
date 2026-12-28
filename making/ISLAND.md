@@ -47,6 +47,8 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `w.lamps.NAME` from 0 to 1 is a lamp; the windows of a building follow the night and `w.lit`. `w.doors.NAME.DOOR.open(k)` opens a door.
 - `townfar.js` is the town on the map and seen from the mountain. It must stay invisible everywhere else: the jungle has no triangle to spare.
 
+The cat and its kittens (`island/cat.js`) are animals as in every other place, with the pictures in the row before the games. They live on a strip of grass that `day.js` keeps free (`w.keep`). At bedtime `nighttown.js` shows them after the two friends.
+
 ## The people of the town (`island/people.js`, `sculpt/people.h`, `models/p/`)
 - Somebody is a head (`h_...`) and a body (`b_...`) on the same bones. `const p = await Person.make('woman', { job: 'doctor', face: 'woman2', skin: 3, hair: 'black', cloth: '#8fc3ea' })`, then `scene.add(p.root)`, `p.H = (x, z) => height of the floor`, `p.place(x, z, yaw)` and every moment `p.update(dt, t)`. `app.all` is for animals only: update people yourself.
 - Kinds are in `PEOPLE`, work clothes in `JOBS`, more faces for grown-ups in `FACES`. Any grown-up fits any job. `skin` 0 light to 5 dark. Two people with the same head or body share its pictures, so vary skin, hair and cloth first. A headscarf takes its colour from `hair`.
