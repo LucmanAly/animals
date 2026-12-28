@@ -139,8 +139,9 @@ static M larva(V p){return grub(p,false);}
 #include "beasts5.h" // the beach
 #include "beasts6.h" // the dinosaurs
 #include "beasts7.h" // more for the farm and the other places (Step M)
-#include "beasts8.h" // savanna, jungle, ice
-static void NEW(std::vector<Creature>&L){DESERT(L);BEACH(L);DINOS(L);MOREFARM(L);MORESAV(L);MOREJUN(L);MOREICE(L);
+#include "beasts8.h"
+#include "beasts9.h" // savanna, jungle, ice
+static void NEW(std::vector<Creature>&L){DESERT(L);BEACH(L);DINOS(L);MOREFARM(L);MORESAV(L);MOREJUN(L);MOREICE(L);MOREDES(L);MOREBEA(L);MOREDIN(L);
  // name, function, box low corner, box high corner (keep it tight: it sets the build time), BN(body,neck,head,f1,f2,b1,b2,tail,tip,jaw,ear)
  L.push_back({"swift",swift,{-1.54f,.64f,-1.08f},{1.54f,1.42f,.90f},BN({0,1.0f,0},{0,1.06f,.30f},{0,1.12f,.42f},{.14f,1.08f,0},{.72f,1.17f,-.06f},{.08f,.82f,.02f},{.08f,.74f,-.06f},{0,1.02f,-.46f},{0,1.04f,-.8f},{0,1.09f,.64f},{.12f,1.2f,.44f})});
  L.push_back({"eagle",eagle,{-2.22f,0.52f,-1.32f},{2.22f,1.62f,1.32f},BN({0,1,0},{0,1.09f,.21f},{0.0f,1.2f,0.54f},{0.22f,1.09f,0.0f},{0.96f,1.14f,-0.13f},{.13f,.7f,0},{.13f,.5f,0},{0,1,-.4f},{0,1,-.63f},{0.0f,1.1f,0.99f},{.22f,1.29f,.35f})});
