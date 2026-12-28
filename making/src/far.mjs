@@ -1,0 +1,10 @@
+// A second, light set of triangles for each animal, over the same points: for its shadow, and for when it is small on the screen (core.js, "far").
+//   node src/far.mjs [NAME...]     all animals without one, or these, or all. Run from making/. aw.py bake does it by itself
+import fs from 'fs';import {MeshoptSimplifier as S,MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer';import {NodeIO} from '@gltf-transform/core';import {EXTMeshoptCompression,KHRMeshQuantization} from '@gltf-transform/extensions';
+await S.ready;await MeshoptEncoder.ready;await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions([EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
+const D='../models/a/',ask=process.argv.slice(2),L=ask[0]==="all"?fs.readdirSync(D).filter(f=>f.endsWith(".json")).map(f=>f.slice(0,-5)):ask.length?ask:fs.readdirSync(D).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).filter(n=>JSON.parse(fs.readFileSync(D+n+'.json')).length<5);
+for(const n of L){const x=JSON.parse(fs.readFileSync(D+n+'.json')),d=await io.readBinary(new Uint8Array(Buffer.from(x[1],'base64'))),p=d.getRoot().listMeshes()[0].listPrimitives()[0],ix=new Uint32Array(p.getIndices().getArray()),P=p.getAttribute('POSITION'),N=p.getAttribute('NORMAL'),c=P.getCount(),e=[],pos=new Float32Array(c*3),nr=new Float32Array(c*3);
+ for(let i=0;i<c;i++){P.getElement(i,e);pos.set(e.slice(0,3),i*3);N.getElement(i,e);nr.set(e.slice(0,3),i*3);}
+ const want=Math.max(2200,Math.round(ix.length/3*.24));let [f,err]=S.simplifyWithAttributes(ix,pos,3,nr,3,[.25,.25,.25],null,want*3,.05,[]);
+ f=new Uint32Array(f);MeshoptEncoder.reorderMesh?.(new Uint32Array(f),true,false);const u=c<65536?new Uint16Array(f):f,b=MeshoptEncoder.encodeIndexBuffer(new Uint8Array(u.buffer,u.byteOffset,u.byteLength),u.length,u.BYTES_PER_ELEMENT);
+ x[4]=[u.length,u.BYTES_PER_ELEMENT,Buffer.from(b).toString('base64')];fs.writeFileSync(D+n+'.json',JSON.stringify(x));console.log(n,ix.length/3,'->',f.length/3,'error',err.toFixed(4),(b.length/1024).toFixed(1)+'KB');}

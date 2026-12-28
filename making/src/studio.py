@@ -12,4 +12,6 @@ M=len(vm);w=np.zeros((M,16),np.float32);w[:,:6]=v[vm,:6];w[:,6:8]=uv;w[:,8:]=v[v
 q=w[:,:8];open(f'rawst/{n}.bk','wb').write(struct.pack('<ii',M,idx.size)+q.astype(np.float32).tobytes()+idx.astype(np.int32).tobytes())
 subprocess.run([S,'bake',n,f'rawst/{n}.bk',str(N),f'rawst/{n}']+[e for e in extra if e!='--keep'],check=True);t=np.fromfile(f'rawst/{n}.tex',np.uint8).reshape(N,N,7)
 Image.fromarray(t[:,:,:3]).save(f'rawst/{n}_c.webp',quality=int(__import__('os').environ.get('COLOUR','82')),method=6);Image.fromarray(t[:,:,3:6]).save(f'rawst/{n}_n.webp',quality=int(__import__('os').environ.get('FINE','84')),method=6)
-subprocess.run(['node','src/packStudio.mjs',n],check=True);print(n,'done',round(time.time()-t0),'s',flush=True)
+subprocess.run(['node','src/packStudio.mjs',n],check=True)
+if S=='./studio':subprocess.run(['node','src/lighten.mjs','pack',n],check=True);subprocess.run(['node','src/far.mjs',n],check=True)
+print(n,'done',round(time.time()-t0),'s',flush=True)

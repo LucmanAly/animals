@@ -193,14 +193,21 @@ LAND.calf = LAND.cow; LAND.kid = LAND.goat; LAND.lioness = LAND.lion; LAND.ecalf
 // one look for all: animals that were sculpted with a small head get a bigger one, and their babies too
 const BIG = { cow: 1.14, calf: 1.10, horse: 1.20, zebra: 1.20, sheep: 1.16, goat: 1.16, kid: 1.10, hen: 1.14, lion: 1.10, lioness: 1.12, tiger: 1.14, elephant: 1.06, giraffe: 1.24, hippo: 1.05, camel: 1.16, camelcalf: 1.08, ostrich: 1.36, bear: 1.12, fox: 1.06, flamingo: 1.24, pelican: 1.08, brachio: 1.40, brachkid: 1.24, stego: 1.34, stegkid: 1.22, trex: 1.10, trike: 1.04, ankylo: 1.18, ankykid: 1.10, tortoise: 1.16, meerkat: 1.10, monkey: 1.10, sloth: 1.08, snake: 1.12, sealion: 1.08, walrus: 1.08 };
 const LR = [['L', 1], ['R', -1]], packs = {}, _q0 = new T.Quaternion(), _m = new T.Matrix4(), _a = new T.Vector3(), _b = new T.Vector3();
-export async function model(id) { return packs[id] ||= (async () => { const [, glb, c, d] = await getJSON(`models/a/${id}.json`, SIZE[id] || 5e5); const [a, b] = await Promise.all([picture(c, true), picture(d, false)]); return { glb, mat: [a, b] }; })(); }
+export async function model(id) { return packs[id] ||= (async () => { const [, glb, c, d, far] = await getJSON(`models/a/${id}.json`, SIZE[id] || 5e5); const [a, b] = await Promise.all([picture(c, true), picture(d, false)]); return { glb, mat: [a, b], far }; })(); }
+// far: a second, light set of triangles over the same points (making/src/far.mjs). Shadows use it, and the animal itself when it is small on the screen
+export const FAR = { px: 210 }; // an animal lower than this many real pixels
+function lighter(m, far, b) {
+  const g = m.geometry, a = g.index, n = a.count; if (!far || a.array.BYTES_PER_ELEMENT !== far[1]) return; const u = new Uint8Array(far[0] * far[1]); MeshoptDecoder.decodeIndexBuffer(u, far[0], far[1], bytes(far[2])); const both = new a.array.constructor(n + far[0]); both.set(a.array); both.set(new a.array.constructor(u.buffer), n); g.setIndex(new T.BufferAttribute(both, 1)); g.setDrawRange(0, n);
+  const full = () => g.setDrawRange(0, n), light = () => g.setDrawRange(n, far[0]), size = new T.Vector2(); m.onBeforeShadow = light; m.onAfterShadow = full;
+  m.onBeforeRender = (gl, scene, cam) => { gl.getDrawingBufferSize(size); const d = max(.1, _a.setFromMatrixPosition(b.root.matrixWorld).distanceTo(_b.setFromMatrixPosition(cam.matrixWorld))), px = b.scale * 2 * size.y / (2 * d * Math.tan(cam.fov * PI / 360)); if (b.far = px < FAR.px * (b.far ? 1.12 : 1)) light(); else full(); }; m.onAfterRender = full;
+}
 // the island keeps only one place's animals in memory: this lets go of all of them
 export async function forget(but = []) { for (const k in packs) { if (but.includes(k)) continue; const p = await packs[k].catch(() => 0); delete packs[k]; for (const t of p?.mat || []) { t.dispose(); t.source.data = null; } } }
 export let SIZE = {}; export const sizes = s => { SIZE = s; };
 export class Beast {
   // o: size, head (babies have bigger heads), baby, file (another model of the same animal)
   static async make(id, o = {}) { const p = await model(o.file || id), b = new Beast(); b.id = id; b.o = o; b.scale = o.size || 1; const scene = await parse(p.glb); b.root = new T.Group(); b.body = new T.Group(); b.root.add(b.body); b.body.add(scene); b.b = {}; b.mat = studio(...p.mat); b.sea = !!SWIM[id];
-    scene.traverse(n => { n.frustumCulled = false; if (n.isSkinnedMesh) { n.material = b.mat; n.castShadow = n.receiveShadow = true; b.mesh = n; } if (n.isBone) { b.b[n.name] = n; n.userData.y = n.position.y; n.userData.p = n.position.clone(); } });
+    scene.traverse(n => { n.frustumCulled = false; if (n.isSkinnedMesh) { lighter(n, p.far, b); n.material = b.mat; n.castShadow = n.receiveShadow = true; b.mesh = n; } if (n.isBone) { b.b[n.name] = n; n.userData.y = n.position.y; n.userData.p = n.position.clone(); } });
     const L = EYES[id]; b.eyes = []; scene.updateMatrixWorld(true); for (const s of [1, -1]) { const e = eye(id), w = new T.Vector3(), bn = b.b[L.bone || 'head']; bn.getWorldPosition(w); e.position.set(L.at[0] * s - w.x, L.at[1] - w.y, L.at[2] - w.z); e.rotation.y = (L.turn || 0) * s; e.traverse(m => { m.frustumCulled = false; }); bn.add(e); b.eyes.push(e.userData); }
     if (b.b.head) b.b.head.scale.setScalar((o.head || 1) * (BIG[id] || 1)); if (b.sea) { b.mid = MID[id] || 0; scene.position.y = -b.mid; }
     // the tongue of the animals whose mouth was made afterwards (making/src/seamouth.mjs): it hangs on the jaw
