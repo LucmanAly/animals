@@ -7,7 +7,7 @@ For a new world, these files are enough:
 1. this file
 2. `making/template/world.js`: a complete small world with a walker and a flyer
 3. `making/template/world.json`: everything about a world that is data (lines, scenery, sounds, pictures)
-4. `making/sculpt/beasts3.h`, `beasts4.h` (desert), `beasts5.h` (beach: birds with a slim bill, crabs), `beasts6.h` (dinosaurs: long tails, a very long neck, two-legged with small arms), `env3.h` and `env4.h` (land of the dinosaurs): how to sculpt, with worked examples
+4. `making/sculpt/beasts3.h`, `beasts4.h` (desert), `beasts5.h` (beach: birds with a slim bill, crabs), `beasts6.h` (dinosaurs: long tails, a very long neck, two-legged with small arms), `beasts7.h` (the newest and best: pig, duck, dog), `env3.h` and `env4.h` (land of the dinosaurs): how to sculpt, with worked examples
 5. `making/template/fly.txt`: wing beat and eye entries for a flyer
 
 There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes of base64, or history). `core.js`, `main.js` and the finished worlds have very long lines, so search them with a limit instead of reading them whole: `rg -n -M 200 --max-columns-preview "word" core.js`. For a finished world to imitate, `ice.js` is the clearest. For an animal in the house style, read one function in `making/sculpt/beasts2.h`, for example `penguin`.
@@ -34,6 +34,16 @@ There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes
 - Weight: under 1.1 million triangles in `aw.py shot`, under 7 MB to load. `node src/lighten.mjs scenery WORLD` and `node src/lighten.mjs pack NAME...` (animals) make the files about a fifth smaller and change nothing. Use `many()` for copies and `like` for lighter far copies.
 - Leave the finished worlds alone. Shared files (`core.js`, `land.js`, `swim.js`, `main.js`) get small additions only.
 - No family names or personal details anywhere: the repo is public.
+
+## One look for all animals
+Whatever is added must look as if one hand had made everything. The measure is `python3 lineup.py all` (from `making/`): all animals in the same light, from the side, the front and the face; `lineup.py pig,cow walk` shows four moments of a step.
+- **Head and eyes**: a head a little larger than in nature (`BIG` in `core.js` for the older models; new ones are sculpted so) and large, dark, calm eyes: little white, a lid that lies on them, two lights. `CALM` in `core.js` keeps every iris that large. No eyebrows, no red cheeks painted on.
+- **Body**: round, one flowing form, strong legs. No seams: use `rcone`, `tube` and `leg2` of `sculpt/beasts7.h` instead of `cap`, `bez` and `leg`. Fur, wool, feathers and folds are modelled (`plume` for feathers), and the colour changes softly from back to belly.
+- **Bills**: sculpt the bill whole, then open it with `bill()` (`beasts5.h`). Two halves next to each other are glued together by the grid.
+- **Moving**: everything goes through `LAND` or `SWIM`, never through movements of its own: weight on the feet, breathing, looking about, blinking, the head a little later than the body. A special may add to `b.pose`, and must end softly.
+- **Another animal in a finished place**: `"more": true` in `worlds/W.json`. Only the new animals, sounds and things are written there; `aw.py scenery`, `sound` and `data` add them to what the place has. Then its names in `src/bed.py`, `voice.py learn` and `voice.py add`, and `pics`. More than five buttons stand in two rows by themselves.
+- **Weight**: each model carries a light copy of itself (a quarter of the triangles, `src/far.mjs`, made by `aw.py bake`). `core.js` draws it when the animal is small in the picture, and always for shadows. After `lighten.mjs pack NAME` run `node src/far.mjs NAME`.
+- `aw.py faces` makes the round pictures of all older animals again, framed alike.
 
 ## Feeding
 `feed.js` does it for the main game and the island: the parent, every baby (`kids`) and a second grown-up (`mum`) can each be fed, by dragging or by a tap. A new world gets it for free. What it reads from an animal: `food`, `crumbs`, `munch` (speed of the crunch), `bite(to, b)`, `look`, `pitch`.

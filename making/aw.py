@@ -11,6 +11,7 @@
   sound W            voice lines + recordings                         -> ../sound/W.json
   data W             sizes, names, labels                             -> ../data.json
   pics W             button pictures                                  -> ../pic/, out/pics.png
+  faces [ID,...]     face and baby of the animals on land again, all framed in the same way -> ../pic/, out/faces.png
   shot W [A] [s|f|b|x] [seconds] [WIDTHxHEIGHT] [night]               -> out/shot.png
   cover W A          picture for the first screen                     -> ../pic/W.webp
   test W [A]         every activity of every animal, every tap        -> out/test.png, prints errors
@@ -86,12 +87,12 @@ elif cmd=='data':
 elif cmd=='done':
     for f in glob.glob('../*.js'):run(['node','--check',f])
     json.load(open('../data.json'));print(run('cd .. && node make-offline.mjs').strip())
-elif cmd in('pics','shot','cover','test','mouths'):
+elif cmd in('pics','faces','shot','cover','test','mouths'):
     from playwright.sync_api import sync_playwright;from PIL import Image
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(s,*q):pass
     S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='..'));threading.Thread(target=S.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{S.server_address[1]}/'
-    G=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required'];w=a[1];err=[]
+    G=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required'];w=(a+[''])[1];err=[]
     with sync_playwright() as p:
         b=None
         for o in ({},{'channel':'chrome'}):
@@ -133,6 +134,17 @@ elif cmd in('pics','shot','cover','test','mouths'):
             live(g,t);snap(g,'out/shot.png');print('out/shot.png','triangles',g.evaluate("()=>app.gl.info.render.triangles"),'errors',err)
         elif cmd=='cover':
             g=game(1100,1100);g.evaluate(f"()=>{{app.world.animals['{a[2]}'].side=1;app.meet('{a[2]}');app.who.zoom=1.45;for(const i of ['top','row','name','acts'])document.getElementById(i).style.visibility='hidden'}}");live(g,6);g.evaluate("()=>{const q=app.who.beast.gz;q.bl=5;q.shut=0}");live(g,.3);snap(g,'out/cover.png');Image.open('out/cover.png').convert('RGB').save(f'../pic/{w}.webp',quality=84);print('out/cover.png')
+        elif cmd=='faces':
+            import re;FIT={'giraffe':1.2,'horse':1.15,'zebra':1.12,'walrus':1.12,'flamingo':1.25,'ostrich':1.3,'brachio':1.25,'elephant':.78,'redcrab':1.15,'sloth':1.12,'pelican':.95};TALL='penguin parrot ostrich flamingo pelican meerkat giraffe'.split() # hermit (its shell) and snake (from above) keep their own pictures
+            L=[(m[1],m[2],float((re.search(r'\bbh: ([\d.]+)',m[3]) or [0,1])[1]),(re.search(r"baby: '(\w+)'",m[3]) or [0,'lioness'])[1]) for f in 'farm savanna ice jungle desert beach dino'.split() for m in re.finditer(r"A\.(\w+) = await mk\('(\w+)', \{(.*?)\}\)",open(f'../{f}.js').read()) if m[1] not in('hermit','snake')]
+            if len(a)>1:L=[q for q in L if q[0] in a[1].split(',')]
+            open('../_thumb.html','w').write(open('src/_thumb.html').read())
+            try:
+                g=page(600,600,'_thumb.html',"document.title=='ready'");o=Image.new('RGB',(12*130,260*-(-len(L)//12)),'#8bb8bb')
+                for n,(i,m,h,k) in enumerate(L):
+                    for y,(q,u) in enumerate((('a',f"thumb('{m}',{{face:{FIT.get(i,1.04)},up2:{.26 if i=='elephant' else 0},yaw:-.55}})"),('b',f"thumb('{k}',{{head:{h},yaw:-.7,fit:{.90 if i in TALL else .74}}})"))):open(f'../pic/{q}-{i}.webp','wb').write(base64.b64decode(g.evaluate(u).split(',')[1]));x=Image.open(f'../pic/{q}-{i}.webp').convert('RGBA').resize((130,130));o.paste(x,(n%12*130,n//12*260+130*y),x)
+                o.save('out/faces.png');print('out/faces.png',len(L),'errors',err)
+            finally:os.remove('../_thumb.html')
         elif cmd=='pics':
             s=spec(w);open('../_thumb.html','w').write(open('src/_thumb.html').read())
             try:

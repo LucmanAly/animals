@@ -918,6 +918,17 @@ Not checked: a real iPhone.
 
 **Not checked**: no person has listened. Whether it sounds natural to a child is a guess.
 
+## Step M, more and better animals (from 28 December 2026)
+The owner wishes more animals in every place, better graphics, one look and movements that fit together. How it is done: "One look for all animals" in `ADD-A-WORLD.md`.
+
+**Check point 9: one look, and the farm**
+- All older animals: larger heads, darker and calmer eyes (`BIG`, `CALM` in `core.js`). New round pictures, all looking the same way.
+- Farm: pig with two piglets (mud bath), duck with three ducklings on the pond (tail up), sheepdog with puppy (runs round the sheep). Eight animals now, buttons in two rows. Real recordings (freesound, CC0 and CC BY 4.0).
+- Every model has a light copy for far away and for shadows. Farm sideways: 880,785 triangles, without it 1,095,269.
+- Measured, phone size: all ten places by day, at night and on foot, no errors; most triangles jungle 867,059. Farm to load: 5.9 MB zipped, and 1 MB of pictures of the other places. Pictures in memory 100 MB.
+- Feeding by tap and by drag: farm, savanna, desert, ice, dinosaurs. Bedtime on the farm: all eight families asleep.
+- Not checked: a real iPhone; nobody has listened to the three recordings and the new lines.
+
 ## Open in the whole project (28 December 2026, after step V)
 - Never tried on a real iPhone: speed, memory, sound, and how easy it is for a small child.
 - Not listened to: all voice lines and recordings since step 4. They were chosen by their pages and by numbers.
