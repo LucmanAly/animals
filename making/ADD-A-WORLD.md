@@ -51,6 +51,7 @@ Every animal with lips gets its mouth from `making/sculpt/mouth.h` (a thin beak 
 - Dinosaurs (`beasts6.h`): `limb()` makes a leg without lumps or colour seams, `along()` puts plates or spikes along a line. Bone 15 is the middle of the tail, so in `LAND` `long` lets it swing in three parts (`b.wag` swings it on purpose, as for a club). `slow` walks heavily, `x1` and `x2` bend a neck of four bones (`Q.neck` lowers all of it), `shut` closes the lips of a four-legged one too. `sit` does not suit very long front legs: such an animal sleeps standing (`REST` in `island/bed.js`).
 - `aw.py look A R` shows only the head, R times as near. If the models of a place weigh too much: `"fine"` and `"colour"` in the `bake` line are the quality of the two pictures (84 and 82 if left out), then `node src/lighten.mjs pack NAMES`.
 - `aw.py bake` then knows where the mouth is: finer grid and more triangles there, the same number in all. The model file also carries the point where food goes (`lip`) and how wide the jaw opens (`open`); `core.js` reads both.
+- Whale, octopus and turtle were finished without their sculptures, so `mouth.h` cannot reach them: `node src/seamouth.mjs` made their mouths from the dark groove in the finished shape (jaw bone, deeper hollow; the tongue is added by `core.js`). Run it again only on a model without a jaw.
 - `aw.py mouths A,B` or `aw.py mouths W` photographs every mouth shut, half and wide open. An animal is not finished until no gap, floating part or stretched strip can be seen there.
 
 ## Known traps

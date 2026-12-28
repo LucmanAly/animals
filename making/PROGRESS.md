@@ -35,6 +35,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | D2 | Five dinosaurs and babies | done |
 | D3 | Dinosaur sounds, food, activities | done |
 | D4 | Walking, night, full check of the whole world | done, check point 6 |
+| F | Loose ends: way in from the main menu, town waits, heads, mouths in the sea | done, check point 7 |
 
 Limits for a place: under 1.1 million triangles, about 100 to 115 MB of picture memory, under 7 MB to load, one place in memory at a time.
 
@@ -879,14 +880,36 @@ Not checked: a real iPhone.
 - Nobody has listened to the dinosaur sounds, the hot spring, the geyser and the 49 lines of dinosaur land.
 - In the start picture, held upright, the town is outside the picture; the map shows it.
 
-## Open in the whole project (28 December 2026, after the last step of the queue)
+## Step F, loose ends (28 December 2026, game commit b660097). Check point 7
+**Done**
+- The island is the first, larger picture of the main menu. A round arrow on its start picture and on its map leads back. Without internet the picture is grey and says so.
+- Town: when a game wants the bus, the delivery van, the school bus, the family car, the ambulance or the fire truck, it finds a place on the road also when others drive there (`day.spotFor`). The hospital game holds the green light only while the ambulance is near.
+- Town, held sideways: the camera keeps every head in the picture (`heads` in `plays.js`), in all seven games. In the hospital the grown-up stands beside the nurse, and the knee can be seen above the buttons. Upright nothing changed but the place of the grown-up.
+- Whale, octopus and turtle, parents and babies, open their mouths when they eat, call and yawn (`src/seamouth.mjs`, jaw bone and tongue).
+- Found by the random runs and mended: a child who had been seated by the game still waited for the door of the bus, took it later and held the bus for ever (older fault, 1 of 4 long runs with games on foot); a vehicle on its way to the tunnel could be put on top of another one (new in this step, 1 of about 36 runs).
+
+**Measured** (in a computer browser of phone size)
+- Main menu and way back, 390x844 and 844x390; the six worlds of the main menu; all ten places by day, at night and on foot, both ways up: no errors. Most triangles: jungle 1,052,746. Sea 955,899. The three sea models are 11 KB larger together, picture memory is the same.
+- All seven town games to the end sideways, six of them upright, hospital and crossing also at night: nothing that must not happen, no errors. Most triangles 697,088.
+- Feeding in the sea by tap and by drag, main game, island above and on foot: every parent and baby. Bedtime in the sea (above both ways up, busy) and in the town (above, on foot): all asleep.
+- Bus ride started 36 times at random moments of a calm day: the bus came into the picture after 4 to 6 seconds in 34, after 12 and 24 seconds in the others. In hurried days (a part of the day lasts half a minute) from the start of the game until one can wave: mostly 7 to 60 seconds, once 76, once 90.
+- Delivery van: there in 36 of 36 shop games; in the long runs in all but those that were stopped early.
+- Waiting at the kerb: 80 and 84 seconds in the hospital game before, at most 36 seconds after.
+- Long runs of the town (20 simulated minutes each): 8 after the last change, no vehicle in another, no jam over a minute.
+
+**Not finished or not checked**
+- A real iPhone.
+- The delivery van that comes by itself in the morning can wait up to about 80 seconds at the mouth of the tunnel when the road is full. It holds nobody else.
+- The helmets of the two firefighters in front, seen from behind inside the fire truck, still go over the edge sideways: they sit right beside the camera.
+- With the mouth wide open (more than when eating) the octopus shows a tiny gap beside its tongue.
+
+## Open in the whole project (28 December 2026, after step F)
 - Never tried on a real iPhone: speed, memory, sound, and how easy it is for a small child.
 - Not listened to: all voice lines and recordings since step 4. They were chosen by their pages and by numbers.
 - No free recording found: deep call of the ostrich, pelican, crab, hermit crab. The game says so or uses another sound.
-- The island is not linked from the main menu; one opens it by its own address. The main menu shows six worlds and has no bedtime.
 - All seven town games in one visit load 8.5 MB (limit 7 for the town with one game: 6.5).
-- Town, rare, in hurried random runs: long waits at the road or for the bus (up to about a minute, once 94 seconds), people who touch by a few centimetres, the delivery van missing in about 1 of 12 shop games.
-- Pictures: heads cut off sideways in the car, the ambulance and the hospital room; a palm leaf before the ostrich at bedtime, sideways; a wall of sand for a moment when the submarine dives at the beach and in the desert; ragged shirt edges from very near; a faint line on the lip of the baby T. rex; the guest of "Who is lost?" partly behind the buttons, sideways.
-- Whale, octopus and turtle cannot open their mouths.
+- The main menu shows the island and six worlds and has no bedtime.
+- Town, rare, in hurried random runs: up to a minute and a half for the bus, people who touch by a few centimetres.
+- Pictures: a palm leaf before the ostrich at bedtime, sideways; a wall of sand for a moment when the submarine dives at the beach and in the desert; ragged shirt edges from very near; a faint line on the lip of the baby T. rex; the guest of "Who is lost?" partly behind the buttons, sideways.
 - Each visit to a place leaves one or two small shapes in memory, no pictures.
 - Ideas, not decided: a lost guest at the beach, a lullaby, a place where a grown-up sets the time of bedtime, rain and umbrellas, a dog on a lead, a postman.
