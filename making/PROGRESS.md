@@ -871,7 +871,7 @@ Not checked: a real iPhone.
 - To load: the land itself 6.3 MB, bedtime 0.1 MB more. As in all steps the island itself is not in this number: the very first visit also loads about 4 to 5 MB for the start picture, the program and the map (not zipped). Pictures on the map 7 before and after every visit.
 - Feeding: every parent and baby by tap and by drag, on foot and from above, both ways up. All four activities of all five on foot. Joystick: all five met. Two random walks of 6,000 moments: never in anything solid, in an animal or in the water.
 - Every thing tapped on foot, day and night: all answer. A dinosaur that walks in front is met instead.
-- Bedtime 7 rounds (above, foot, map, busy, feeding, night): all asleep. Also jungle and town after a ride from the dinosaurs, and in the middle of "Who is lost?".
+- Bedtime 8 rounds (above, foot, map, busy, feeding, night): all asleep. Also jungle and town after a ride from the dinosaurs, and in the middle of "Who is lost?".
 - All ten places opened by train, balloon or submarine, from above and on foot, both ways up, every family met on foot. Most triangles: jungle 1,071,890. The town: 60 simulated minutes on foot and with games, nothing touched, nobody alone on the road. The six worlds of the main menu open. No errors.
 
 **Not finished or not checked**
