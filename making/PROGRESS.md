@@ -32,9 +32,9 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | S3 | Beach sounds, food, activities | done |
 | S4 | Beach: train, walking, night, full check | done, check point 5 |
 | D1 | Dinosaur land and the way in | done |
-| D2 | Five dinosaurs and babies | |
-| D3 | Dinosaur sounds, food, activities | |
-| D4 | Walking, night, full check of the whole world | check point 6 |
+| D2 | Five dinosaurs and babies | done |
+| D3 | Dinosaur sounds, food, activities | done |
+| D4 | Walking, night, full check of the whole world | done, check point 6 |
 
 Limits for a place: under 1.1 million triangles, about 100 to 115 MB of picture memory, under 7 MB to load, one place in memory at a time.
 
@@ -857,3 +857,36 @@ Not checked: a real iPhone.
 - About 0.5 MB are left to load.
 - New start picture `island/cover.webp` with the gate, new button picture `pic/dino.webp` with a dinosaur. The land across the railway is rather empty.
 - Then open every place once, compare the pictures on the map, and post check point 6 with the live link. Nothing of D1, D2 and D3 is on main yet.
+
+## Step D4, walking with the dinosaurs, night, the whole world (28 December 2026, game commit 6ac0425). Check point 6
+**Done**
+- Dinosaur land can be walked. All five families, the nest, the little one from the egg, the lake, the spring, the volcano and the gates of the time tunnel answer on foot.
+- Mended on foot: a tap on the lake sent the child all round it and nothing happened; the volcano, the hot spring and the light in the gate gave no answer; a tap on a far footprint went past it; the little one could not be tapped in front of a big dinosaur. New fields for a thing: `air`, `on`, and `top` for a world (see `ISLAND.md`).
+- Bedtime: spoken good-nights for the five families (`bed-dino.json`).
+- Trees, ferns and stones across the railway, drawn only when one looks that way.
+- New start picture with the gate, new button picture with dinosaurs.
+
+**Measured** (in a computer browser of phone size, 390x844 and 844x390)
+- Dinosaur land: 783,356 triangles upright, 869,730 sideways; on foot at most 960,489; bedtime 884,850. Rides with the dinosaurs at one end: at most 1,050,366 (jungle), from the map 975,863. Limit 1,100,000.
+- To load: the land itself 6.3 MB, bedtime 0.1 MB more. As in all steps the island itself is not in this number: the very first visit also loads about 4 to 5 MB for the start picture, the program and the map (not zipped). Pictures on the map 7 before and after every visit.
+- Feeding: every parent and baby by tap and by drag, on foot and from above, both ways up. All four activities of all five on foot. Joystick: all five met. Two random walks of 6,000 moments: never in anything solid, in an animal or in the water.
+- Every thing tapped on foot, day and night: all answer. A dinosaur that walks in front is met instead.
+- Bedtime 7 rounds (above, foot, map, busy, feeding, night): all asleep. Also jungle and town after a ride from the dinosaurs, and in the middle of "Who is lost?".
+- All ten places opened by train, balloon or submarine, from above and on foot, both ways up, every family met on foot. Most triangles: jungle 1,071,890. The town: 60 simulated minutes on foot and with games, nothing touched, nobody alone on the road. The six worlds of the main menu open. No errors.
+
+**Not finished or not checked**
+- A real iPhone.
+- Nobody has listened to the dinosaur sounds, the hot spring, the geyser and the 49 lines of dinosaur land.
+- In the start picture, held upright, the town is outside the picture; the map shows it.
+
+## Open in the whole project (28 December 2026, after the last step of the queue)
+- Never tried on a real iPhone: speed, memory, sound, and how easy it is for a small child.
+- Not listened to: all voice lines and recordings since step 4. They were chosen by their pages and by numbers.
+- No free recording found: deep call of the ostrich, pelican, crab, hermit crab. The game says so or uses another sound.
+- The island is not linked from the main menu; one opens it by its own address. The main menu shows six worlds and has no bedtime.
+- All seven town games in one visit load 8.5 MB (limit 7 for the town with one game: 6.5).
+- Town, rare, in hurried random runs: long waits at the road or for the bus (up to about a minute, once 94 seconds), people who touch by a few centimetres, the delivery van missing in about 1 of 12 shop games.
+- Pictures: heads cut off sideways in the car, the ambulance and the hospital room; a palm leaf before the ostrich at bedtime, sideways; a wall of sand for a moment when the submarine dives at the beach and in the desert; ragged shirt edges from very near; a faint line on the lip of the baby T. rex; the guest of "Who is lost?" partly behind the buttons, sideways.
+- Whale, octopus and turtle cannot open their mouths.
+- Each visit to a place leaves one or two small shapes in memory, no pictures.
+- Ideas, not decided: a lost guest at the beach, a lullaby, a place where a grown-up sets the time of bedtime, rain and umbrellas, a dog on a lead, a postman.

@@ -37,7 +37,7 @@ Read this file and the parts of `ADD-A-WORLD.md` you need. You do not need to re
 - `wayFar()` in `way.js` is the gate on the map and seen from the mountain, between farm and desert. `isl.way.userData.show(on)` switches it. It must stay invisible everywhere else: the jungle has no triangle to spare. It also leaves out the few trees that would stand before it, and puts them back.
 - `SPOTS` in `dino.js` keeps five places free, `shore(x, z)` is the distance to the water, `STEPS` are the footprints (made by `foot()`, pressed into fine pieces of ground by `track()`), `leaves()` makes every fern.
 - One egg of the nest hatches (`hatch()` in `dino.js`): a tap on the nest, and after about four seconds the little one climbs out. `born` remembers it until the page is closed: whoever comes back finds the empty shell and the little one (`w.small`, in `w.extras`). Until then it is there but too small to be seen.
-- As long as nobody lives there it has no bedtime: `empty()` in `bed.js` sends the train to the farm. This ends by itself when `animals` is filled.
+- Across the railway stand trees and ferns for a child on foot who turns round (`over()` in `dino.js`), in four parts from left to right, so that they are not drawn from above.
 
 ## The town (`island/town.js`, `houses.js`, `street.js`, `kit.js`, `townfar.js`)
 - The place is called `town` and is not in `PLACES`: its number is -3 (`spotOf` in `main.js`). It is in `READY` since Step T8: on the map, at the train stops and in the bedtime.
@@ -167,6 +167,7 @@ In every place a button with a walking child (in the sea a swimming one) goes fr
 - **Bridges:** `BRIDGES` in `island/land.js` puts a wooden bridge in a place that water cuts in two (the jungle: the parrot and the snake are across the river). It clears the reeds and grass under it, and `walk.floor(x, z)` gives the height to stand at: ground, top of the water, or bridge.
 - Some scenery is put down at random, so it differs with the order in which places are visited. Check a place both straight from the map and after a ride through the others.
 - A second grown-up of another kind (`a.mum`, the lioness) opens the same activities as the animal she belongs to.
+- **Things on foot:** `far`: the thing answers from where the child stands (volcano, lake, gate). `air`: a tap beside or through it counts too, and a small one that moves is found in front of a big animal (steam, light, dragonfly). `on(x, z)`: all of this ground belongs to it (a lake). A world with deep water gives `top(x, z)`, the height of ground or water, or a tap on the water looks for the bottom behind it.
 - A tap finds a way round everything (`plan`). Reaching an animal, by tap or by joystick, opens its activities; `W.spot` picks where the child stands so that nothing is in between. Tapping a thing walks to it and then does what the thing does. Tapping the train walks to it and shows the stops.
 - Check: a long random walk must never enter a `solid` square or an animal; all five animals reachable from the start, by tap and by joystick; all four activities on foot, both ways up; the view from above and the train as before; `app.gl.info.memory.textures` back on the map still 7.
 
