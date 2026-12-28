@@ -39,7 +39,7 @@
   "fox": 449753,
   "farm": 1817454,
   "savanna": 949767,
-  "sea": 845706,
+  "sea": 1050902,
   "ice": 958015,
   "jungle": 1498769,
   "air": 658609,
@@ -127,7 +127,7 @@
  "total": {
   "farm": 8571474,
   "savanna": 7440524,
-  "sea": 6576372,
+  "sea": 6813330,
   "ice": 7087735,
   "jungle": 7317106,
   "air": 6673926,
@@ -353,6 +353,14 @@
     {
      "id": "turtle",
      "name": "Sea turtle"
+    },
+    {
+     "id": "clown",
+     "name": "Clownfish"
+    },
+    {
+     "id": "manta",
+     "name": "Manta ray"
     }
    ]
   },

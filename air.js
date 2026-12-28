@@ -269,7 +269,7 @@ const HOME = {
     young: .52, home: V(2.43, .59, 2.1), portion: .87, visit: V(3.55, 1.32, 2.56) },
   humming: { size: .74, path: t => V(1.25 + .46 * sin(.9 * t), 2.75 + .22 * sin(1.7 * t), 2.9 + .3 * sin(1.3 * t)), spot: V(1.0, 2.9, 4.7),
     young: .56, home: V(.95, 1.53, 3.5), portion: .80, visit: V(1.72, 1.75, 3.75) },
-  ladybug: { size: .66, path: t => V(-4.5 + .55 * sin(1.1 * t), 1.75 + .28 * cos(1.6 * t), 2.7 + .4 * sin(.8 * t)), spot: V(-3.2, 1.95, 4.5),
+  ladybug: { size: .66, path: t => V(-4.5 + .55 * sin(1.1 * t), 1.75 + .28 * cos(1.6 * t), 2.7 + .4 * sin(.8 * t)), spot: V(-2.0, 2.0, 4.7),
     young: .56, home: V(-3.85, .67, 3.3), portion: .72, visit: V(-3.1, 1.25, 3.75), rest: V(-2.75, .86, 3.55) },
   yaw: (id, t, n) => id === 'eagle' ? -.71 + .47 * cos(.53 * t) : id === 'bat' ? n * .86 * cos(1.08 * t) : id === 'owl' ? .25 : -.28 + .3 * sin(t * 1.3)
 };

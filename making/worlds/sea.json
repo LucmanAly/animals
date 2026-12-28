@@ -141,10 +141,159 @@
   "turtle",
   "seahorse",
   "jelly",
-  "crab",
+  "redcrab",
   "reef",
   "clown",
   "manta"
  ],
- "clips": {}
+ "clips": {},
+ "more": true,
+ "scenery": {
+  "f_plankton": 2600,
+  "anemHome": 11000
+ },
+ "pics": {
+  "dolphin": {
+   "face": {
+    "c": [
+     0,
+     0.1,
+     0.75
+    ],
+    "R": 0.55,
+    "yaw": -0.6
+   },
+   "baby": [
+    "dolphin",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_fish"
+  },
+  "whale": {
+   "face": {
+    "c": [
+     0,
+     0.25,
+     0.5
+    ],
+    "R": 1.15,
+    "yaw": -0.6
+   },
+   "baby": [
+    "whale",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_shrimp"
+  },
+  "shark": {
+   "face": {
+    "c": [
+     0,
+     0.0,
+     0.75
+    ],
+    "R": 0.55,
+    "yaw": -0.6
+   },
+   "baby": [
+    "shark",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_fish"
+  },
+  "octopus": {
+   "face": {
+    "c": [
+     0,
+     0.75,
+     0.1
+    ],
+    "R": 0.78,
+    "yaw": -0.35
+   },
+   "baby": [
+    "octopus",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_shrimp"
+  },
+  "turtle": {
+   "face": {
+    "c": [
+     0,
+     0.1,
+     0.85
+    ],
+    "R": 0.5,
+    "yaw": -0.6
+   },
+   "baby": [
+    "turtle",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_seagrass"
+  },
+  "clown": {
+   "face": {
+    "c": [
+     0,
+     0.05,
+     0.25
+    ],
+    "R": 0.72,
+    "yaw": -0.7
+   },
+   "baby": [
+    "clown",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_shrimp"
+  },
+  "manta": {
+   "face": {
+    "c": [
+     0,
+     0,
+     0.3
+    ],
+    "R": 0.95,
+    "yaw": -0.45,
+    "pitch": 0.35
+   },
+   "baby": [
+    "manta",
+    {
+     "head": 1.0,
+     "yaw": -0.7,
+     "fit": 0.91,
+     "pitch": 0.4
+    }
+   ],
+   "food": "f_plankton"
+  }
+ }
 }
