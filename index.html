@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Animal Worlds</title>
-<meta name="description" content="A 3D animal game for small children. Pick a world (farm, savanna, sea, ice, jungle or air), then tap an animal to hear its name and its sound, drag food to its mouth, meet its baby and see what makes it special. The barn, windmill, baobab, shipwreck, igloo, whale's tail, waterfall, tree frog and hot air balloon answer a tap too. Each land world has a night, with northern lights over the ice and fireflies in the jungle. Bright, realistic 3D, spoken aloud, with no scores and no reading needed.">
+<meta name="description" content="A 3D animal game for small children. Visit the animal island by train, or pick a world (farm, savanna, sea, ice, jungle or air), then tap an animal to hear its name and its sound, drag food to its mouth, meet its baby and see what makes it special. The barn, windmill, baobab, shipwreck, igloo, whale's tail, waterfall, tree frog and hot air balloon answer a tap too. Each land world has a night, with northern lights over the ice and fireflies in the jungle. Bright, realistic 3D, spoken aloud, with no scores and no reading needed.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Animals"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#46a4e8">
@@ -18,15 +18,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <canvas id="view" aria-label="A 3D world of animals. Tap an animal."></canvas>
 
 <style>
-#home{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;background:#17456b}
-#home button{position:relative;overflow:hidden;display:block;background-size:cover;background-position:center;transition:filter .2s}
-#home button:active{filter:brightness(1.12)}
+#home{position:fixed;inset:0;display:grid;grid-template-columns:1.25fr repeat(3,1fr);grid-template-rows:1fr 1fr;background:#17456b}
+#home button,#isle{position:relative;overflow:hidden;display:block;background-size:cover;background-position:center;transition:filter .2s}
+#home button:active,#isle:active{filter:brightness(1.12)}#isle{grid-row:span 2;background-image:url(pic/island.webp);color:inherit;text-decoration:none}#isle.off{filter:grayscale(.8) brightness(.8)}
 #home button[data-w=farm]{background-position:35% 50%}#home button[data-w=savanna]{background-position:62% 50%}#home button[data-w=ice]{background-position:70% 50%}#home button[data-w=jungle]{background-position:66% 50%}#home button[data-w=air]{background-position:53% 45%}
 #home b{position:absolute;left:50%;bottom:calc(var(--sb) + clamp(8px,2vh,23px));transform:translateX(-50%);padding:.12em .8em .1em;border-radius:99px;background:var(--card);font-weight:800;font-size:clamp(18px,2.5vw,36px);box-shadow:0 4px 0 #0002,0 8px 24px #0004;white-space:nowrap}
 #home h1{position:absolute;z-index:2;left:0;right:0;top:calc(var(--st) + clamp(8px,2.6vh,28px));margin:0;text-align:center;pointer-events:none;font-weight:800;font-size:clamp(30px,min(8.4vw,8vh),68px);line-height:1;color:#fff;text-shadow:0 3px 0 #1c3b57,0 0 26px #0a2a4599}
-@media(orientation:portrait){#home{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}#home b{font-size:clamp(24px,6.4vw,46px);bottom:16px}#home button:nth-of-type(n+5) b{bottom:calc(var(--sb) + 18px)}}
+@media(orientation:portrait){#home{grid-template-columns:1fr 1fr;grid-template-rows:1.12fr 1fr 1fr 1fr}#isle{grid-area:auto/span 2}#home b{font-size:clamp(24px,6.4vw,46px);bottom:14px}#home button:nth-of-type(n+5) b{bottom:calc(var(--sb) + 18px)}}
 </style>
 <main id="home"><h1>Animal Worlds</h1>
+<a id="isle" href="island/" draggable="false"><b>Island</b></a>
 <button data-w="farm" style="background-image:url(pic/farm.webp)"><b>Farm</b></button>
 <button data-w="savanna" style="background-image:url(pic/savanna.webp)"><b>Savanna</b></button>
 <button data-w="sea" style="background-image:url(pic/sea.webp)"><b>Sea</b></button>
