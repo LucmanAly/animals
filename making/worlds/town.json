@@ -2,7 +2,17 @@
  "title": "Town",
  "voice": "32k",
  "hi": "Welcome to the town! This is where people live.",
- "animals": [],
+ "animals": [
+  {
+   "id": "cat",
+   "name": "Cat",
+   "n": "This is a cat. It lives here in the town.",
+   "s": "A cat says meow! Listen.",
+   "f": "Cats love fish. Can you give the cat a fish?",
+   "b": "A baby cat is called a kitten. This cat has two kittens!",
+   "x": "Cats love to play. Look, a ball of wool!"
+  }
+ ],
  "things": {
   "home": [
    "Home",
@@ -139,8 +149,26 @@
   "t_town_green": "Green! Now we walk over together.",
   "t_town_road": "That is the road. The cars drive there. We stay on the pavement."
  },
- "models": [],
- "bake": {},
+ "models": [
+  "cat",
+  "kitten"
+ ],
+ "bake": {
+  "cat": {
+   "size": 640,
+   "tris": 13500,
+   "head": 1.16,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "kitten": {
+   "size": 448,
+   "tris": 8000,
+   "head": 1.22,
+   "cell": 0.0085,
+   "fine": 78
+  }
+ },
  "scenery": {},
  "take": {
   "tOak": [
@@ -157,11 +185,24 @@
    "farm",
    "bush",
    420
+  ],
+  "f_fish": [
+   "sea",
+   "f_fish",
+   900
   ]
  },
  "like": {},
  "clips": {
-  "amb_town": { "file": "town-street.mp3", "kb": "40k", "from": 1.5, "for": 24, "low": 380, "high": 9000, "loop": true },
+  "amb_town": {
+   "file": "town-street.mp3",
+   "kb": "40k",
+   "from": 1.5,
+   "for": 24,
+   "low": 380,
+   "high": 9000,
+   "loop": true
+  },
   "motor": {
    "file": "town-engine.mp3",
    "from": 1,
@@ -181,7 +222,34 @@
    "from": 0.5,
    "for": 0.75,
    "low": 120
+  },
+  "cat": {
+   "file": "town-cat.mp3",
+   "from": 0.05,
+   "for": 2.6,
+   "low": 200
   }
  },
- "pics": {}
+ "pics": {
+  "cat": {
+   "face": {
+    "c": [
+     0,
+     1.17,
+     0.5
+    ],
+    "R": 0.46,
+    "yaw": -0.45
+   },
+   "baby": [
+    "kitten",
+    {
+     "head": 1.12,
+     "yaw": -0.6,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_fish"
+  }
+ }
 }

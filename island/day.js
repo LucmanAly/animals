@@ -30,7 +30,7 @@ export async function live(ctx, w, mat, solids) {
   const sec = s => { const e = clock + s; return until(() => clock >= e); }, until = ok => new Promise(f => { ok() ? f() : waits.push([ok, f]); });
   const at = (n, X, Z) => { const p = PLOTS[n], c = cos(p.a), s = sin(p.a); return [p.x + X * c + Z * s, p.z - X * s + Z * c]; }, out = n => w.houses[n].userData.out;
   // ---- the ground, and everybody
-  const lanes = Object.keys(PLOTS).map(n => { const [ox, oz] = out(n); return [...at(n, ox, SILL[n] - .2), ...at(n, ox, oz - .35), .62]; }), P = new Paths(w, solids, lanes), floor = (x, z) => P.floor(x, z), who = {}, folk = [];
+  const lanes = Object.keys(PLOTS).map(n => { const [ox, oz] = out(n); return [...at(n, ox, SILL[n] - .2), ...at(n, ox, oz - .35), .62]; }), P = new Paths(w, solids, [...lanes, ...(w.keep || [])]), floor = (x, z) => P.floor(x, z), who = {}, folk = [];
   const drivers = {}; await Promise.all([...Object.entries(CAST).map(async ([n, [k, o]]) => { who[n] = await Person.make(k, o); }), ...Object.entries(DRIVERS).map(async ([n, [k, o]]) => { drivers[n] = await Person.make(k, o); })]);
   for (const n in who) { const p = who[n]; p.name = n; p.H = floor; p.m = P.walker(p); p.root.visible = false; scene.add(p.root); folk.push(p); }
   for (const p of folk) p.at = { mum: 'home1', dad: 'home1', son: 'home1', baby: 'home1', grandma: 'home2', grandpa: 'home2', girl: 'home2', boy: 'home2', doctor: 'hospital', teacher: 'school', firefighter: 'fire', shopkeeper: 'bus', nurse: 'bus' }[p.name];

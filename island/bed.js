@@ -129,7 +129,7 @@ export function bed(api, minutes = PLAY) {
     // the train goes home
     const craft = api.craft(); api.carrier(at); if (craft === 'train') { const d = api.isl().train.dir; const [W, H] = api.size(); W < H ? from.set(at.x - d * 8, 7.2, at.z - 15) : from.set(at.x - d * 7, 5.8, at.z - 11); } view = craft; await pause(2.4); const line = say('b_' + craft); if (craft === 'train') play('whistle', { vol: .28 }); await pause(1.2); if (craft === 'train') { rolling = true; pause(16).then(() => { rolling = false; }); } else api.away(); await Promise.all([line, pause(craft === 'train' ? 7.5 : 7)]);
     // in the town there are people
-    if (w.day) await (await import('./nighttown.js')).town({ w, pause, both, darker, tall: () => { const [W, H] = api.size(); return W < H; }, see: v => { view = v; }, each }); else {
+    if (w.day) await (await import('./nighttown.js')).town({ w, pause, both, darker, yawn, doze, tall: () => { const [W, H] = api.size(); return W < H; }, see: v => { view = v; }, each }); else {
     // the animals are tired
     view = 'above'; const all = Object.values(w.animals).filter(a => !a.lost), awake = a => AWAKE.includes(a.id); for (const a of all) { a.with = a.kids[0]; if (a.sea && !a.visit && !awake(a)) a.kids.forEach((k, i) => a.kidCome?.(k, i)); }
     api.all.filter(b => !AWAKE.includes(b.id) && !riding(b)).forEach((b, i) => pause(1.2 + (i * 1.37) % 4.2).then(() => { if (!b.dozing) yawn(b, bubbles); })); darker(.10, 6); await both('b_tired', 6.2); if (craft !== 'train') api.gone();

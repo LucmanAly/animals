@@ -29,7 +29,7 @@ export const WALKS = {
   air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
   sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } },
   dino: { start: [-.4, 12.6, PI + .08], soft: [], side: { stego: -.25, brachio: .3 } },
-  town: { start: [-.9, 13.6, PI + .1], soft: [] } // it brings its own map (w.grid) and somebody who helps over the road (w.foot): see foot.js
+  town: { start: [-.9, 13.6, PI + .1], soft: [], reach: { cat: 2.3 } } // it brings its own map (w.grid) and somebody who helps over the road (w.foot): see foot.js
 };
 
 // ---------- the map of squares

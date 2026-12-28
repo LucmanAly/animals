@@ -8,8 +8,8 @@ import { HOME } from './plays.js';
 const { sin, cos, abs, hypot } = Math, YAWN = 3.1;
 
 // the town rests from the first moment of bedtime: its clock stands still, so that no morning comes (day.js)
-// t: { w, tall(), see(view), pause(s), both(line, s), darker(to, s), each: what is done at every moment, f(dt) }
-export async function town({ w, tall, see, pause, both, darker, each }) {
+// t: { w, yawn(animal), doze(animal), tall(), see(view), pause(s), both(line, s), darker(to, s), each: what is done at every moment, f(dt) }
+export async function town({ w, tall, see, pause, both, darker, each, yawn: gape, doze }) {
   const { day } = w, [guide, kid] = w.plays.pair, at = (n, X, Z) => { const p = PLOTS[n], c = cos(p.a), s = sin(p.a); return [p.x + X * c + Z * s, p.z - X * s + Z * c]; }, light = day.light = {}, yawns = new Map(); let drowsy = 0, clock = 0;
   // ---- eyes and yawns, for everybody who can be seen
   each.add(dt => {
@@ -26,6 +26,8 @@ export async function town({ w, tall, see, pause, both, darker, each }) {
   const there = [guide, kid].every((p, i) => hypot(p.x - HOME[i][0], p.z - HOME[i][1]) < .4 && !p.m.goal); w.plays.quiet = true;
   if (there) { guide.face = .28; kid.face = .12; see({ x: 1.42, y: tall() ? 1.02 : 1.12, z: 14.3, d: tall() ? 4.3 : 4.5, yaw: .35, p: .05 }); } else see('above');
   darker(.10, 6); const first = both('b_people', 7.4); await pause(2.6); if (there) { yawn(guide); await pause(1.3); yawn(kid); } day.folk.forEach((p, i) => { if (p !== guide && p !== kid && p.root.visible) pause((i * 1.37) % 4).then(() => yawn(p)); }); light.shop = 1; await first;
+  // ---- the cat and its kittens, right beside them
+  const cat = w.animals.cat; if (cat) { const b = cat.beast; cat.asleep = true; see({ x: b.x, y: .46, z: b.z, d: tall() ? 4.0 : 3.6, yaw: cat.yaw ?? 0, p: .20 }); darker(.12, 5); await pause(2.4); const said = both('b_cat', 5); gape(b); await pause(1.3); cat.kids.forEach((k, i) => pause(i * .5).then(() => gape(k))); await pause(2.6); doze(b); await pause(1.0); cat.kids.forEach((k, i) => pause(i * .4).then(() => doze(k))); await said; await pause(1.2); }
   // ---- the shop closes
   front('shop', 3.0, 13, 17); darker(.13, 6); await pause(2.8); const shut = both('b_shop', 4.6); await pause(1.7); light.shop = 0; day.tone('button', { root: w.houses.shop }, .3); await shut;
   // ---- two houses never sleep
