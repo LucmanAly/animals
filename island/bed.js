@@ -7,7 +7,7 @@ import { getJSON, keep, play, say, hush, snd, ambience, clamp, lerp, ease, turn 
 const { sin, cos, PI, min, max, abs, hypot, atan2, asin, exp } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = i => document.getElementById(i), LR = [['L', 1], ['R', -1]];
 
 // ---------- a yawn, and how each animal sleeps
-// wide: how far the mouth opens. The whale, the octopus and the turtle have no jaw: they stretch, shut their eyes and let bubbles go
+// wide: how far the mouth opens. Who has no jaw stretches, shuts the eyes and lets bubbles go
 const WIDE = { hippo: 1.5, shark: 2.6, dolphin: 1.6, sloth: .8 }, YAWN = 3.1;
 export function yawn(b, fizz) {
   const wide = WIDE[b.id] ?? 1, mute = !b.b.jaw, air = b.sea, base = { neck: b.p.neck, nod: b.p.nod }; let blew = false;

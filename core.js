@@ -162,6 +162,7 @@ function iris([a, b, c], size, bar, slit) {
 }
 const eyeGeo = new T.SphereGeometry(1, 28, 20); { const p = eyeGeo.attributes.position, uv = eyeGeo.attributes.uv; for (let i = 0; i < p.count; i++) { const f = p.getZ(i) > -.1; uv.setXY(i, f ? .5 + p.getX(i) * .5 : .01, f ? .5 + p.getY(i) * .5 : .01); } }
 const lidGeo = new T.SphereGeometry(1.06, 28, 14, 0, PI * 2, 0, PI / 2), dotGeo = new T.SphereGeometry(1, 12, 8), wet = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), eyeMat = {};
+const tongueGeo = new T.SphereGeometry(1, 20, 12), tongueMat = new T.MeshStandardMaterial({ color: '#e0707c', roughness: .45 });
 function eye(id) { const L = EYES[id], M = eyeMat[id] ||= [new T.MeshStandardMaterial({ map: iris(L.iris, L.size, L.bar, L.slit), roughness: .08, envMapIntensity: 1.4 }), plain(L.lid, { side: T.DoubleSide, roughness: .7 })], o = new T.Group(), ball = new T.Mesh(eyeGeo, M[0]), lid = new T.Mesh(lidGeo, M[1]), dot = (s, x, y) => { const d = new T.Mesh(dotGeo, wet); d.scale.set(s, s * 1.12, .03); d.position.set(x, y, sqrt(1 - x * x - y * y)); d.lookAt(d.position.x * 3, d.position.y * 3, d.position.z * 3); return d; }; o.add(ball, dot(.17, -.26, .34), dot(.075, .25, -.27), lid); o.scale.setScalar(L.r); o.userData = { ball, lid }; return o; }
 
 export const eyeParts = { iris, ball: eyeGeo, lid: lidGeo, dot: dotGeo, wet }; // the people of the town have the same eyes
@@ -194,13 +195,15 @@ export class Beast {
     scene.traverse(n => { n.frustumCulled = false; if (n.isSkinnedMesh) { n.material = b.mat; n.castShadow = n.receiveShadow = true; b.mesh = n; } if (n.isBone) { b.b[n.name] = n; n.userData.y = n.position.y; n.userData.p = n.position.clone(); } });
     const L = EYES[id]; b.eyes = []; scene.updateMatrixWorld(true); for (const s of [1, -1]) { const e = eye(id), w = new T.Vector3(), bn = b.b[L.bone || 'head']; bn.getWorldPosition(w); e.position.set(L.at[0] * s - w.x, L.at[1] - w.y, L.at[2] - w.z); e.rotation.y = (L.turn || 0) * s; e.traverse(m => { m.frustumCulled = false; }); bn.add(e); b.eyes.push(e.userData); }
     if (o.head && b.b.head) b.b.head.scale.setScalar(o.head); if (b.sea) { b.mid = MID[id] || 0; scene.position.y = -b.mid; }
+    // the tongue of the animals whose mouth was made afterwards (making/src/seamouth.mjs): it hangs on the jaw
+    const tg = b.b.jaw?.userData.tongue; if (tg) { const m = new T.Mesh(tongueGeo, tongueMat); m.position.set(0, tg[0], tg[1]); m.scale.set(tg[2], tg[3], tg[4]); m.rotation.x = tg[5]; m.frustumCulled = false; b.b.jaw.add(m); }
     b.root.scale.setScalar(b.scale); b.k = LAND[id]; b.x = b.z = b.y = 0; b.yaw = 0; b.tilt = 0; b.speed = 0; b.want = 0; b.phase = random() * 6; b.seed = random() * 50; b.p = { graze: 0, jaw: 0, look: 0, nod: 0, neck: 0, sit: 0, sink: 0, tr1: 0, tr2: 0, tr3: 0 }; b.q = { ...b.p }; b.gz = { x: 0, y: 0, tx: 0, ty: 0, t: 0, bl: 2, shut: 0, sleep: 0 }; b.mode = 'stand'; b.timer = 1 + random() * 3; b.act = null; b.H = () => 0; b.lift = 0; b.pos = new T.Vector3(); return b; }
   place(x, z, yaw, home = 2.2) { this.x = this.hx = x; this.z = this.hz = z; this.yaw = this.hyaw = yaw; this.home = home; }
   // walk or run to a spot; answers when there
   go(x, z, sp = 1) { this.stopGo?.(); return new Promise(f => { this.to = { x, z, sp, f }; this.stopGo = () => { this.to = null; f(); this.stopGo = null; }; }); }
   do(name, d, fn) { return new Promise(f => { this.act?.f(); this.act = { name, d, fn, s: 0, f }; }); }
   // between the lips (animals sculpted with mouth.h know where that is), or the jaw
-  mouth(v) { const j = this.b.jaw, l = j?.userData.lip; if (l) { this.b.head.updateWorldMatrix(true, false); return this.b.head.localToWorld(v.set(...l)); } return (j || this.b.head || this.b.body).getWorldPosition(v); }
+  mouth(v) { const j = this.b.jaw, l = j?.userData.lip; if (l) { const on = this.b.head || this.b.body; on.updateWorldMatrix(true, false); return on.localToWorld(v.set(...l)); } return (j || this.b.head || this.b.body).getWorldPosition(v); }
   cheer() { return this.do('cheer', 1.1, (b, s) => { b.lift += abs(sin(s * 8.6)) * .16 * (1 - ease(.8, 1.1, s)); }); }
   update(dt, t) {
     const b = this, K = b.k || {}, B = b.b, Q = b.q, P = b.p, g = b.gz; dt = min(dt, .05); b.lift = 0; b.pitch = 0; b.roll = 0; b.spin = 0;
@@ -271,7 +274,7 @@ export class Beast {
     // the claws bring crumbs from the sand to the mouth, one after the other; an open mouth is not hidden behind them
     for (const [n, g] of LR) { const c = sin(t * 1.5 + b.seed + (g > 0 ? 0 : PI)), dn = gz * max(0, c), up = gz * max(0, -c), o = max(0, sin(t * 1.1 + b.seed * 2 + g)) ** 6 * .35 + dn * .45 * (.5 + .5 * sin(t * 6)) + (b.snap || 0) * (.5 + .5 * sin(t * 13 + g)); B['arm' + n].rotation.set(dn * .50 - up * .28 * (K.up ?? 1) + br * .02 + Q.jaw * .16, g * (dn * .10 - up * .30 + h * .04 + Q.jaw * .55), 0); B['claw' + n].rotation.set(dn * .25 - up * .35 * (K.up ?? 1), -g * up * .35, 0); _b.set(K.grip[0], K.grip[1] * g, K.grip[2] * g).normalize(); B['fing' + n].quaternion.setFromAxisAngle(_b, o); B['feel' + n].rotation.set(sin(t * 2.3 + g + b.seed) * .10, 0, g * .10 * sin(t * 1.7 + b.seed)); }
   }
-  swim(dt, t, B) { const b = this, o = { y: 0, ry: 0 }, w = clamp(max(b.speed, b.flow || 0) / 1.4); const a = b.act; SWIM[b.id](B, t + b.seed, a?.name === 'cheer' ? a.s : a?.wave ? a.s : -1, o, w); if (B.jaw) B.jaw.rotation.x += b.q.jaw * .22; b.lift += o.y * b.scale; b.spin += o.ry; }
+  swim(dt, t, B) { const b = this, o = { y: 0, ry: 0 }, w = clamp(max(b.speed, b.flow || 0) / 1.4); const a = b.act; if (B.jaw) B.jaw.rotation.x = 0; SWIM[b.id](B, t + b.seed, a?.name === 'cheer' ? a.s : a?.wave ? a.s : -1, o, w); if (B.jaw) B.jaw.rotation.x += b.q.jaw * .22; b.lift += o.y * b.scale; b.spin += o.ry; }
 }
 
 // ---------- little bursts: hearts, stars, drops, bubbles, bits of anything
