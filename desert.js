@@ -1,13 +1,13 @@
 // The desert: sand dunes to walk over, an oasis with date palms, a rock arch, a woven tent, a well, and thousands of stars at night.
-// Five families live here: camel, fennec, meerkat (sculpted standing up, runs on four legs), ostrich (the father) and tortoise.
+// Seven families live here: camel, fennec, meerkat (sculpted standing up, runs on four legs), ostrich (the father), tortoise, hedgehog and chameleon.
 import * as T from 'three';
 import { U, paint, ground, grass, many, pond, seed, r, rr, clamp, lerp, ease, wait, play, turn, pulse } from './core.js';
 import { outdoors, stand, fetcher } from './land.js';
-const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, cbrt, exp } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
+const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, cbrt, exp, floor } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
 const POOL = [4.8, -.9, 3.9], ARCH = [-12.2, -11.2], TENT = [-10.6, -1.4, .62], FIRE = [-6.2, 3.0], WELL = [12.4, 4.4];
 // free places: [x, z, how much room]. The camel by the water, the fox at the foot of the dune, the meerkats and the tortoise in front, the ostrich on the open sand
-export const SPOTS = { camel: [-.9, .4, 2.6], fennec: [-3.2, -4.2, 1.8], meerkat: [-4.4, 8.0, 2.2], ostrich: [13.2, -4.6, 3], tortoise: [4.6, 7.4, 2] };
+export const SPOTS = { camel: [-.9, .4, 2.6], fennec: [-3.2, -4.2, 1.8], meerkat: [-4.4, 8.0, 2.2], ostrich: [13.2, -4.6, 3], tortoise: [4.6, 7.4, 2], hedgehog: [.6, 9.0, 1.7], chameleon: [10.6, 7.2, 1.5] };
 const BURROW = [-5.5, 6.3]; // behind the meerkats, a little to the side
 
 // ---------- the shape of the sand
@@ -148,6 +148,8 @@ export async function build(ctx) {
   A.meerkat = await mk('meerkat', { ...at('meerkat'), yaw: .5, size: .80, home: 1.3, baby: 'mpup', bs: .45, bh: 1.10 });
   A.ostrich = await mk('ostrich', { ...at('ostrich'), yaw: -.6, size: 1.04, home: 2.2, baby: 'ochick', bs: .54 });
   A.tortoise = await mk('tortoise', { ...at('tortoise'), yaw: -.5, size: .80, home: 1.0, baby: 'hatchling', bs: .36, bh: 1.22 });
+  A.hedgehog = await mk('hedgehog', { ...at('hedgehog'), yaw: .45, size: .78, home: 1.0, baby: 'hoglet', bs: .42, bh: 1.10, ka: -1.7 });
+  A.chameleon = await mk('chameleon', { ...at('chameleon'), yaw: -.75, size: .86, home: .8, baby: 'chamkid', bs: .46, bh: 1.12, ka: 1.5 });
   for (const [dx, dz, s, y] of [[-1.7, -.9, .74, -.5], [1.5, -1.3, .72, .9]]) { const p = await mk('meerkat', { x: SPOTS.meerkat[0] + dx, z: SPOTS.meerkat[1] + dz, yaw: y, size: s, home: .8 }); w.extras.push(p.beast); }
   // a meerkat stands on its back legs to look about, and goes down on four to run
   const upright = b => { let q = 0, last = 0; b.pose = (B, t) => { const dt = min(.05, max(0, t - last)); last = t; q += ((b.speed > .06 ? 1 : 0) - q) * (1 - exp(-dt * 7)); if (q < .01) return; B.body.rotation.x += 1.18 * q; B.spare.rotation.x += .42 * q; B.neck.rotation.x -= .75 * q; B.head.rotation.x -= .80 * q; B.tail.rotation.x -= .30 * q; b.lift += .02 * q * b.scale; for (const n of 'LR') { B['b1' + n].rotation.x -= 1.18 * q; B['f1' + n].rotation.x -= 1.42 * q; B['f2' + n].rotation.x += .75 * q; } }; };
@@ -156,7 +158,7 @@ export async function build(ctx) {
 
   // ---- food. Beetles crunch, dates are soft
   const food = fetcher(ctx, w), eat = (k, n, s, crumbs, munch) => Object.assign(A[k], { food: food(n, s), crumbs, munch });
-  eat('camel', 'f_thorn', 1.05, ['#8fc455', '#5c9640', '#fff6e2'], .9); eat('fennec', 'f_dates', .78, ['#b4601e', '#f0a03a'], .75); eat('meerkat', 'f_beetle', .74, ['#358777', '#37233b'], 1.35); eat('ostrich', 'f_seedgrass', .95, ['#e8c45a', '#a9b84e'], 1.1); eat('tortoise', 'f_bloomleaf', .80, ['#a6dc62', '#ffcf26'], .8);
+  eat('camel', 'f_thorn', 1.05, ['#8fc455', '#5c9640', '#fff6e2'], .9); eat('fennec', 'f_dates', .78, ['#b4601e', '#f0a03a'], .75); eat('meerkat', 'f_beetle', .74, ['#358777', '#37233b'], 1.35); eat('hedgehog', 'f_beetle', .62, ['#358777', '#37233b'], 1.3); eat('chameleon', 'f_hopper', .85, ['#7fbf3a', '#c4e46a'], .8); eat('ostrich', 'f_seedgrass', .95, ['#e8c45a', '#a9b84e'], 1.1); eat('tortoise', 'f_bloomleaf', .80, ['#a6dc62', '#ffcf26'], .8);
   A.camel.wide = 1.12; A.fennec.wide = 1.42; A.meerkat.wide = 1.75; A.ostrich.wide = 1.3; A.tortoise.wide = 1.05; A.tortoise.pitch = .2;
 
   // ---- what makes each one special
@@ -200,6 +202,28 @@ export async function build(ctx) {
   const tuck = b => follow(b, 'tuck', 5, (B, q) => { const P = n => B[n].userData.p; B.neck.position.z = P('neck').z - .40 * q; B.head.position.z = P('head').z - .10 * q; B.head.position.y = P('head').y - .03 * q; b.lift -= .24 * b.scale * q; for (const n of ['f1L', 'f1R', 'b1L', 'b1R']) { const p = P(n); B[n].scale.setScalar(1 - .38 * q); B[n].position.set(p.x * (1 - .28 * q), p.y + .06 * q, p.z * (1 - .20 * q)); } });
   for (const b of [A.tortoise.beast, ...A.tortoise.kids]) tuck(b);
   A.tortoise.special = async b => { const k = A.tortoise.kids[0]; await wait(300); play('pop0', { vol: .7 }); b.tuck = 1; await wait(500); k.tuck = 1; await wait(1700); b.tuck = .45; play('tick', { vol: .5 }); await wait(700); b.tuck = 1; await wait(900); b.tuck = 0; play('pop1', { vol: .6 }); await wait(500); k.tuck = 0; b.p.jaw = .5; bits.burst('star', 7, b.pos.clone().add(V(0, 1.1, 0)), { col: ['#ffe27a', '#ffffff'], size: .14, v: 1.2, s: .9, g: -1 }); await wait(600); b.p.jaw = 0; await wait(300); };
+
+  // the hedgehog rolls up into a ball, rolls to and fro, and looks out again. The little one does the same
+  const balls = [A.hedgehog.beast, A.hedgehog.kids[0]].map(b => { const g = new T.Group(), m = new T.Mesh(geo.hogball, mat); m.position.y = -.44; m.castShadow = m.receiveShadow = true; g.add(m); g.visible = false; scene.add(g); return { b, g }; });
+  const curl = ({ b, g }, late, D) => b.do('curl', D + late, (q, s, B) => {
+    s = max(0, s - late); const T1 = D - .9, a = ease(.25, .62, s) * (1 - ease(T1, T1 + .4, s)), pre = ease(0, .35, s) * (1 - ease(T1 + .3, D, s)), roll = s > 1.1 && s < T1 - .5 ? sin((s - 1.1) / (T1 - 1.6) * PI * 2) : 0, S = b.scale, R = .44 * S;
+    B.neck.rotation.x += .55 * pre; B.head.rotation.x += .50 * pre; q.lift -= .05 * S * pre; q.show = min(q.show, 1 - a * .97); if (a > .5) q.show = 1 - a * .97; g.visible = a > .02; const dx = roll * .85 * S, y = b.yaw + PI / 2, x = b.x + sin(y) * dx, z = b.z + cos(y) * dx, shy = s > T1 - .45 ? sin(s * 26) * .05 * (1 - ease(T1, T1 + .3, s)) : 0;
+    g.position.set(x, (w.H || H)(x, z) + R * a, z); g.rotation.set(0, b.yaw, 0); g.rotateZ(-dx / R + shy); g.scale.setScalar(max(.001, S * lerp(.55, 1.05, a) * min(1, a * 3)));
+  }).then(() => { g.visible = false; });
+  A.hedgehog.special = async b => { const k = A.hedgehog.kids[0]; k.stopGo?.(); k.held = true; b.fixed = k.fixed = true; play('swish2', { vol: .5 }); wait(420).then(() => play('pop0', { vol: .6 })); wait(1500).then(() => play('swish0', { vol: .4, rate: .7 })); await Promise.all([curl(balls[0], 0, 5.6), curl(balls[1], .45, 4.7)]); play('pop1', { vol: .6 }); b.fixed = k.fixed = k.held = false; b.cheer(); await wait(600); };
+  // the chameleon changes its colour, slowly from one to the next, and catches a grasshopper with its long tongue
+  const TINT = [[1, 1, 1], [2.5, .62, .42], [1.15, .62, 3.2], [2.6, 1.25, .30], [1, 1, 1]].map(c => new T.Color(...c)), tongue = new T.Group(), prey = new T.Mesh(geo.f_hopper, mat);
+  { const m = new T.MeshStandardMaterial({ color: '#f08a96', roughness: .35 }), a = new T.Mesh(new T.CylinderGeometry(.020, .026, 1, 10).rotateX(PI / 2).translate(0, 0, .5), m), z = new T.Mesh(new T.SphereGeometry(.052, 14, 10), m); tongue.add(a, z); tongue.visible = false; tongue.userData = { a, z }; prey.scale.setScalar(.62); prey.castShadow = true; prey.visible = false; scene.add(prey); }
+  A.chameleon.special = async b => {
+    const k = A.chameleon.kids[0], l = b.b.jaw.userData.lip || [0, -.03, .4], at = V(), p = V(), o = V(); k.stopGo?.(); k.held = true; b.fixed = true; b.b.head.add(tongue); tongue.position.set(l[0], l[1], l[2] - .10); let n = 0;
+    await b.do('colours', 6.4, (q, s) => { const u = min(3.999, s / 1.6), i = floor(u), e = ease(.05, .75, u - i); b.mat.color.copy(TINT[i]).lerp(TINT[i + 1], e); const v = min(3.999, max(0, s - .3) / 1.6), j = floor(v); k.mat.color.copy(TINT[j]).lerp(TINT[j + 1], ease(.05, .75, v - j)); if (i >= n && i < 4) { n = i + 1; play('star1', { vol: .4, rate: .8 + .12 * i }); } });
+    b.mat.color.set(1, 1, 1); k.mat.color.set(1, 1, 1); const dx = sin(b.yaw), dz = cos(b.yaw), D = 1.95 * b.scale; at.set(b.x + dx * D, 0, b.z + dz * D); const y0 = (w.H || H)(at.x, at.z); prey.rotation.y = b.yaw + 1.9; let got = 0;
+    await b.do('hop', 1.3, (q, s) => { prey.visible = true; const u = min(1, s / .55); prey.position.set(at.x + dz * .9 * (1 - u), y0 + .02 + .75 * sin(u * PI) * (1 - .2 * u), at.z - dx * .9 * (1 - u)); if (s < .05) play('tick', { vol: .5, rate: 1.6 }); });
+    b.p.nod = .10; b.p.jaw = .45; await wait(450); play('swish3', { vol: .6 });
+    await b.do('tongue', .62, (q, s, B) => { b.b.head.updateWorldMatrix(true, false); o.copy(prey.position); if (!got) o.y += .16 * .62; const e = s < .16 ? s / .16 : 1 - ease(.24, .60, s), loc = b.b.head.worldToLocal(p.copy(got ? at : o)).sub(tongue.position); if (!got) at.copy(o); const len = loc.length() * e; tongue.visible = true; tongue.quaternion.setFromUnitVectors(o.set(0, 0, 1), loc.normalize()); tongue.userData.a.scale.set(1, 1, max(.001, len)); tongue.userData.z.position.z = len; if (s > .17 && !got) { got = 1; play('pop0', { vol: .7 }); } if (got) { tongue.userData.z.getWorldPosition(prey.position); prey.position.y -= .10; prey.scale.setScalar(.62 * lerp(.45, 1, e)); } });
+    tongue.visible = prey.visible = false; prey.scale.setScalar(.62); b.b.head.remove(tongue); b.p.nod = 0; b.p.jaw = 0; for (let i = 0; i < 3; i++) { play('crunch', { vol: .45 }); b.p.jaw = .5; await wait(170); b.p.jaw = 0; await wait(210); }
+    b.fixed = false; k.held = false; b.cheer(); await wait(600); return () => { tongue.visible = prey.visible = false; b.mat.color.set(1, 1, 1); k.mat.color.set(1, 1, 1); };
+  };
 
   const necks = [A.camel, A.ostrich].flatMap(a => [a.beast, ...a.kids]), base = tent.scale.clone(), rs = roses.map(o => o.scale.x); let spark = 0, stepNo = STEPS;
   w.tick = (dt, t) => {

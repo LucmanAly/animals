@@ -148,11 +148,11 @@ elif cmd in('pics','faces','shot','cover','test','mouths'):
         elif cmd=='pics':
             s=spec(w);open('../_thumb.html','w').write(open('src/_thumb.html').read())
             try:
-                g=page(600,600,'_thumb.html',"document.title=='ready'");sv=lambda n,d:open(f'../pic/{n}.webp','wb').write(base64.b64decode(d.split(',')[1]));o=Image.new('RGB',(150*len(s['animals']),450),'#fffdf7')
-                for x,q in enumerate(s['animals']):
+                g=page(600,600,'_thumb.html',"document.title=='ready'");sv=lambda n,d:open(f'../pic/{n}.webp','wb').write(base64.b64decode(d.split(',')[1]));L=[q for q in s['animals'] if len(a)<3 or q['id'] in a[2].split(',')];o=Image.new('RGB',(150*len(L),450),'#fffdf7')
+                for x,q in enumerate(L):
                     i=q['id'];c=s['pics'][i];sv('a-'+i,g.evaluate("([i,o])=>thumb(i,o)",[i,c['face']]));sv('b-'+i,g.evaluate("([i,o])=>thumb(i,o)",c['baby']));sv('f-'+i,g.evaluate("([w,n])=>foodpic(w,n)",[w,c['food']]))
                     for y,k in enumerate('abf'):m=Image.open(f'../pic/{k}-{i}.webp').convert('RGBA').resize((150,150));o.paste(m,(x*150,y*150),m)
-                o.save('out/pics.png');print('out/pics.png: rows are face, baby, food','errors',err)
+                o.save(f'out/pics-{w}.png');print(f'out/pics-{w}.png: rows are face, baby, food','errors',err)
             finally:os.remove('../_thumb.html')
         else:
             g=game(560,560);ids=a[2].split(',') if len(a)>2 else g.evaluate("()=>Object.keys(app.world.animals)");I=[]

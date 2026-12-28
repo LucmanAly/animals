@@ -51,7 +51,7 @@
   "owl": 270136,
   "eagle": 346823,
   "larva": 95762,
-  "desert": 863332,
+  "desert": 1238325,
   "tortoise": 573661,
   "camelcalf": 245742,
   "mpup": 254749,
@@ -67,7 +67,7 @@
   "guest-tiger": 291218,
   "guest-sheep": 261294,
   "town": 34087,
-  "beach": 1185533,
+  "beach": 1559093,
   "sealion": 355856,
   "pelican": 463216,
   "flamingo": 402241,
@@ -103,7 +103,20 @@
   "gorilla": 399653,
   "puffin": 332711,
   "puffling": 188729,
-  "reindeer": 439234
+  "reindeer": 439234,
+  "para": 685966,
+  "chameleon": 695415,
+  "hedgehog": 683550,
+  "chamkid": 280560,
+  "parakid": 265912,
+  "gullchick": 193342,
+  "otterpup": 194449,
+  "pterakid": 189221,
+  "hoglet": 284463,
+  "gull": 350693,
+  "pteraf": 322455,
+  "ptera": 424379,
+  "otter": 416399
  },
  "total": {
   "farm": 8571474,
@@ -112,10 +125,10 @@
   "ice": 7087735,
   "jungle": 7317106,
   "air": 4700878,
-  "desert": 6032563,
+  "desert": 8435945,
   "town": 1800369,
-  "beach": 5914520,
-  "dino": 6638549
+  "beach": 7523787,
+  "dino": 8612631
  },
  "labels": {
   "berg": "Iceberg",
@@ -450,6 +463,14 @@
     {
      "id": "tortoise",
      "name": "Tortoise"
+    },
+    {
+     "id": "hedgehog",
+     "name": "Hedgehog"
+    },
+    {
+     "id": "chameleon",
+     "name": "Chameleon"
     }
    ]
   },
@@ -479,6 +500,14 @@
     {
      "id": "hermit",
      "name": "Hermit crab"
+    },
+    {
+     "id": "gull",
+     "name": "Seagull"
+    },
+    {
+     "id": "otter",
+     "name": "Sea otter"
     }
    ]
   },
@@ -504,6 +533,14 @@
     {
      "id": "ankylo",
      "name": "Ankylosaurus"
+    },
+    {
+     "id": "para",
+     "name": "Parasaurolophus"
+    },
+    {
+     "id": "ptera",
+     "name": "Pteranodon"
     }
    ]
   }

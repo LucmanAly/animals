@@ -100,6 +100,7 @@ Triceratops <a href="https://freesound.org/people/TheKingOfGeeks360/sounds/86785
 <style>
 #top{position:fixed;left:calc(var(--sl) + 14px);right:calc(var(--sr) + 14px);top:calc(var(--st) + 12px);display:flex;gap:10px;align-items:start;pointer-events:none}#top>*{pointer-events:auto}#top i{flex:1;pointer-events:none}
 #name{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translateX(-50%);padding:0 .7em;line-height:58px;border-radius:99px;background:var(--card);font-weight:800;font-size:clamp(26px,6vw,38px);box-shadow:0 3px 0 #0002,0 6px 18px #0003;white-space:nowrap;max-width:calc(100vw - 164px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#name.long{font-size:clamp(20px,4.9vw,34px)}
 #row,#acts{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 14px);display:flex;justify-content:center;gap:clamp(8px,2.4vw,20px);padding:0 calc(var(--sr) + 10px) 0 calc(var(--sl) + 10px);pointer-events:none}
 #row button,#acts button{pointer-events:auto;position:relative;flex:0 1 auto;width:clamp(58px,17vw,92px);aspect-ratio:1;border-radius:50%;background:var(--card) center/cover no-repeat;box-shadow:0 4px 0 #0002,0 7px 20px #0003;transition:transform .15s}#acts button{width:clamp(68px,20vw,104px)}
 #row button:active,#acts button:active{transform:scale(.92)}#row button.done,#acts button.done{box-shadow:0 0 0 6px var(--sun),0 7px 20px #0003}#acts button.on{transform:translateY(-8px) scale(1.06)}

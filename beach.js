@@ -1,5 +1,5 @@
 // The beach: a bay with waves that roll up the sand and back, a rock pool, a sandcastle, a sailing boat at a jetty, coconut palms and a lighthouse.
-// Five families live here: sea lion, flamingo (a small flock, in the shallow water), pelican, crab and hermit crab, each on its place in SPOTS.
+// Seven families live here: sea lion, flamingo (a small flock, in the shallow water), pelican, crab, hermit crab, gull and sea otter (afloat, the pup on its belly), each on its place in SPOTS.
 import * as T from 'three';
 import { U, paint, ground, many, pond, seed, r, rr, clamp, lerp, ease, wait, play } from './core.js';
 import { outdoors, stand, fetcher } from './land.js';
@@ -7,7 +7,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, exp, floor } = Math, V 
 
 const BAY = [-1.5, -12.2, 15.4, 8.8], LEVEL = -.34, LIGHT = [11.6, -9.4], JETTY = [-8.4, -2.7, .10], CASTLE = [-7.7, 4.4], POOL = [9.0, 2.4], SHADE = [12.0, 8.0], BOAT = [-5.6, -9.2];
 // the places of the animals: [x, z, how much room]. Two near the edge of the water and one in it, two on the sand in front
-export const SPOTS = { sealion: [5.0, -2.2, 2.6], flamingo: [-3.4, -4.6, 2.4], pelican: [-11.9, -1.2, 2.2], crab: [-2.4, 3.6, 2.0], hermit: [4.0, 7.4, 2.0] };
+export const SPOTS = { sealion: [5.0, -2.2, 2.6], flamingo: [-3.4, -4.6, 2.4], pelican: [-11.9, -1.2, 2.2], crab: [-2.4, 3.6, 2.0], hermit: [4.0, 7.4, 2.0], gull: [-1.6, 8.8, 1.8], otter: [.9, -7.7, 1.6] };
 
 // ---------- the shape of the land
 const smax = (a, b, k) => { const h = clamp(.5 + .5 * (a - b) / k); return lerp(b, a, h) + k * h * (1 - h); };
@@ -165,6 +165,10 @@ export async function build(ctx) {
   A.pelican = await mk('pelican', { ...at('pelican'), yaw: .7, size: .98, home: 1.2, baby: 'pechick', bs: .58, bh: 1.08 });
   A.redcrab = await mk('redcrab', { ...at('crab'), yaw: .3, size: .74, home: 1.5, baby: 'ycrab', bs: .40, bh: 1.10, ka: -1.6 });
   A.hermit = await mk('hermit', { ...at('hermit'), yaw: -.4, size: .74, home: 1.1, baby: 'yhermit', bs: .42, bh: 1.10 });
+  A.gull = await mk('gull', { ...at('gull'), yaw: .5, size: .74, home: 1.2, baby: 'gullchick', bs: .46, ka: -1.6 });
+  A.otter = await mk('otter', { ...at('otter'), yaw: .45, size: 1.02, home: .7, baby: 'otterpup', bs: .44, bh: 1.12 });
+  { const O = A.otter.beast, k = A.otter.kids[0]; O.H = k.H = () => LEVEL + .03; O.free = (x, z) => shore(x, z) < -2.4; k.ride = { m: O, at: V(.02, .25, .46), turn: new T.Quaternion().setFromEuler(new T.Euler(.04, .28, .05)) }; k.home = 0; k.fixed = k.still = true; k.mama = null; k.k = { ...k.k, sp: 1 }; // the pup lies on its mother's belly
+    A.otter.kidCome = async q => { await O.go(O.x + .6, O.z + .5, 1.4); O.face = ctx.camYaw() + .5 * ctx.sideOf(O); await q.do('bounce', 1.1, (b, s) => { b.lift += abs(sin(s * 8.6)) * .07; }); }; }
   for (const [dx, dz, s, y] of [[-2.5, -1.3, .92, .9], [1.7, -2.0, .95, -.5]]) { const p = await mk('flamingo', { x: SPOTS.flamingo[0] + dx, z: SPOTS.flamingo[1] + dz, yaw: y, size: s, home: .7 }); w.extras.push(p.beast); }
   for (const b of [A.flamingo.beast, ...w.extras]) roam(b, -4.0, -.5); for (const b of A.flamingo.kids) roam(b, -1.15, 1.6); for (const b of [A.sealion.beast, ...A.sealion.kids]) roam(b, .25, 4.4); for (const k of ['pelican', 'redcrab', 'hermit']) for (const b of [A[k].beast, ...A[k].kids]) roam(b, .9, 99, .1);
   for (const k of A.flamingo.kids) k.H = (x, z) => max(H(x, z), LEVEL - .20); // the chick floats where it cannot stand: flamingo chicks swim well
@@ -174,7 +178,7 @@ export async function build(ctx) {
 
   // ---------- food
   const food = fetcher(ctx, w), eat = (k, n, s, crumbs, munch, wide) => Object.assign(A[k], { food: food(n, s), crumbs, munch, wide });
-  eat('sealion', 'f_fish', .95, ['#bfe4ff', '#7fb0de'], .8, 1.45); eat('flamingo', 'f_shrimp', .80, ['#ff9a7a', '#ffc4a8'], 1.2, 1.12); eat('pelican', 'f_fish', .85, ['#bfe4ff', '#7fb0de'], .8, 1.0); eat('redcrab', 'f_seagrass', .62, ['#8fe07a', '#1f8f56'], 1.3, 1.3); eat('hermit', 'f_papaya', .70, ['#ff9a4a', '#ffd27a'], 1.3, 1.5);
+  eat('sealion', 'f_fish', .95, ['#bfe4ff', '#7fb0de'], .8, 1.45); eat('flamingo', 'f_shrimp', .80, ['#ff9a7a', '#ffc4a8'], 1.2, 1.12); eat('pelican', 'f_fish', .85, ['#bfe4ff', '#7fb0de'], .8, 1.0); eat('redcrab', 'f_seagrass', .62, ['#8fe07a', '#1f8f56'], 1.3, 1.3); eat('gull', 'f_fish', .62, ['#bfe4ff', '#7fb0de'], .9, 1.75); eat('otter', 'f_clam', .62, ['#fff3e0', '#e8b8a0'], 1.0, 1.04); eat('hermit', 'f_papaya', .70, ['#ff9a4a', '#ffd27a'], 1.3, 1.5);
   // there is no free recording of these three, and the game says so: they stay quiet and one hears the sea
   for (const k of ['pelican', 'redcrab', 'hermit']) Object.assign(A[k], { cry: false, loud: 0, onCry: b => { play('wave', { vol: .8 }); if (k !== 'pelican') { b.snap = 1; wait(2600).then(() => { b.snap = 0; }); } } });
   // small crabs hatch in the sea and are not raised by their mother, so nobody says that they run to her
@@ -225,6 +229,29 @@ export async function build(ctx) {
     const old = b.shell, P0 = V(b.x, 0, b.z); await b.do('back', .5, (q, t) => { const u = ease(0, .5, t); q.x = lerp(P0.x, to[0], u); q.z = lerp(P0.z, to[1], u); q.yaw = LA; }); b.x = to[0]; b.z = to[1]; b.yaw = LA; b.b.house.remove(old); lay(old, 1 - lot); play('pop1', { vol: .6 });
     await b.do('bare', 2.3, (q, t) => { const a = ease(0, .5, t), m = ease(.5, 1.6, t), e = ease(1.7, 2.25, t), out = 1.0 * (a - e); q.x = lerp(to[0], at[0], m) + fw[0] * out; q.z = lerp(to[1], at[1], m) + fw[1] * out; q.speed = .5 * sin(PI * t / 2.3); q.lift += .05 * abs(sin(t * 12)) * s; q.yaw = LA; });
     const nw = spare; spare = old; scene.remove(nw); nw.position.set(0, 0, 0); nw.rotation.set(0, 0, 0); nw.scale.setScalar(1.24); b.b.house.add(nw); b.shell = nw; lot = 1 - lot; play('pop2', { vol: .7 }); bits.burst('star', 9, V(at[0], H(...at) + 1.1, at[1]), { col: ['#ffe27a', '#ffffff'], size: .14, v: 1.3, s: 1, g: -1 }); b.snap = 1; await wait(800); b.snap = 0; b.fixed = false; b.face = null; await b.go(o[0], o[1], 5); b.face = f; settle = .001; await wait(200);
+  };
+
+  // the gull opens its wings, flies a wide round over the water and glides back. In the air it has wide wings of their own, and the folded ones are gone
+  const gwing = [1, -1].map(q => { const m = new T.Mesh(geo.gullwing, paint({ side: T.DoubleSide })); m.castShadow = true; m.scale.set(q, 1, 1); m.visible = false; return m; });
+  A.gull.special = async b => {
+    const o = [b.x, b.z], D = 8.6, B0 = b.b.body, f = b.face, h0 = b.H, y0 = H(o[0], o[1]), q0 = V(), q1 = V(); let hy = y0; gwing.forEach((m, i) => { m.position.set(i ? -.20 : .20, .20, .02); B0.add(m); });
+    const C = new T.CatmullRomCurve3([V(o[0], 0, o[1]), V(o[0] + 1.6, 1.2, o[1] - 2.2), V(3.6, 2.3, .6), V(2.6, 2.7, -4.6), V(-2.4, 2.5, -5.2), V(-5.2, 2.2, .2), V(-4.2, 1.4, 5.4), V(o[0], 0, o[1])], false, 'centripetal'); b.fixed = true; b.face = null; b.H = () => hy; play('swish1');
+    await b.do('fly', D, (q, s, B, t) => { const u = clamp(s / D), e = ease(0, .07, u) * (1 - ease(.93, 1, u)); C.getPoint(u, q0); C.getPoint(min(1, u + .02), q1); q.x = q0.x; q.z = q0.z; hy = q0.y + lerp(y0, LEVEL + .4, ease(.1, .35, u) * (1 - ease(.6, .9, u))); const dx = q1.x - q0.x, dz = q1.z - q0.z; if (hypot(dx, dz) > .001 && u < .97) { const a = atan2(dx, dz) - q.yaw, d = atan2(sin(a), cos(a)); q.yaw += d * .16; q.roll -= clamp(d, -.6, .6) * 1.1 * e; }
+      const beat = max(1 - ease(.10, .24, u), ease(.80, .90, u)), w_ = sin(t * 15) * (.12 + .55 * beat); q.pitch -= clamp((q1.y - q0.y) * .9, -.35, .35) * e; B.neck.rotation.x += .50 * e; B.head.rotation.x -= .40 * e; for (const [n, g] of [['L', 1], ['R', -1]]) { B['ear' + n].scale.setScalar(max(.02, 1 - e * 1.2)); B['b1' + n].rotation.x += 1.35 * e; }
+      gwing.forEach((m, i) => { m.visible = e > .05; m.scale.set((i ? -1 : 1) * max(.02, e) * 1.05, 1.05, 1.05); m.rotation.z = (i ? -1 : 1) * (.10 + w_); }); });
+    const end = () => { for (const m of gwing) { m.visible = false; B0.remove(m); } b.b.earL.scale.setScalar(1); b.b.earR.scale.setScalar(1); b.H = h0; b.fixed = false; }; end(); b.x = o[0]; b.z = o[1]; b.face = f; b.p.neck = -.35; b.p.jaw = 1; play('gull', { vol: .8 }); await wait(900); b.p.jaw = 0; b.p.neck = 0; b.cheer(); await wait(600); return end;
+  };
+  // the otter puts a stone on its belly and knocks the clam on it until it opens
+  const clam = mesh(geo.f_clam), stone = mesh(new T.SphereGeometry(.17, 18, 12).scale(1, .55, .85)); stone.material = new T.MeshStandardMaterial({ color: '#8d8a88', roughness: .8 }); clam.visible = stone.visible = false; clam.scale.setScalar(.36);
+  A.otter.special = async b => {
+    const k = A.otter.kids[0], B0 = b.b.body, y = .02, m = V(); B0.add(stone, clam); stone.position.set(0, .262 - y, .06); const at0 = k.ride.at.clone(); let hit = 0; play('pop0', { vol: .5 }); k.held = true;
+    await b.do('knock', 4.6, (q, s, B) => {
+      const on = ease(.2, .7, s) * (1 - ease(4.1, 4.6, s)); k.ride.at.z = at0.z + .16 * on; stone.visible = clam.visible = s > .15; stone.scale.setScalar(max(.01, ease(.15, .45, s))); const n = (s - 1.0) / .62, i = floor(n), u = n - i, up = n > 0 && n < 5 ? sin(PI * clamp(u / .8)) : 0; clam.position.set(0, .40 - y + .20 * up, .06 - .03 * up); clam.scale.setScalar(.36 * max(.02, ease(.3, .6, s)));
+      if (n > 0 && i >= hit + (hit ? 0 : 0) && u > .78 && i < 5) { hit = i + 1; play('tick', { vol: .9, rate: .62 }); clam.getWorldPosition(m); bits.burst('drop', 4, m, { col: ['#ffffff', '#d8c8b8'], size: .06, v: 1.1, s: .7, g: -5, life: .5 }); }
+      for (const [z, g] of [['L', 1], ['R', -1]]) { B['f1' + z].rotation.x -= .42 * up * on; B['f2' + z].rotation.x -= .30 * up * on; B['f2' + z].rotation.z += g * .22 * on; } B.neck.rotation.x += .16 * on; B.head.rotation.x += .12 * on - .05 * up; });
+    play('pop1', { vol: .7 }); clam.getWorldPosition(m); bits.burst('star', 8, m, { col: ['#ffe27a', '#ffffff'], size: .13, v: 1.2, s: .8, g: -1 }); const P = clam.position.clone(), e_ = V();
+    await b.do('eat', 1.5, (q, s, B) => { const u = ease(.1, .7, s); b.mouth(e_); B0.worldToLocal(e_); e_.z += .10; clam.position.lerpVectors(P, e_, u); clam.scale.setScalar(.36 * (1 - .75 * ease(.7, 1.4, s))); b.p.jaw = s > .5 && s < 1.3 ? .7 : 0; for (const [z, g] of [['L', 1], ['R', -1]]) { B['f1' + z].rotation.x -= .45 * u * (1 - ease(1.1, 1.5, s)); B['f2' + z].rotation.x -= .55 * u * (1 - ease(1.1, 1.5, s)); } });
+    const end = () => { B0.remove(stone, clam); clam.visible = stone.visible = false; k.ride.at.copy(at0); k.held = false; b.p.jaw = 0; }; end(); play('crunch', { vol: .5 }); for (let i = 0; i < 2; i++) { b.p.jaw = .4; await wait(180); b.p.jaw = 0; await wait(220); } play('splash', { vol: .4 }); splash(b.x, b.z, 8, 1.6); await b.do('roll', 1.0, (q, s) => { q.roll += .16 * sin(s * PI * 2); }); await wait(300); return end;
   };
 
   // a coconut falls, jumps once and rolls a little. After a while it is gone

@@ -47,6 +47,24 @@
    "f": "Hermit crabs eat many things. Can you give this one some fruit?",
    "b": "This is a small hermit crab. It lives in a small shell.",
    "x": "When a hermit crab grows, it needs a bigger shell. Look, it is moving!"
+  },
+  {
+   "id": "gull",
+   "name": "Seagull",
+   "n": "This is a seagull. It has gray wings with black tips.",
+   "s": "Listen to the seagull call!",
+   "f": "Seagulls love fish. Can you feed this seagull?",
+   "b": "A baby seagull is a chick. It has soft, spotted feathers.",
+   "x": "The seagull glides on the wind. It hardly moves its wings!"
+  },
+  {
+   "id": "otter",
+   "name": "Sea otter",
+   "n": "This is a sea otter. It floats on its back!",
+   "s": "We have no real sound of a sea otter. Let's listen to the sea!",
+   "f": "Sea otters eat clams. Can you give this otter one?",
+   "b": "A baby sea otter is a pup. It rides on its mother's belly.",
+   "x": "The otter opens the clam with a stone. Tap, tap, tap!"
   }
  ],
  "things": {
@@ -104,7 +122,11 @@
   "redcrab",
   "ycrab",
   "hermit",
-  "yhermit"
+  "yhermit",
+  "gull",
+  "gullchick",
+  "otter",
+  "otterpup"
  ],
  "bake": {
   "sealion": {
@@ -156,6 +178,30 @@
    "size": 512,
    "tris": 7000,
    "head": 0.4
+  },
+  "gull": {
+   "size": 896,
+   "tris": 12000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "gullchick": {
+   "size": 512,
+   "tris": 6000,
+   "head": 0.9,
+   "fine": 78
+  },
+  "otter": {
+   "size": 1024,
+   "tris": 14000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "otterpup": {
+   "size": 512,
+   "tris": 7000,
+   "head": 1.1,
+   "fine": 78
   }
  },
  "scenery": {
@@ -188,7 +234,9 @@
   "f_fish": 1500,
   "f_shrimp": 1800,
   "f_seagrass": 1500,
-  "f_papaya": 2000
+  "f_papaya": 2000,
+  "gullwing": 1700,
+  "f_clam": 1500
  },
  "like": {
   "sTrunkf": "sTrunk",
@@ -227,6 +275,12 @@
    "file": "desert-splash.mp3",
    "from": 1.15,
    "for": 1.3
+  },
+  "gull": {
+   "file": "beach-gull.mp3",
+   "from": 0,
+   "for": 4.6,
+   "low": 300
   }
  },
  "pics": {
@@ -332,6 +386,39 @@
     }
    ],
    "food": "f_papaya"
+  },
+  "gull": {
+   "face": {
+    "face": 1.25,
+    "yaw": -0.6
+   },
+   "baby": [
+    "gullchick",
+    {
+     "yaw": -0.6,
+     "fit": 0.8
+    }
+   ],
+   "food": "f_fish"
+  },
+  "otter": {
+   "face": {
+    "c": [
+     0,
+     0.45,
+     -0.62
+    ],
+    "R": 0.44,
+    "yaw": -0.35
+   },
+   "baby": [
+    "otterpup",
+    {
+     "yaw": -0.75,
+     "fit": 0.78
+    }
+   ],
+   "food": "f_clam"
   }
  }
 }

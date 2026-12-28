@@ -7,7 +7,7 @@ const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt, exp, floor } = Math, V 
 
 const LAKE = [2.2, -12.4, 9.6, 5.0], LEVEL = -.36, SPRING = [11.8, -9.2], NEST = [-3.3, 7.9], LOG = [9.6, 10.0];
 // the places of the dinosaurs: [x, z, how much room]. The long neck by the lake and the high trees, the others in front
-export const SPOTS = { brachio: [-11.8, -8.9, 4.4], trex: [9.8, -2.6, 3.4], trike: [-4.9, -.8, 3.0], stego: [6.2, 4.6, 2.8], ankylo: [-10.6, 5.6, 2.6] };
+export const SPOTS = { brachio: [-11.8, -8.9, 4.4], trex: [9.8, -2.6, 3.4], trike: [-4.9, -.8, 3.0], stego: [6.2, 4.6, 2.8], ankylo: [-10.6, 5.6, 2.6], para: [4.4, -4.6, 2.8], ptera: [-4.2, -6.3, 2.0] };
 // giant footprints from the front to the lake, left and right in turn: [x, z, which way the toes point]
 const STEPS = [[2.3, 10.9, 3.30], [.65, 8.3, 3.20], [2.2, 5.7, 3.08], [.55, 3.1, 3.05], [1.95, .5, 3.10], [.5, -2.1, 3.22], [1.8, -4.7, 3.16]], FOOT = 1.12;
 
@@ -181,11 +181,13 @@ export async function build(ctx) {
   A.brachio = await mk('brachio', { ...at('brachio'), yaw: .85, size: 2.30, home: 1.2, baby: 'brachkid', bs: .88, bh: 1.10, ka: .1, kd: 1.3 });
   A.stego = await mk('stego', { ...at('stego'), yaw: -.65, size: 1.46, home: 1.1, baby: 'stegkid', bs: .64, bh: 1.12, ka: -.9, kd: 1.5 });
   A.ankylo = await mk('ankylo', { ...at('ankylo'), yaw: .75, size: 1.40, home: 1.1, baby: 'ankykid', bs: .62, bh: 1.08, ka: 1.3, kd: 1.5 });
+  A.para = await mk('para', { ...at('para'), yaw: .35, size: 1.36, home: 1.0, baby: 'parakid', bs: .60, bh: 1.10, ka: -1.5, kd: 1.4 });
+  A.ptera = await mk('ptera', { ...at('ptera'), yaw: .45, size: 1.10, home: .9, baby: 'pterakid', bs: .54, bh: 1.10, ka: 1.4, kd: 1.1 });
   for (const f of Object.values(A)) { f.beast.free = (x, z) => open(x, z, f.size * .7); for (const k of f.kids) k.free = (x, z) => open(x, z, .5); }
 
   // ---------- food
   const food = fetcher(ctx, w), eat = (k, n, s, crumbs, munch, wide) => Object.assign(A[k], { food: food(n, s), crumbs, munch, wide, love: 'dino_two' }); // nobody knows how well they looked after their little ones, so nobody says "mommy"
-  eat('trex', 'f_meat', 1.05, ['#e2604a', '#ffb09a'], .75, 1.25); eat('trike', 'f_cycad', .95, ['#4f9a5c', '#a8d678'], .8, 1.15); eat('brachio', 'f_twig', 1.25, ['#3f7f4a', '#a4cc5c'], .75, 1.1); eat('stego', 'f_fern', .95, ['#5fa845', '#b6e06a'], .85, 1.35); eat('ankylo', 'f_bloomleaf', .85, ['#7cc44e', '#ffcf40'], .9, 1.35);
+  eat('trex', 'f_meat', 1.05, ['#e2604a', '#ffb09a'], .75, 1.25); eat('trike', 'f_cycad', .95, ['#4f9a5c', '#a8d678'], .8, 1.15); eat('brachio', 'f_twig', 1.25, ['#3f7f4a', '#a4cc5c'], .75, 1.1); eat('stego', 'f_fern', .95, ['#5fa845', '#b6e06a'], .85, 1.35); eat('para', 'f_twig', .95, ['#3f7f4a', '#a4cc5c'], .8, 1.2); eat('ptera', 'f_fish', .85, ['#bfe4ff', '#7fb0de'], .85, 1.6); eat('ankylo', 'f_bloomleaf', .85, ['#7cc44e', '#ffcf40'], .9, 1.35);
 
   // ---------- what makes each one special
   const dust = (p, n = 10, k = 1) => bits.burst('puff', n, p, { col: ['#e2bd8a', '#cda271'], size: .34 * k, v: 1.0 * k, s: 2.0 * k, g: -1, life: 1.0, jit: .5 * k }), stay = b => b.held && b.face != null, up = (s, a, b) => s > a && s < b ? sin((s - a) / (b - a) * PI) : 0;
@@ -212,6 +214,23 @@ export async function build(ctx) {
     if (w0 && abs(sw) > .5 && Math.sign(sw) !== w0) { w0 = Math.sign(sw); play('swish3', { vol: .55, rate: .75 }); } else if (!w0 && s > .8) { w0 = -1; }
     if (s > 3.70 && !hit) { hit = 1; q.root.updateMatrixWorld(true); B.tip.localToWorld(tip.set(0, -.1, -.7)); tip.y = H(tip.x, tip.z) + .1; dust(tip, 22, 1.3); play('drop', { vol: 1.3, rate: .30 }); play('snap', { vol: .3, rate: .5 }); k.cheer(); } }); b.wag = 0; };
 
+  // Parasaurolophus lifts its head and blows through the crest. Rings of sound fly out. Then the little one tries it, much higher
+  const ringG = new T.TorusGeometry(.16, .018, 8, 28), rings = [0, 1, 2, 3, 4].map(() => { const m = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: '#fff0b0', transparent: true, depthWrite: false })); m.visible = false; scene.add(m); return m; });
+  const toot = (b, hi) => { const tip = V(), dir = V(), k = b.scale / 1.36; let rung = 0; play('para', { vol: hi ? .7 : 1, rate: hi ? 1.7 : 1 }); return b.do('toot', hi ? 1.9 : 3.0, (q, s, B) => { const D = hi ? 1.9 : 3.0, e = ease(0, .5, s) * (1 - ease(D - .5, D, s)); B.neck.rotation.x -= .34 * e; B.head.rotation.x -= .30 * e; if (B.x1) B.x1.rotation.x -= .05 * e; B.body.rotation.x -= .05 * e; B.jaw.rotation.x += .16 * e; q.lift += .012 * sin(s * 40) * e * b.scale;
+    B.head.updateWorldMatrix(true, false); if (!rung++) { rings.forEach(m => { m.userData.t = -1; }); } const n = floor((s - .4) / .42); rings.forEach((m, i) => { const u = s - .4 - i * .42; if (u > 0 && m.userData.t < 0) { B.head.localToWorld(tip.set(0, hi ? .36 : .56, hi ? -.18 : -.62)); m.position.copy(tip); dir.set(0, .55, -.84).applyQuaternion(B.head.getWorldQuaternion(new T.Quaternion())); m.userData.d = dir.clone(); m.quaternion.setFromUnitVectors(V(0, 0, 1), dir); } if (u > 0) { m.userData.t = u; m.visible = u < 1.3; m.scale.setScalar(k * (.7 + 2.6 * u)); m.material.opacity = .85 * (1 - ease(.5, 1.3, u)); m.position.addScaledVector(m.userData.d, .022 * k); } }); }).then(() => rings.forEach(m => { m.visible = false; })); };
+  A.para.special = async b => { const k = A.para.kids[0]; k.stopGo?.(); k.held = true; await toot(b, false); await wait(250); if (stay(b)) await toot(k, true); k.held = false; k.cheer(); b.cheer(); await wait(500); return () => { k.held = false; for (const m of rings) m.visible = false; }; };
+  // Pteranodon. One always sails round high above the lake. The other jumps up, opens its wings, flies a round and comes back
+  const soar = async size => { const q = (await mk('pteraf', { x: 0, z: -12, yaw: 0, size, home: 0 })).beast; q.fixed = q.held = q.still = q.guest = true; q.H = () => q.high || 0; return q; }, mate = await soar(1.0), wings = await soar(1.10); w.extras.push(mate, wings); wings.high = -30; wings.root.visible = false;
+  const seg = (q, dt) => { const a = atan2(sin(q.want - q.yaw), cos(q.want - q.yaw)); q.yaw += a * min(1, dt * 4); q.lean = lerp(q.lean || 0, clamp(-a * 2.2, -.6, .6), min(1, dt * 3)); };
+  mate.pose = () => { mate.roll += mate.lean ?? -.22; }; wings.pose = () => { wings.roll += wings.lean || 0; wings.pitch += wings.tilt_ || 0; };
+  const sail = t => { const a = -t * .16, x = -1 + 15 * cos(a), z = -13 + 6.5 * sin(a); mate.x = x; mate.z = z; mate.high = 6.6 + .9 * sin(t * .31); mate.yaw = atan2(15 * sin(a), -6.5 * cos(a)); mate.beat = .10 + .55 * max(0, sin(t * .37)) ** 6; };
+  A.ptera.special = async b => {
+    const o = [b.x, b.z], S = b.scale, y0 = H(o[0], o[1]), D = 9.2, p = V(), q1 = V(), C = new T.CatmullRomCurve3([V(o[0], .15, o[1]), V(o[0] + .6, 1.5, o[1] + 1.6), V(-1.0, 3.0, -2.4), V(3.4, 3.4, -8.6), V(1.6, 2.4, -13.2), V(-5.0, 2.3, -13.4), V(-8.2, 2.4, -9.6), V(-6.6, 1.4, -6.6), V(o[0], .10, o[1])], false, 'centripetal'); b.fixed = true; const h0 = b.H;
+    await b.do('crouch', .75, (q, s) => { const e = sin(PI * clamp(s / .75)); q.lift -= .16 * S * e; q.pitch += .10 * e; }); play('swish1', { rate: .7 }); dust(b.pos.clone().add(V(0, .1, 0)), 12); wings.yaw = b.yaw; wings.lean = 0; let flap = 0; const f = b.face; b.face = null;
+    await b.do('fly', D, (q, s) => { const u = clamp(s / D), a = ease(0, .035, u) * (1 - ease(.965, 1, u)); C.getPoint(u, p); C.getPoint(min(1, u + .015), q1); wings.x = p.x; wings.z = p.z; wings.high = p.y + y0 - .55 * S * ease(0, .06, u) * (1 - ease(.94, 1, u)); if (u < .95) wings.want = atan2(q1.x - p.x, q1.z - p.z); else wings.want = b.yaw; seg(wings, .03); wings.tilt_ = clamp((p.y - q1.y) * 1.3, -.4, .4); wings.beat = lerp(.15, 1, max(1 - ease(.12, .28, u), ease(.82, .92, u))); wings.show = wings.sz = max(.03, a); wings.root.visible = true; for (const [n] of [['L'], ['R']]) wings.b['f1' + n].scale.setScalar(lerp(.35, 1, a)); q.show = min(q.show, 1 - a * .97); if (a > .5) { q.show = .03; } if (u > flap + .055 && wings.beat > .5) { flap = u; play('swish0', { vol: .35, rate: .6 }); } q.x = p.x; q.z = p.z; b.H = () => wings.high; });
+    const end = () => { wings.high = -30; b.H = h0; b.x = o[0]; b.z = o[1]; b.fixed = false; }; end(); dust(b.pos.clone().add(V(0, .1, 0)), 10); b.face = f; b.p.jaw = 1; play('ptera', { vol: .8 }); await wait(800); b.p.jaw = 0; b.cheer(); await wait(500); return end;
+  };
+
   // ---------- one egg hatches. A tap on the nest wakes it: after a few seconds the shell breaks and somebody very small climbs out
   const small = (await mk('brachkid', { x: NEST[0], z: NEST[1], yaw: .3, size: .27, home: .9 })).beast, ME = [-5.6, 8.3]; small.b.head.scale.setScalar(1.3); small.free = (x, z) => open(x, z, .1); w.extras.push(small); w.small = small;
   // the shell in two pieces, with a jagged edge
@@ -231,7 +250,9 @@ export async function build(ctx) {
   }
 
   const p1 = V(0, 0, 0), HOVER = 2.6, DART = .7;
+  const longOnes = [A.stego, A.ankylo, A.trike, A.trex, A.para].map(a => a.beast);
   w.tick = (dt, t) => {
+    sail(t); { const a = ctx.focus?.(), c = ctx.cam?.position; if (a) for (const b of longOnes) if (b !== a.beast && !b.held) { const hx = b.x - sin(b.yaw) * 1.7 * b.scale - c.x, hz = b.z - cos(b.yaw) * 1.7 * b.scale - c.z, dx = a.beast.x - c.x, dz = a.beast.z - c.z, L = hypot(dx, dz) || 1, u = (hx * dx + hz * dz) / L; if (u > -.8 && u < L - a.size && abs(hx * dz - hz * dx) / L < .7 * b.scale + a.size * 1.1 * clamp(u / L + .15)) b.away = true; } } // a long tail in front of the one we look at
     const n = w.n; { const s = t - last.smoke, k = s < 9 ? ease(0, 1.2, s) * (1 - ease(5, 9, s)) : 0; smoke.userData.u.k.value = 1 + 1.5 * k; }
     { const s = t - last.jet, k = s < 5 ? ease(.25, .9, s) * (1 - ease(3.4, 4.9, s)) : 0; column.visible = k > .01; column.scale.set(1 + .06 * sin(t * 13), max(.01, 3.9 * k * (1 + .07 * sin(t * 9))), 1 + .06 * sin(t * 11)); column.userData.u.k.value = ease(0, .3, k); steam.userData.u.k.value = 1 + 1.0 * k; }
     glowS.intensity = n * 11; glowN.intensity = n * 6;

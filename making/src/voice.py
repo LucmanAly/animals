@@ -8,7 +8,7 @@
 # {sh:.7} and {s:.8} are a long "shhh" and "sss", that many seconds, made from the voice's own hiss: Kokoro cannot hold a sound without a vowel.
 import json,re,os,sys,hashlib,base64,subprocess
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);SAID=os.path.join(ROOT,'said.json')
-SAY=[('Brrr','bɹˈɜɹ'),('Shhh','{sh:.8}'),('Shh','{sh:.7}'),('Hisssss','hˈɪs{s:.8}'),('Rooaar','ɹˈɔːɹ'),('baa','bˈæː'),('meh','mˈɛː'),('T. rex','tˌi ɹˈɛks'),('catch','kˈæʧ'),('palm','pˈɑm')]
+SAY=[('Brrr','bɹˈɜɹ'),('Shhh','{sh:.8}'),('Shh','{sh:.7}'),('Hisssss','hˈɪs{s:.8}'),('Rooaar','ɹˈɔːɹ'),('baa','bˈæː'),('meh','mˈɛː'),('T. rex','tˌi ɹˈɛks'),('catch','kˈæʧ'),('palm','pˈɑm'),('Parasaurolophus','pˌæɹəsɔɹˈɑləfəs')]
 G2P=os.path.join(ROOT,'tts/g2p/bin/python') # python3.12 -m venv tts/g2p && tts/g2p/bin/pip install "misaki[en]" and the model en_core_web_sm 3.8 from github.com/explosion/spacy-models; if "torch.jit" fails: pip uninstall spacy-curated-transformers curated-transformers
 said=json.load(open(SAID)) if os.path.exists(SAID) else {}
 K=None
