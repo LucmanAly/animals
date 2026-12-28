@@ -109,14 +109,14 @@ export async function ambience(id, vol = 1) { snd.amb?.stop(.8); snd.amb = null;
 
 // ---------- eyes that look about and blink
 const EYES = {
-  eagle: { at: [.193, 1.25, .902], r: .079, turn: .69, iris: ['#876018', '#ffbb32', '#371903'], lid: '#fff9e9', size: .9 },
-  eaglet: { at: [.223, 1.425, .471], r: .113, turn: .38, iris: ['#633d23', '#94623e', '#24101a'], lid: '#959399', size: .9 },
-  owl: { at: [.219, 1.391, .504], r: .155, turn: .13, iris: ['#c3720a', '#ffcb33', '#42190b'], lid: '#703923', size: .92 },
-  bat: { at: [.177, 1.16, .6], r: .091, turn: .41, iris: ['#593342', '#a56742', '#281827'], lid: '#80504a', size: .95 },
-  butterfly: { at: [.103, 1.091, .49], r: .071, turn: .72, iris: ['#2f4457', '#5ca1c7', '#1d1933'], lid: '#362655', size: .92 },
-  bee: { at: [.171, 1.1, .686], r: .096, turn: .47, iris: ['#593022', '#90564a', '#1c0d16'], lid: '#ffb127', size: .98 },
-  caterpillar: { at: [.137, 1.232, .733], r: .076, turn: .48, iris: ['#632d20', '#a36923', '#231816'], lid: '#94cd33', size: .96 },
-  larva: { at: [.137, 1.232, .733], r: .076, turn: .48, iris: ['#632d20', '#a36923', '#231816'], lid: '#ffe3a5', size: .96 },
+  eagle: { at: [.143, 1.292, .800], r: .054, turn: .86, iris: ['#a8761c', '#ffd35a', '#4a2c08'], lid: '#e2e0da', size: .86 }, eaglet: { at: [.172, 1.415, .374], r: .074, turn: .44, iris: ['#4a3524', '#8a6442', '#1c1210'], lid: '#d9d6d8', size: .97 },
+  owl: { at: [.165, 1.405, .372], r: .098, turn: .16, iris: ['#d98a14', '#ffc93c', '#5a2f08'], lid: '#5a3a24', size: .97 },
+  bat: { at: [.122, 1.205, .522], r: .052, turn: .67, iris: ['#4a2a18', '#8f5f3a', '#1a0c06'], lid: '#4a2a1c', size: .97 },
+  butterfly: { at: [.072, 1.090, .442], r: .056, turn: .67, iris: ['#2c2a44', '#5a5a88', '#0e0c18'], lid: '#3f3650', size: .98 },
+  bee: { at: [.158, 1.083, .582], r: .076, turn: .72, iris: ['#3a2018', '#7a4a34', '#140a08'], lid: '#c98a24', size: .98 },
+  caterpillar: { at: [.108, 1.260, .657], r: .056, turn: .44, iris: ['#3a2418', '#7a5236', '#140a06'], lid: '#94cc42', size: .98 }, larva: { at: [.108, 1.260, .657], r: .056, turn: .44, iris: ['#3a2418', '#7a5236', '#140a06'], lid: '#f8eac4', size: .98 },
+  humming: { at: [.122, 1.292, .262], r: .050, turn: .94, iris: ['#2a1c18', '#5a4238', '#0c0706'], lid: '#2a6a48', size: .98 }, humkid: { at: [.150, 1.265, .352], r: .066, turn: .67, iris: ['#2a1c18', '#5a4238', '#0c0706'], lid: '#b9a884', size: .98 },
+  ladybug: { at: [.148, 1.015, .655], r: .068, turn: .55, iris: ['#4a2a1c', '#94603c', '#1a0d08'], lid: '#4a4148', size: .97 }, bugkid: { at: [.107, 1.113, .678], r: .058, turn: .44, iris: ['#4a2a1c', '#94603c', '#1a0d08'], lid: '#6d7a92', size: .97 },
   cow: { at: [.158, 1.628, 1.232], r: .062, turn: .62, iris: ['#4a2a18', '#8a5a34', '#1a0c06'], lid: '#2b2628', size: .86 }, calf: { like: 'cow' },
   horse: { at: [.142, 2.142, 1.215], r: .060, turn: .66, iris: ['#4a2a18', '#8a5a34', '#1a0c06'], lid: '#6d3a1e', size: .88 },
   zebra: { at: [.142, 1.982, 1.175], r: .060, turn: .66, iris: ['#3a2216', '#7a5236', '#140a06'], lid: '#241c1c', size: .88 },
@@ -160,8 +160,9 @@ const EYES = {
   brachio: { at: [.106, 3.560, 1.468], r: .050, turn: .68, iris: ['#4a2a18', '#8a5a34', '#1a0c06'], lid: '#5f8398', size: .92 }, brachkid: { at: [.106, 2.780, 1.308], r: .056, turn: .68, iris: ['#36200f', '#75502c', '#140a05'], lid: '#7f9fae', size: .97 },
   stego: { at: [.103, .978, 1.335], r: .047, turn: .68, iris: ['#5a3a18', '#a8803c', '#1c1006'], lid: '#99803c', size: .92 }, stegkid: { at: [.103, .978, 1.335], r: .053, turn: .68, iris: ['#3a2414', '#7a5830', '#140a06'], lid: '#b89f52', size: .97 },
   ankylo: { at: [.188, .762, 1.215], r: .051, turn: .62, iris: ['#b07a2a', '#f0c868', '#4a2c0c'], lid: '#6a5066', size: .88 }, ankykid: { at: [.188, .762, 1.215], r: .060, turn: .62, iris: ['#7a5226', '#c89a54', '#2c1a0a'], lid: '#8a7084', size: .95 },
-  shark: { bone: 'body', turn: .62, at: [.312, 1.205, .655], r: .1075, iris: ['#2f8f7c', '#a5f0cf', '#0b3a34'], lid: '#3a69a4', size: .66 }, whale: { bone: 'body', turn: .52, at: [.500, 1.085, 1.085], r: .1310, iris: ['#7a4a24', '#e0a868', '#2a1408'], lid: '#274c92', size: .70 }, dolphin: { bone: 'body', turn: .50, at: [.214, 1.135, .690], r: .0930, iris: ['#2a5fb8', '#9fd2ff', '#0c2350'], lid: '#458cb4', size: .74 }, octopus: { at: [.182, 1.045, .375], r: .1290, iris: ['#e08a1e', '#ffe08a', '#6d2f05'], lid: '#a83490', size: .66 },
-  seahorse: { turn: .52, at: [.128, 1.560, .165], r: .0895, iris: ['#2a86c8', '#a8ecff', '#0c2f5a'], lid: '#e2862a', size: .72 }, turtle: { turn: .28, at: [.128, 1.150, 1.050], r: .0972, iris: ['#8a4a1c', '#f0b45a', '#331505'], lid: '#58a04a', size: .72 }, jelly: { bone: 'body', turn: .34, at: [.155, 1.400, .430], r: .0815, iris: ['#7a3ad8', '#ffb0f0', '#2a0f5c'], lid: '#8468dc', size: .78 }, reef: { bone: 'body', turn: .72, at: [.112, 1.060, .315], r: .0875, iris: ['#d8417a', '#ffb0d0', '#4a0c28'], lid: '#efae28', size: .70 }, crab: { bone: 'stalk', turn: .10, at: [.172, 1.005, .175], r: .1070, iris: ['#2f6fd0', '#a8dcff', '#0f2a5a'], lid: '#d24028', size: .68 }
+  shark: { bone: 'body', turn: 1.04, at: [.305, 1.120, .745], r: .062, iris: ['#26333c', '#4e6470', '#0a0f14'], lid: '#40596f', size: .98 }, whale: { bone: 'body', turn: 1.23, at: [.595, .955, .640], r: .082, iris: ['#3a2a20', '#7a5a40', '#120b08'], lid: '#284f77', size: .97 }, dolphin: { bone: 'body', turn: 1.18, at: [.187, 1.018, .612], r: .050, iris: ['#33251e', '#6d5040', '#100a08'], lid: '#3e6483', size: .98 }, octopus: { at: [.215, 1.118, .262], r: .080, turn: .66, iris: ['#c8862a', '#f6d07a', '#5a3208'], lid: '#a84030', size: .95, bar: true },
+  seahorse: { turn: 1.13, at: [.108, 1.570, .085], r: .050, iris: ['#6a4214', '#b8823a', '#241406'], lid: '#ca8a28', size: .96 }, turtle: { turn: .84, at: [.124, 1.082, 1.062], r: .058, iris: ['#33261a', '#6f563a', '#100b06'], lid: '#526a42', size: .97 }, jelly: { bone: 'body', turn: .34, at: [.150, 1.345, .430], r: .056, iris: ['#3a2a5c', '#7a62b0', '#140c26'], lid: '#9a7be0', size: .97 }, reef: { bone: 'body', turn: 1.13, at: [.128, 1.068, .392], r: .050, iris: ['#2a2430', '#c98a2a', '#0c0a12'], lid: '#ffc928', size: .96 },
+  clown: { bone: 'body', turn: 1.04, at: [.163, 1.065, .490], r: .064, iris: ['#4a2614', '#c87a34', '#180b06'], lid: '#f9701a', size: .97 }, manta: { bone: 'body', turn: 1.24, at: [.338, 1.035, .500], r: .050, iris: ['#2a2c34', '#5c6472', '#0a0b10'], lid: '#22324a', size: .97 }
 };
 // one look for all: the coloured part fills nearly the whole eye. A wide white rim looks startled
 const CALM = .93;

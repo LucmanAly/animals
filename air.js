@@ -267,10 +267,14 @@ const HOME = {
     young: .65, home: V(-1.62, .706, 2.72), portion: .84, visit: V(-.21, 1.45, 2.99) },
   bee: { size: .88, path: t => V(3.3 + .56 * sin(1.72 * t), 1.31 + .26 * cos(2.3 * t), 1.72 + .61 * sin(1.3 * t)), spot: V(2.8, 1.97, 4.6),
     young: .52, home: V(2.43, .59, 2.1), portion: .87, visit: V(3.55, 1.32, 2.56) },
+  humming: { size: .74, path: t => V(1.25 + .46 * sin(.9 * t), 2.75 + .22 * sin(1.7 * t), 2.9 + .3 * sin(1.3 * t)), spot: V(1.0, 2.9, 4.7),
+    young: .56, home: V(.95, 1.53, 3.5), portion: .80, visit: V(1.72, 1.75, 3.75) },
+  ladybug: { size: .66, path: t => V(-4.5 + .55 * sin(1.1 * t), 1.75 + .28 * cos(1.6 * t), 2.7 + .4 * sin(.8 * t)), spot: V(-3.2, 1.95, 4.5),
+    young: .56, home: V(-3.85, .67, 3.3), portion: .72, visit: V(-3.1, 1.25, 3.75), rest: V(-2.75, .86, 3.55) },
   yaw: (id, t, n) => id === 'eagle' ? -.71 + .47 * cos(.53 * t) : id === 'bat' ? n * .86 * cos(1.08 * t) : id === 'owl' ? .25 : -.28 + .3 * sin(t * 1.3)
 };
-const YOUNG = { eagle: 'eaglet', owl: 'owl', bat: 'bat', butterfly: 'caterpillar', bee: 'larva' };
-const MEAL = { eagle: 'f_airFish', owl: 'f_beetle', bat: 'f_moth', butterfly: 'f_blossom', bee: 'f_blossom' };
+const YOUNG = { eagle: 'eaglet', owl: 'owl', bat: 'bat', butterfly: 'caterpillar', bee: 'larva', humming: 'humkid', ladybug: 'bugkid' };
+const MEAL = { eagle: 'f_airFish', owl: 'f_beetle', bat: 'f_moth', butterfly: 'f_blossom', bee: 'f_blossom', humming: 'f_trumpet', ladybug: 'f_aphid' };
 
 // A big leaf for the caterpillar, and a piece of honeycomb for the larva. y: the ground under it, s: size
 export function leafSeat(scene, x, y, z, s = 1) {
@@ -279,6 +283,24 @@ export function leafSeat(scene, x, y, z, s = 1) {
   const leaf = mesh(g, new T.SphereGeometry(1, 18, 10), standard('#64ad2b'), 0, .49);
   leaf.scale.set(.43, .078, .77);
   mesh(g, new T.CylinderGeometry(.1, .16, .64, 8), standard('#498839'), 0, .17);
+}
+// A little bush with red flowers. In its fork sits the nest of the hummingbird, one step above the ground
+export function twig(scene, geo, x, y, z, s = 1) {
+  const g = group(scene, x, y, z), mat = paint(), bark = standard('#7b5636'), leafy = standard('#5fa336'), up = [];
+  g.scale.setScalar(s);
+  cord(g, [V(-.16, -.1, -.10), V(-.05, .45, -.06), V(-.30, .92, -.08), V(-.62, 1.30, -.12)], .055, bark);
+  cord(g, [V(-.05, .42, -.06), V(.22, .78, .0), V(.52, 1.10, .04), V(.74, 1.52, 0)], .045, bark);
+  const nest = mesh(g, geo.airHumNest, mat, 0, 1.0, 0);
+  nest.scale.setScalar(.66);
+  for (const [px, py, pz, n] of [[-.55, 1.22, -.1, 5], [.68, 1.36, 0, 5], [-.30, .74, -.05, 4], [.36, .74, .02, 4], [-.10, .28, -.05, 4]]) {
+    for (let i = 0; i < n; i++) up.push({ x: px + .13 * sin(i * 2.4), y: py + .05 * i - .08, z: pz + .13 * cos(i * 2.4), s: .15, sy: .035, a: i * 2.4, rx: .5 });
+  }
+  g.add(many(new T.SphereGeometry(1, 10, 6), leafy, up.map(q => ({ ...q, sz: .24 }))));
+  for (const [px, py, pz, a, k] of [[-.66, 1.32, .02, .5, .62], [.78, 1.55, .04, -.4, .66], [-.40, .88, .10, .9, .5], [.52, .90, .14, -.8, .52]]) {
+    const f = mesh(g, geo.f_trumpet, mat, px, py, pz);
+    f.scale.setScalar(k); f.rotation.set(.55, 0, a);
+  }
+  return g;
 }
 export function honeycomb(scene, x, y, z, s = 1) {
   const g = group(scene, x, y, z);
@@ -302,7 +324,7 @@ export async function families(ctx, w, live = HOME) {
     return b;
   }
   async function family(id, radius) {
-    const { size, path, spot, young, home, portion, visit, call, k = 1 } = live[id];
+    const { size, path, spot, young, home, portion, visit, call, rest, k = 1 } = live[id];
     const b = await place(id, size, path);
     const kid = await place(YOUNG[id], young, () => home, true);
     b.spot = spot.clone();
@@ -310,6 +332,7 @@ export async function families(ctx, w, live = HOME) {
     // Visit the young where they live. Only the bat pup comes to its parent.
     a.side = -1;
     if (visit) a.visit = visit;
+    if (rest) a.rest = rest;
     b.destination = () => a.with && a.visit ? a.visit : b.spot;
     a.kidCome = async q => {
       if (call) q.goal = spot.clone().add(call);
@@ -324,6 +347,9 @@ export async function families(ctx, w, live = HOME) {
   const bat = await family('bat', 1.49);
   const butterfly = await family('butterfly', 1.38);
   const bee = await family('bee', 1.12);
+
+  const humming = await family('humming', 1.30);
+  const ladybug = await family('ladybug', 1.20);
 
   eagle.wide = 1.28;
   eagle.special = b => b.do('glide', 5.4, (q, s, bones) => {
@@ -377,6 +403,38 @@ export async function families(ctx, w, live = HOME) {
     b.spot.copy(center);
   };
 
+  // up, down and backwards, and it looks at you all the time
+  humming.wide = 1.5;
+  humming.special = async b => {
+    const o = b.spot.clone(), f = b.yaw, go = humming.reach, steps = [[0, .95, 0], [0, -.70, 0], [0, 0, .75], [0, .1, -1.05], [0, 0, 0]];
+    play('humming', { vol: .5 });
+    for (const [, up, on] of steps) {
+      b.spot.set(o.x + sin(f) * on * go, o.y + up * go, o.z + cos(f) * on * go);
+      play('swish2', { vol: .25, rate: 1.5 });
+      await wait(980);
+    }
+    b.spot.copy(o);
+  };
+  // it lands on a leaf and shuts its shell. Then the shell opens, and off it goes
+  ladybug.wide = 1.35;
+  ladybug.special = async b => {
+    const o = b.spot.clone(), pose = b.b.body.userData, c = ladybug.reach, shell = (to, d) => { const from = pose.shut || 0; return b.do('shell', d, (q, s) => { pose.shut = from + (to - from) * ease(0, d * .9, s); }); };
+    b.spot.copy(ladybug.rest);
+    await wait(1900);
+    await shell(1, .7);
+    play('tick', { vol: .5 });
+    await wait(1100);
+    play('swish1', { vol: .5 });
+    await shell(0, 1.1);
+    pose.shut = 0;
+    await b.do('loop', 3.2, (q, s) => {
+      const a = s / 3.2 * TAU, v = pulse(s, 3.2) * c;
+      b.spot.set(o.x + 1.0 * sin(a) * v, o.y + .75 * (1 - cos(a)) * .5 * v, o.z);
+      q.roll = -.30 * sin(a);
+    });
+    b.spot.copy(o);
+  };
+
   w.animals = animals;
   return (dt, t) => {
     for (const b of crew) {
@@ -420,6 +478,9 @@ export async function build(ctx) {
   // Landing places for the owls and the two larvae.
   cord(scene, [V(-5.12, 1.13, .98), V(-4.18, 1.13, 1), V(-2.72, 1.35, .84)], .16, standard('#95542d'));
   leafSeat(scene, -1.62, 0, 2.72);
+  leafSeat(scene, -3.85, 0, 3.3);
+  leafSeat(scene, -2.75, .02, 3.55, 1.08);
+  twig(scene, ctx.geo, .95, .02, 3.5);
   honeycomb(scene, 2.43, 0, 2.1);
   const taps = {};
   let time = 0;

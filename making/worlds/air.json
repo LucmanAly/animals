@@ -2,33 +2,204 @@
  "title": "Air",
  "hi": "Up above the clouds! Tap an animal to meet it.",
  "animals": [
-  {"id": "eagle", "name": "Eagle", "n": "A bald eagle! Look at that white head.", "s": "Listen to the eagle call!", "f": "Eagles eat fish. Can you feed this eagle?", "b": "A baby eagle is an eaglet. Look at its soft feathers!", "x": "Eagles spread their wide wings and glide on the wind."},
-  {"id": "owl", "name": "Owl", "n": "An owl! Look at those big eyes.", "s": "Can you hoot like this owl?", "f": "Some owls eat beetles. Can you give it one?", "b": "A baby owl is an owlet.", "x": "An owl can turn its head to look behind it!"},
-  {"id": "bat", "name": "Bat", "n": "A bat! Bats can sleep upside down.", "s": "Listen to these bat calls slowed down.", "f": "This bat eats insects. Can you feed it a moth?", "b": "A baby bat is a pup. It drinks milk from its mother.", "x": "Bats use echoes to find their way. Watch the sound bounce back!"},
-  {"id": "butterfly", "name": "Butterfly", "n": "A butterfly! Look at the colors on its wings.", "s": "Butterflies fly so quietly. Can you hear anything?", "f": "Butterflies sip nectar from flowers. Can you bring a flower?", "b": "A baby butterfly is a caterpillar. It loves to munch on leaves!", "x": "A butterfly can fold its wings together, then open them wide."},
-  {"id": "bee", "name": "Bee", "n": "A honey bee! See the stripes?", "s": "Can you buzz like a bee?", "f": "Bees drink nectar. Can you give the bee a flower?", "b": "A baby bee is a larva. It grows in a tiny room made of wax.", "x": "Honey bees dance to show other bees where to find flowers!"}
+  {
+   "id": "eagle",
+   "name": "Eagle",
+   "n": "A bald eagle! Look at that white head.",
+   "s": "Listen to the eagle call!",
+   "f": "Eagles eat fish. Can you feed this eagle?",
+   "b": "A baby eagle is an eaglet. Look at its soft feathers!",
+   "x": "Eagles spread their wide wings and glide on the wind."
+  },
+  {
+   "id": "owl",
+   "name": "Owl",
+   "n": "An owl! Look at those big eyes.",
+   "s": "Can you hoot like this owl?",
+   "f": "Some owls eat beetles. Can you give it one?",
+   "b": "A baby owl is an owlet.",
+   "x": "An owl can turn its head to look behind it!"
+  },
+  {
+   "id": "bat",
+   "name": "Bat",
+   "n": "A bat! Bats can sleep upside down.",
+   "s": "Listen to these bat calls slowed down.",
+   "f": "This bat eats insects. Can you feed it a moth?",
+   "b": "A baby bat is a pup. It drinks milk from its mother.",
+   "x": "Bats use echoes to find their way. Watch the sound bounce back!"
+  },
+  {
+   "id": "butterfly",
+   "name": "Butterfly",
+   "n": "A butterfly! Look at the colors on its wings.",
+   "s": "Butterflies fly so quietly. Can you hear anything?",
+   "f": "Butterflies sip nectar from flowers. Can you bring a flower?",
+   "b": "A baby butterfly is a caterpillar. It loves to munch on leaves!",
+   "x": "A butterfly can fold its wings together, then open them wide."
+  },
+  {
+   "id": "bee",
+   "name": "Bee",
+   "n": "A honey bee! See the stripes?",
+   "s": "Can you buzz like a bee?",
+   "f": "Bees drink nectar. Can you give the bee a flower?",
+   "b": "A baby bee is a larva. It grows in a tiny room made of wax.",
+   "x": "Honey bees dance to show other bees where to find flowers!"
+  },
+  {
+   "id": "humming",
+   "name": "Hummingbird",
+   "n": "A hummingbird! It can stand still in the air.",
+   "s": "Listen! Its wings hum. That is why it is called a hummingbird.",
+   "f": "Hummingbirds drink sweet nectar. Can you bring it a red flower?",
+   "b": "A baby hummingbird is a chick. Its nest is as small as a cup!",
+   "x": "Look! A hummingbird can fly up, down, and even backwards!"
+  },
+  {
+   "id": "ladybug",
+   "name": "Ladybug",
+   "n": "A ladybug! It is red with black dots.",
+   "s": "A ladybug is very quiet. Shh! Can you hear anything?",
+   "f": "Ladybugs eat tiny green bugs. Can you feed the ladybug?",
+   "b": "A baby ladybug is a larva. It does not look like a ladybug yet!",
+   "x": "The hard red shell opens, and soft wings come out. Off it flies!"
+  }
  ],
  "things": {
-  "airTree": ["Tree", "This old tree holds on to the mountain with its roots."],
-  "airNest": ["Nest", "A little nest! Birds weave twigs and grass together."],
-  "airBalloon": ["Hot air balloon", "Warm air lifts the balloon up high!"],
-  "airKite": ["Kite", "The wind helps the kite fly. Look at its long tail!"],
-  "airRainbow": ["Rainbow", "Sunlight shines through drops of water and makes a rainbow."],
-  "airMoon": ["Moon", "The moon shines because it reflects light from the sun."],
-  "airCloud": ["Cloud", "A cloud is made of tiny drops of water or bits of ice."],
-  "airFlowers": ["Flowers", "Even high on a mountain, flowers can grow!"]
+  "airTree": [
+   "Tree",
+   "This old tree holds on to the mountain with its roots."
+  ],
+  "airNest": [
+   "Nest",
+   "A little nest! Birds weave twigs and grass together."
+  ],
+  "airBalloon": [
+   "Hot air balloon",
+   "Warm air lifts the balloon up high!"
+  ],
+  "airKite": [
+   "Kite",
+   "The wind helps the kite fly. Look at its long tail!"
+  ],
+  "airRainbow": [
+   "Rainbow",
+   "Sunlight shines through drops of water and makes a rainbow."
+  ],
+  "airMoon": [
+   "Moon",
+   "The moon shines because it reflects light from the sun."
+  ],
+  "airCloud": [
+   "Cloud",
+   "A cloud is made of tiny drops of water or bits of ice."
+  ],
+  "airFlowers": [
+   "Flowers",
+   "Even high on a mountain, flowers can grow!"
+  ]
  },
  "extra": {},
- "models": ["eagle", "eaglet", "owl", "bat", "butterfly", "caterpillar", "bee", "larva"],
+ "models": [
+  "eagle",
+  "eaglet",
+  "owl",
+  "bat",
+  "butterfly",
+  "caterpillar",
+  "bee",
+  "larva",
+  "humming",
+  "humkid",
+  "ladybug",
+  "bugkid"
+ ],
  "bake": {
-  "eagle": {"size": 1024, "tris": 17500, "head": 1.17, "cell": 0.012},
-  "eaglet": {"size": 640, "tris": 8500, "head": 1.16, "cell": 0.012},
-  "owl": {"size": 896, "tris": 13500, "head": 1.16, "cell": 0.012},
-  "bat": {"size": 896, "tris": 14500, "head": 1.14, "cell": 0.011},
-  "butterfly": {"size": 1024, "tris": 14200, "head": 1.06, "cell": 0.009},
-  "caterpillar": {"size": 640, "tris": 8600, "head": 1.1, "cell": 0.011},
-  "bee": {"size": 896, "tris": 12500, "head": 1.05, "cell": 0.01},
-  "larva": {"size": 512, "tris": 6200, "head": 1.1, "cell": 0.012}
+  "eagle": {
+   "size": 1024,
+   "tris": 18000,
+   "head": 1.17,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "eaglet": {
+   "size": 640,
+   "tris": 8500,
+   "head": 1.12,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "owl": {
+   "size": 896,
+   "tris": 14000,
+   "head": 1.1,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "bat": {
+   "size": 896,
+   "tris": 15000,
+   "head": 1.12,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "butterfly": {
+   "size": 1024,
+   "tris": 13000,
+   "head": 1.06,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "caterpillar": {
+   "size": 640,
+   "tris": 8600,
+   "head": 1.08,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "bee": {
+   "size": 896,
+   "tris": 13500,
+   "head": 1.05,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "larva": {
+   "size": 512,
+   "tris": 6200,
+   "head": 1.08,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "humming": {
+   "size": 896,
+   "tris": 13000,
+   "head": 1.12,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "humkid": {
+   "size": 640,
+   "tris": 8000,
+   "head": 1.12,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "ladybug": {
+   "size": 896,
+   "tris": 13500,
+   "head": 1.05,
+   "cell": 0.0085,
+   "fine": 78
+  },
+  "bugkid": {
+   "size": 512,
+   "tris": 7000,
+   "head": 1.08,
+   "cell": 0.0085,
+   "fine": 78
+  }
  },
  "scenery": {
   "airCloud0": 3900,
@@ -39,21 +210,193 @@
   "f_airFish": 3800,
   "f_beetle": 3200,
   "f_moth": 3200,
-  "f_blossom": 3600
+  "f_blossom": 3600,
+  "airHumNest": 2600,
+  "f_trumpet": 2400,
+  "f_aphid": 2800
  },
- "like": {"airMist": "airCloud0"},
+ "like": {
+  "airMist": "airCloud0"
+ },
  "clips": {
-  "amb_air": {"file": "air-wind.flac", "for": 16, "low": 170, "high": 6200, "loop": true},
-  "eagle": {"file": "air-eagle.mp3", "from": 2.1, "for": 3.05, "low": 420},
-  "owl": {"file": "air-owl.mp3", "from": 2.23, "for": 3.08},
-  "bat": {"file": "air-bat.flac", "from": 0.3, "for": 2.2, "rate": 0.78},
-  "bee": {"file": "air-bee.flac", "from": 0.12, "for": 2.75}
+  "amb_air": {
+   "file": "air-wind.flac",
+   "for": 16,
+   "low": 170,
+   "high": 6200,
+   "loop": true
+  },
+  "eagle": {
+   "file": "air-eagle.mp3",
+   "from": 2.1,
+   "for": 3.05,
+   "low": 420
+  },
+  "owl": {
+   "file": "air-owl.mp3",
+   "from": 2.23,
+   "for": 3.08
+  },
+  "bat": {
+   "file": "air-bat.flac",
+   "from": 0.3,
+   "for": 2.2,
+   "rate": 0.78
+  },
+  "bee": {
+   "file": "air-bee.flac",
+   "from": 0.12,
+   "for": 2.75
+  },
+  "humming": {
+   "file": "air-humming.mp3",
+   "from": 1.0,
+   "for": 2.9,
+   "low": 90
+  }
  },
  "pics": {
-  "eagle": {"face": {"c": [0, 0.18, 0.65], "R": 0.59, "yaw": -0.43}, "baby": ["eaglet", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_airFish"},
-  "owl": {"face": {"c": [0, 0.24, 0.18], "R": 0.81, "yaw": -0.43}, "baby": ["owl", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_beetle"},
-  "bat": {"face": {"c": [0, 0.17, 0.41], "R": 0.6, "yaw": -0.43}, "baby": ["bat", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_moth"},
-  "butterfly": {"face": {"c": [0, 0.17, 0], "R": 1.16, "yaw": -0.35, "pitch": 0.38}, "baby": ["caterpillar", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_blossom"},
-  "bee": {"face": {"c": [0, 0.03, 0.2], "R": 0.74, "yaw": -0.43}, "baby": ["larva", {"head": 1.1, "yaw": -0.64, "fit": 0.91}], "food": "f_blossom"}
+  "eagle": {
+   "face": {
+    "c": [
+     0,
+     0.2350000000000001,
+     0.8
+    ],
+    "R": 0.44,
+    "yaw": -0.6
+   },
+   "baby": [
+    "eaglet",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_airFish"
+  },
+  "owl": {
+   "face": {
+    "c": [
+     0,
+     0.4,
+     0.2
+    ],
+    "R": 0.6,
+    "yaw": -0.35
+   },
+   "baby": [
+    "owl",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_beetle"
+  },
+  "bat": {
+   "face": {
+    "c": [
+     0,
+     0.22,
+     0.44
+    ],
+    "R": 0.46,
+    "yaw": -0.5
+   },
+   "baby": [
+    "bat",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_moth"
+  },
+  "butterfly": {
+   "face": {
+    "c": [
+     0,
+     0.17,
+     0
+    ],
+    "R": 1.16,
+    "yaw": -0.35,
+    "pitch": 0.38
+   },
+   "baby": [
+    "caterpillar",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_blossom"
+  },
+  "bee": {
+   "face": {
+    "c": [
+     0,
+     0.05,
+     0.35
+    ],
+    "R": 0.56,
+    "yaw": -0.5
+   },
+   "baby": [
+    "larva",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_blossom"
+  },
+  "humming": {
+   "face": {
+    "c": [
+     0,
+     0.22,
+     0.32
+    ],
+    "R": 0.42,
+    "yaw": -0.75
+   },
+   "baby": [
+    "humkid",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_trumpet"
+  },
+  "ladybug": {
+   "face": {
+    "c": [
+     0,
+     0.1,
+     0.1
+    ],
+    "R": 0.74,
+    "yaw": -0.6,
+    "pitch": 0.25
+   },
+   "baby": [
+    "bugkid",
+    {
+     "head": 1.1,
+     "yaw": -0.64,
+     "fit": 0.91
+    }
+   ],
+   "food": "f_aphid"
+  }
  }
 }

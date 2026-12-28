@@ -4,14 +4,14 @@
 import * as T from 'three';
 import { paint, ground, grass, many, seed, r, rr, clamp, lerp, ease, play } from '../core.js';
 import { outdoors } from '../land.js';
-import { families, oak, diamond, arc, fullMoon, leafSeat, honeycomb, cord, mesh, standard } from '../air.js';
+import { families, oak, diamond, arc, fullMoon, leafSeat, honeycomb, twig, cord, mesh, standard } from '../air.js';
 import { height, colour } from './land.js';
 const { sin, cos, PI, min, max, abs, hypot, atan2, sqrt } = Math, V = (x, y, z) => new T.Vector3(x, y, z);
 
 export const K = 2.4, BACK = 25, UP = 39; // the middle of the island is BACK steps behind the middle of the hollow, and its zero is UP steps below
 const SIZE = 62; // how far the fine ground reaches; further out the ground of the island itself is seen
 export const LAND_AT = [10.4, 6.0]; // where the balloon stands
-const TREE = [-5.6, -4.6], NEST = [6.8, -6.4], BED = [-5.4, 5.4], COMB = [4.7, 4.5];
+const TREE = [-5.6, -4.6], NEST = [6.8, -6.4], BED = [-5.4, 5.4], COMB = [4.7, 4.5], BUSH = [-.6, 6.6], DOTS = [-9.6, 2.6];
 
 // ---------- the shape
 const h1 = (x, z) => { const q = sin(x * 91.7 + z * 261.3) * 43758.5453; return q - Math.floor(q); }, n2 = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let a = x - i, b = z - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return lerp(lerp(h1(i, j), h1(i + 1, j), a), lerp(h1(i, j + 1), h1(i + 1, j + 1), a), b); };
@@ -86,19 +86,20 @@ export async function build(ctx, isl) {
   const wood = new T.Group(); wood.position.set(TREE[0] + 4, H(...TREE) - .1, TREE[1] + .5); scene.add(wood); const nest = oak(wood, geo); scene.add(nest); nest.position.set(NEST[0], H(...NEST) + ny, NEST[1] + .1); nest.scale.setScalar(.72); cord(wood, [V(-5.12, 1.13, .98), V(-4.18, 1.13, 1), V(-2.72, 1.35, .84)], .13, standard('#95542d'));
 
   // ---- grass and flowers. Two thick beds, one for the butterfly and one for the bee
-  const clear = (x, z) => path(x, z) > .75 && hypot(x - LAND_AT[0], z - LAND_AT[1]) > 1.7 && hypot(x - TREE[0], z - TREE[1]) > 1.5 && hypot(x - NEST[0], z - NEST[1]) > 2.2;
+  const clear = (x, z) => path(x, z) > .75 && hypot(x - LAND_AT[0], z - LAND_AT[1]) > 1.7 && hypot(x - TREE[0], z - TREE[1]) > 1.5 && hypot(x - NEST[0], z - NEST[1]) > 2.2 && hypot(x - BUSH[0], z - BUSH[1]) > .6 && hypot(x - DOTS[0] - .3, z - DOTS[1]) > .9;
   scene.add(grass(ctx.low ? 1100 : 2600, () => { const a = r() * 6.283, q = sqrt(r()) * 1.0, x = sin(a) * q * 15.2, z = 1 + cos(a) * q * 12; return rim(x, z) < .97 && clear(x, z) ? [x, H(x, z) - .02, z, rr(.7, 1.25)] : null; }, (x, z, c) => tint(x, z, c).multiplyScalar(1.02), { h: .27 }));
   const petals = [flower(5, .080, .02), flower(8, .044, .035), flower(6, .066, .09)], hue = ['#ffffff', '#ff6f9f', '#ffb52e', '#b98cff', '#5c8dff', '#ff8a5c'], F = [[], [], []], S = [], bloom = (x, z, i, s) => { if (rim(x, z) > .95 || !clear(x, z)) return; const q = { x, z, y: H(x, z) - .02, a: r() * 6, s, rx: rr(-.12, .16), rz: rr(-.12, .12) }; F[i % 3].push({ ...q, c: hue[i % 6] }); S.push(q); };
   seed(19); const bed = ([x, z], n, R, s) => { for (let i = 0; i < n; i++) { const a = i * 2.39996, q = R * sqrt(i / n); bloom(x + cos(a) * q * 1.25 + rr(-.1, .1), z + sin(a) * q * .85 + rr(-.1, .1), Math.floor(n2(x + cos(a) * q * .9, z + sin(a) * q * .9 + 30) * 9.99 + r() * 1.4), rr(.72, 1.1) * s); } }; bed([BED[0], BED[1] + .2], 120, 2.5, 1.15); bed([COMB[0] - 1.0, COMB[1] + 2.4], 110, 2.3, 1.15); for (const [x, z] of [[-10.4, 1.2], [-2.6, -5.6], [1.6, -7.4], [10.8, -1.6], [-1.2, 9.4], [2.4, -3.4], [-11.6, -3.4], [8.6, 9.0]]) bed([x, z], 22, 1.1, 1.0); for (let i = 0; i < 90; i++) bloom(rr(-14, 14), rr(-9.5, 12.5), i, rr(.75, 1.05));
   const plain = m => { const old = m.onBeforeCompile; m.onBeforeCompile = q => { old(q); q.fragmentShader = q.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'petal'; return m; }, silk = plain(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .8 })), leafy = plain(new T.MeshStandardMaterial({ side: T.DoubleSide, vertexColors: true, roughness: .8 })); F.forEach((L, i) => scene.add(many(petals[i], silk, L, false))); scene.add(many(stem(), leafy, S, false));
   const by = H(...BED), cy = H(...COMB); for (const [x, z] of [BED, COMB]) scene.add(Object.assign(many(geo.topStone, solid, [{ x: x - (x < 0 ? .9 : 0), z: z - (x < 0 ? 1.0 : 0), y: H(x, z) - .16, s: .5, sy: .42, a: x }]), {})); const seat = V(BED[0] - .9, by + .22, BED[1] - 1.0), comb = V(COMB[0], cy + .30, COMB[1]); leafSeat(scene, seat.x, seat.y, seat.z, .6); honeycomb(scene, comb.x, comb.y, comb.z, .56);
+  const uy = H(...BUSH) - .02, dy = H(...DOTS); twig(scene, geo, BUSH[0], uy, BUSH[1], .72); leafSeat(scene, DOTS[0], dy, DOTS[1], .62); leafSeat(scene, DOTS[0] + .78, dy, DOTS[1] + .22, .72);
 
   // ---- kite on its string, rainbow, moon, clouds
   const kite = diamond(scene), peg = V(3.0, H(3.0, -8.2), -8.2), kiteAt = V(2.2, 7.4, -9.4); kite.scale.setScalar(.95); mesh(scene, new T.CylinderGeometry(.05, .07, .8, 8), standard('#95542d'), peg.x, peg.y + .3, peg.z); const line = new T.Line(new T.BufferGeometry().setFromPoints([peg.clone().setY(peg.y + .66), kiteAt]), new T.LineBasicMaterial({ color: '#ffffff' })); line.frustumCulled = false; scene.add(line); w.hide.push({ o: kite, only: 'none' });
   const rainbow = arc(scene, -6, -6, -64), moon = fullMoon(scene, -30, 34, -92); rainbow.scale.setScalar(3.0); moon.traverse(o => { o.frustumCulled = true; });
   const white = paint(), low = [], puff = mesh(scene, geo.airCloud1, white, -17, 1.4, 8.4); puff.castShadow = puff.receiveShadow = false; for (let i = 0; i < 15; i++) { const a = i * 2.4 + .4, q = rr(48, 104); low.push({ x: sin(a) * q, z: cos(a) * q - 10, y: rr(-22, -11), s: rr(2, 4.2), a: r() * 6 }); } const drift = many(geo.airMist, white, low, false); drift.receiveShadow = false; scene.add(drift); isl.sky.visible = false; const high = []; for (let i = 0; i < 9; i++) { const a = i * 2.4 + 1, q = rr(60, 120); high.push({ x: sin(a) * q, z: cos(a) * q, y: rr(14, 40), s: rr(2.4, 4.6), a: rr(-.4, .4) }); } const above = many(geo.airCloud1, white, high, false); above.receiveShadow = false; scene.add(above);
 
-  // ---- the five families
+  // ---- the families
   const P = (x, dy, z) => V(x, H(x, z) + dy, z), tx = TREE[0] + 4, tz = TREE[1] + .5, ty = H(...TREE) - .1, near = (v, x, y, z) => v.clone().add(V(x, y, z)), roost = V(-5.91 + tx, 4.2 + ty, -.35 + tz), larva = near(comb, 0, .345, 0), worm = near(seat, 0, .425, 0), chick = V(NEST[0], H(...NEST) + ny + .78, NEST[1] + .1), perch = V(-3.22 + tx, 1.80 + ty, .98 + tz);
   const fly = await families(ctx, w, { fast: 7,
     eagle: { size: .95, k: .88, young: .55, portion: 1.12, home: chick, visit: near(chick, 2.0, .7, 1.0), spot: P(3.0, 2.5, -1.2), path: t => V(.4 + 9.2 * sin(t * .21), 10.4 + .7 * sin(t * .5), -2.4 + 7.6 * cos(t * .21)) },
@@ -106,7 +107,9 @@ export async function build(ctx, isl) {
     bat: { size: .56, k: .65, young: .30, portion: .56, home: V(-4.96 + tx, 3.80 + ty, -.27 + tz), spot: P(-3.6, 2.0, 1.2), call: V(-1.08, -.1, .28), path: (t, n) => roost.clone().lerp(V(-3.6 + 4.4 * sin(t * .8), 4.0 + .7 * sin(t * 1.7), 1.2 + 2.6 * cos(t * .8)), n) },
     butterfly: { size: .50, k: .6, young: .36, portion: .5, home: worm, visit: near(worm, .84, .44, .16), spot: P(BED[0] + 1.6, 1.35, BED[1] + .2), path: t => V(BED[0] + 1.9 * sin(t * .43), 2.1 + .3 * cos(1.9 * t), BED[1] + 1.3 * sin(t * .71)) },
     bee: { size: .46, k: .55, young: .28, portion: .46, home: larva, visit: near(larva, .62, .38, .24), spot: P(COMB[0] - 1.6, 1.3, COMB[1] + 1.6), path: t => V(COMB[0] - 1 + 1.7 * sin(t * .61), 2.0 + .22 * cos(2.6 * t), COMB[1] + 2.3 + 1.2 * sin(t * .97)) },
-    yaw: (id, t, n, b) => id === 'owl' ? .35 : id === 'eagle' ? t * .21 + PI / 2 : id === 'bat' ? atan2(cos(t * .8) * 3.5, -sin(t * .8) * 2.1) * ease(.4, .8, n) : id === 'butterfly' ? atan2(.82 * cos(t * .43), .92 * cos(t * .71)) : atan2(1.04 * cos(t * .61), 1.16 * cos(t * .97)) });
+    humming: { size: .44, k: .6, young: .40, portion: .50, home: V(BUSH[0], uy + 1.10, BUSH[1]), visit: V(BUSH[0] + .58, uy + 1.30, BUSH[1] + .12), spot: P(BUSH[0] + .5, 2.1, BUSH[1] + .7), path: t => V(BUSH[0] + .9 * sin(t * .57), uy + 2.0 + .25 * sin(t * 1.3), BUSH[1] - .3 + .6 * sin(t * .83)) },
+    ladybug: { size: .42, k: .55, young: .36, portion: .46, home: V(DOTS[0], dy + .43, DOTS[1]), visit: V(DOTS[0] + .62, dy + .86, DOTS[1] + .30), rest: V(DOTS[0] + .78, dy + .56, DOTS[1] + .22), spot: P(DOTS[0] + 1.0, 1.45, DOTS[1] + .9), path: t => V(DOTS[0] + .5 + 1.2 * sin(t * .49), dy + 1.7 + .25 * cos(t * 1.7), DOTS[1] - .2 + .9 * sin(t * .77)) },
+    yaw: (id, t, n, b) => id === 'owl' ? .35 : id === 'eagle' ? t * .21 + PI / 2 : id === 'bat' ? atan2(cos(t * .8) * 3.5, -sin(t * .8) * 2.1) * ease(.4, .8, n) : id === 'butterfly' ? atan2(.82 * cos(t * .43), .92 * cos(t * .71)) : id === 'humming' ? .5 * sin(t * .4) : id === 'ladybug' ? atan2(.59 * cos(t * .49), .69 * cos(t * .77)) : atan2(1.04 * cos(t * .61), 1.16 * cos(t * .97)) });
   w.flutter(3, ['#ffffff', '#ffd23f', '#ff9fc4'], (i, t) => { const [x, z] = [BED, [COMB[0] - 1, COMB[1] + 2.4], [-2.6, -5.6]][i]; return V(x + 1.6 * sin(t * .5 + i * 2), 1.0 + .3 * sin(t * 1.1 + i), z + 1.1 * cos(t * .4 + i)); });
 
   // ---- things to tap

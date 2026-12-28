@@ -34,6 +34,8 @@ export function doze(b) {
     const k = ease(0, 2.6, s); q.shutEyes = R.open ? 0 : k; if (B.head) { B.head.rotation.y *= 1 - k; B.head.rotation.z *= 1 - .6 * k; } if (B.neck) B.neck.rotation.y *= 1 - k;
     if (R.sink) q.lift -= R.sink * k * q.scale; if (q.id === 'snake') q.rear = -.31 * k; 
     if (q.id === 'eagle' || q.id === 'butterfly' || q.id === 'bee') { const to = q.id === 'eagle' ? -1.05 : q.id === 'bee' ? .25 : 1.38; for (const [n, g] of LR) { B['f1' + n].rotation.z = lerp(B['f1' + n].rotation.z, g * to, k); B['f2' + n].rotation.z *= 1 - k; } if (q.id === 'butterfly') B.body.rotation.x *= 1 - k; } // the wings rest
+    else if (q.id === 'humming') for (const [n, g] of LR) { const f = B['f1' + n].rotation, e = B['f2' + n].rotation; f.y = lerp(f.y, g * 1.22, k); f.z = lerp(f.z, -g * .30, k); e.y *= 1 - k; e.z *= 1 - k; }
+    else if (q.id === 'ladybug') B.body.userData.shut = k;
     else if (q.sea && B.jaw) q.pitch += .10 * k;
   });
 }
@@ -48,7 +50,7 @@ export function lids(b, dt, tired) { const g = b.gz, to = max(tired * .42, b.shu
 // ---------- when it is time, and what happens then
 export const PLAY = 11, FALL = 60; // minutes of playing before the sun goes down, and how many seconds that takes. The good night comes after it, about 12 to 15 minutes from the start
 const AWAKE = ['owl', 'bat']; // they wake up when the others go to sleep
-const LAND = { eagle: [1.0, .30, -.15], butterfly: [.62, .16, -.05], bee: [.52, .14, -.05] }; // where a flyer comes down to sleep, seen from its little one
+const LAND = { eagle: [1.0, .30, -.15], butterfly: [.62, .16, -.05], bee: [.52, .14, -.05], humming: [.42, .10, .02], ladybug: [.40, .08, .05] }; // where a flyer comes down to sleep, seen from its little one
 const NEXT = [[.72, .95], [.02, 1.45], [1.35, .55], [-1.15, .95], [1.5, 1.2], [-.6, 1.6]]; // where a little one lies beside its mother: to the side, towards the camera. The first free one is used
 
 // api: state(), world(), name(), job(), fingers(), busy() something is being shown, feeding(), walk, lost, who(), focus(a) look at this family, night(v) or night() → how dark it is, ui(), isl(), all, C, size(),
