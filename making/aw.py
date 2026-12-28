@@ -61,6 +61,7 @@ elif cmd=='scenery':
 elif cmd=='sound':
     import numpy as np,soundfile as sf;R=32000;s=spec(a[1]);w=a[1];P={}
     enc=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+    if s.get('more'):P=json.load(open(f'../sound/{w}.json')) # an older pack: only the new recordings and lines are added
     kb=s.get('voice','56k') # a lower number (40k, 32k) makes the voice lines smaller
     sys.path.insert(0,'src');import voice;say=lambda t:voice.say(t,.92,kb) # a new line first needs: python3 src/voice.py learn
     for n,c in s['clips'].items(): # name: {file, from, for, loop, rate, low, high, again: [times, pause]}
@@ -72,16 +73,16 @@ elif cmd=='sound':
         else:x[:640]*=np.linspace(0,1,640);x[-m:]*=np.linspace(1,0,m)
         sf.write('out/c.wav',x,R);run(f"ffmpeg -y -loglevel error -i out/c.wav -b:a {c.get('kb','56k')} out/c.mp3");P[n]=enc('out/c.mp3') # kb: a lower number for a soft sound in the background
     if s.get('keep'):old=json.load(open(f'../sound/{w}.json'));P.update({k:old[k] for k in s['keep']}) # recordings that are only in the pack, not in recordings/
-    P[w+'_hi']=say(s['hi'])
-    for q in s['animals']:
+    if s.get('hi'):P[w+'_hi']=say(s['hi'])
+    for q in s.get('animals',[]):
         for k in 'nsfbx':P[q['id']+'_'+k]=say(q[k])
-    for k,t in s['things'].items():P[f't_{w}_{k}']=say(t[1])
+    for k,t in s.get('things',{}).items():P[f't_{w}_{k}']=say(t[1])
     for k,t in s.get('extra',{}).items():P[k]=say(t)
     json.dump(P,open(f'../sound/{w}.json','w'),separators=(',\n',':'));print(w,len(P),'sounds',os.path.getsize(f'../sound/{w}.json')>>10,'KB')
 elif cmd=='data':
     w=a[1];s=spec(w);D=json.load(open('../data.json'));Z=os.path.getsize
     for f in glob.glob('../models/a/*.json'):D['size'][os.path.basename(f)[:-5]]=Z(f)
-    D['size'][w]=Z(f'../models/{w}.json');D['total'][w]=D['size'][w]+Z(f'../sound/{w}.json')+Z('../sound/common.json')+sum(D['size'][i] for i in s['models']);D['labels'].update({k:t[0] for k,t in s['things'].items()});D['worlds'][w]={'title':s['title'],'animals':[{'id':q['id'],'name':q['name']} for q in s['animals']]};json.dump(D,open('../data.json','w'),indent=1);print(w,D['total'][w]>>10,'KB to load')
+    D['size'][w]=Z(f'../models/{w}.json');D['total'][w]=D['size'][w]+Z(f'../sound/{w}.json')+Z('../sound/common.json')+sum(D['size'][i] for i in s['models']);D['labels'].update({k:t[0] for k,t in s.get('things',{}).items()});new=[{'id':q['id'],'name':q['name']} for q in s['animals']];old=[q for q in D['worlds'].get(w,{}).get('animals',[]) if q['id'] not in [n['id'] for n in new]] if s.get('more') else [];D['worlds'][w]={'title':s['title'],'animals':old+new};json.dump(D,open('../data.json','w'),indent=1);print(w,D['total'][w]>>10,'KB to load')
 elif cmd=='done':
     for f in glob.glob('../*.js'):run(['node','--check',f])
     json.load(open('../data.json'));print(run('cd .. && node make-offline.mjs').strip())

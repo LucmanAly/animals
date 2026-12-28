@@ -18,6 +18,9 @@ def lines(): # pack -> (smaller voice, speed, loudest, {name: text})
     for w,d in W.items():
         if w!='sea':L[w]=('56k',.92,.86,{w+'_hi':d['hi'],**{a['id']+'_'+k:a[k] for a in d['animals'] for k in 'nsfbx'},**{f't_{w}_{k}':t for k,t in d['things'].items()}})
     L['common']=('56k',.92,.86,C)
+    for w in W: # animals that came later: worlds/farm.json and so on
+        f=f'{ROOT}/worlds/{w}.json'
+        if w!='sea' and os.path.exists(f):s=json.load(open(f));L[w][3].update({a['id']+'_'+k:a[k] for a in s.get('animals',[]) for k in 'nsfbx'});L[w][3].update({f't_{w}_{k}':t[1] for k,t in s.get('things',{}).items()})
     for w in('air','sea','desert','beach','dino','town'):
         s=json.load(open(f'{ROOT}/worlds/{w}.json'));L[w]=(s.get('voice','56k'),.92,.86,{w+'_hi':s['hi'],**{a['id']+'_'+k:a[k] for a in s['animals'] for k in 'nsfbx'},**{f't_{w}_{k}':t[1] for k,t in s['things'].items()},**s.get('extra',{})})
     L.update({p:('40k',.86,.70,t) for p,t in bed.LINES.items()});L.update({'play-'+p:('32k',.92,.86,t) for p,t in plays.G.items()});L.update({p:('40k',.92,.86,t) for p,t in lost.LINES.items()});L['island']=('56k',.92,.86,island_sound.LINES);return L
@@ -83,4 +86,8 @@ if __name__=='__main__':
         for p,(kb,sp,loud,D) in lines().items():
             if len(sys.argv)>2 and p not in sys.argv[2:]:continue
             f=f'../sound/{p}.json';o=open(f).read();P=json.loads(o);a=len(o);P.update({k:say(t,sp,kb,loud) for k,t in D.items()});json.dump(P,open(f,'w'),separators=(',\n',':'));print(p,len(D),'lines',a>>10,'->',os.path.getsize(f)>>10,'KB',flush=True)
+    elif c=='add': # only the lines a pack does not have yet
+        for p,(kb,sp,loud,D) in lines().items():
+            f=f'../sound/{p}.json';P=json.load(open(f));N={k:t for k,t in D.items() if k not in P}
+            if N:P.update({k:say(t,sp,kb,loud) for k,t in N.items()});json.dump(P,open(f,'w'),separators=(',\n',':'));print(p,'+',len(N),'lines',os.path.getsize(f)>>10,'KB',flush=True)
     else:print(open(__file__).read().split('import json')[0])

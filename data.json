@@ -37,7 +37,7 @@
   "jelly": 270378,
   "sloth": 574150,
   "fox": 522056,
-  "farm": 1786712,
+  "farm": 1817454,
   "savanna": 930093,
   "sea": 845706,
   "ice": 939344,
@@ -88,10 +88,14 @@
   "trikekid": 263337,
   "stego": 477746,
   "ankylo": 498495,
-  "ankykid": 272108
+  "ankykid": 272108,
+  "dog": 482720,
+  "duckling": 220525,
+  "pig": 425836,
+  "duck": 419657
  },
  "total": {
-  "farm": 6727612,
+  "farm": 8717332,
   "savanna": 6398747,
   "sea": 6576372,
   "ice": 6062204,
@@ -249,6 +253,18 @@
     {
      "id": "goat",
      "name": "Goat"
+    },
+    {
+     "id": "pig",
+     "name": "Pig"
+    },
+    {
+     "id": "duck",
+     "name": "Duck"
+    },
+    {
+     "id": "dog",
+     "name": "Dog"
     }
    ]
   },

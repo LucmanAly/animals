@@ -1,0 +1,160 @@
+{
+ "more": true,
+ "title": "Farm",
+ "animals": [
+  {
+   "id": "pig",
+   "name": "Pig",
+   "n": "This is a pig. It has a round, flat nose.",
+   "s": "A pig says, oink, oink!",
+   "f": "Pigs love pumpkins. Can you feed the pig?",
+   "b": "A baby pig is called a piglet.",
+   "x": "Pigs roll in the mud. It keeps them cool!"
+  },
+  {
+   "id": "duck",
+   "name": "Duck",
+   "n": "This is a duck. It swims on the pond.",
+   "s": "A duck says, quack, quack!",
+   "f": "Ducks eat water plants. Can you feed the duck?",
+   "b": "A baby duck is called a duckling.",
+   "x": "Look, the head goes down, and the tail goes up!"
+  },
+  {
+   "id": "dog",
+   "name": "Dog",
+   "n": "This is a sheepdog. It helps the farmer.",
+   "s": "A dog says, woof, woof!",
+   "f": "Dogs love bones. Can you give the dog one?",
+   "b": "A baby dog is called a puppy.",
+   "x": "The sheepdog runs around the sheep and keeps them together!"
+  }
+ ],
+ "clips": {
+  "pig": {
+   "file": "farm-pig.mp3",
+   "from": 0,
+   "for": 3.3,
+   "low": 120
+  },
+  "duck": {
+   "file": "farm-duck.mp3",
+   "from": 3.3,
+   "for": 2.4,
+   "low": 200
+  },
+  "dog": {
+   "file": "farm-dog.mp3",
+   "from": 0,
+   "for": 2.8,
+   "low": 120
+  }
+ },
+ "models": [
+  "cow",
+  "calf",
+  "horse",
+  "sheep",
+  "hen",
+  "chick",
+  "goat",
+  "kid",
+  "pig",
+  "duck",
+  "duckling",
+  "dog"
+ ],
+ "bake": {
+  "pig": {
+   "size": 1024,
+   "tris": 13000,
+   "head": 1.1
+  },
+  "duck": {
+   "size": 896,
+   "tris": 12000,
+   "head": 1.15
+  },
+  "duckling": {
+   "size": 512,
+   "tris": 6000,
+   "head": 0.85
+  },
+  "dog": {
+   "size": 1024,
+   "tris": 14000,
+   "head": 1.15
+  }
+ },
+ "scenery": {
+  "f_bone": 900
+ },
+ "take": {
+  "f_seagrass": [
+   "beach",
+   "f_seagrass",
+   1200
+  ]
+ },
+ "pics": {
+  "pig": {
+   "face": {
+    "c": [
+     0,
+     1.1,
+     0.95
+    ],
+    "R": 0.52,
+    "yaw": -0.5
+   },
+   "baby": [
+    "pig",
+    {
+     "head": 1.18,
+     "yaw": -0.7,
+     "fit": 0.72
+    }
+   ],
+   "food": "pumpkin"
+  },
+  "duck": {
+   "face": {
+    "c": [
+     0,
+     1.16,
+     0.56
+    ],
+    "R": 0.46,
+    "yaw": -0.6
+   },
+   "baby": [
+    "duckling",
+    {
+     "yaw": -0.7,
+     "fit": 0.76
+    }
+   ],
+   "food": "f_seagrass"
+  },
+  "dog": {
+   "face": {
+    "c": [
+     0,
+     1.26,
+     0.8
+    ],
+    "R": 0.44,
+    "yaw": -0.5
+   },
+   "baby": [
+    "dog",
+    {
+     "head": 1.2,
+     "yaw": -0.7,
+     "fit": 0.72
+    }
+   ],
+   "food": "f_bone"
+  }
+ }
+}
