@@ -1,0 +1,113 @@
+{
+ "more": true,
+ "title": "Savanna",
+ "animals": [
+  {
+   "id": "rhino",
+   "name": "Rhino",
+   "n": "This is a rhino. It has two horns on its nose.",
+   "s": "A rhino snorts and puffs. Listen!",
+   "f": "Rhinos eat grass. Can you feed the rhino?",
+   "b": "A baby rhino is called a calf.",
+   "x": "Little birds ride on the rhino. They eat the bugs!"
+  },
+  {
+   "id": "cheetah",
+   "name": "Cheetah",
+   "n": "This is a cheetah. It has black lines on its face.",
+   "s": "A cheetah cannot roar. It purrs, just like this cat!",
+   "f": "Cheetahs eat meat. Can you feed the cheetah?",
+   "b": "A baby cheetah is called a cub.",
+   "x": "The cheetah is the fastest runner on land!"
+  }
+ ],
+ "clips": {
+  "rhino": {
+   "file": "savanna-rhino.mp3",
+   "from": 0,
+   "for": 2.6,
+   "low": 150
+  },
+  "cheetah": {
+   "file": "cat-purr.mp3",
+   "from": 1,
+   "for": 3.2,
+   "low": 120
+  }
+ },
+ "models": [
+  "lion",
+  "lioness",
+  "elephant",
+  "ecalf",
+  "giraffe",
+  "zebra",
+  "hippo",
+  "rhino",
+  "rcalf",
+  "cheetah",
+  "ccub"
+ ],
+ "bake": {
+  "rhino": {
+   "size": 896,
+   "tris": 13000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "rcalf": {
+   "size": 512,
+   "tris": 7000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "cheetah": {
+   "size": 1024,
+   "tris": 14000,
+   "head": 1.1,
+   "fine": 78
+  },
+  "ccub": {
+   "size": 512,
+   "tris": 8000,
+   "head": 1.1,
+   "fine": 78
+  }
+ },
+ "scenery": {
+  "oxbird": 900,
+  "oxwing": 160
+ },
+ "pics": {
+  "rhino": {
+   "face": {
+    "face": 1.12,
+    "yaw": -0.55
+   },
+   "baby": [
+    "rcalf",
+    {
+     "head": 1.12,
+     "yaw": -0.7,
+     "fit": 0.74
+    }
+   ],
+   "food": "f_grass"
+  },
+  "cheetah": {
+   "face": {
+    "face": 1.04,
+    "yaw": -0.55
+   },
+   "baby": [
+    "ccub",
+    {
+     "head": 1.16,
+     "yaw": -0.7,
+     "fit": 0.74
+    }
+   ],
+   "food": "f_meat"
+  }
+ }
+}

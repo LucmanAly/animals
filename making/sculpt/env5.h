@@ -1,3 +1,9 @@
 // Food and small things for the animals of Step M
 static M bone(V p){M m;V c1=hex(0xfff3dc),c2=hex(0xe2c89a);V o=p-V{0,.12f,0};V q{fabsf(o.x),o.y,o.z};float d=cap(q,{0,0,0},{.24f,0,0},.062f,.070f);for(int i=-1;i<=1;i+=2)d=smin(d,ell(q,{.315f,0,.068f*i},{.098f,.086f,.088f}),.035f);m.add(d,FULL?mix(c1,c2,.55f*ss(.10f,.0f,o.y+.09f)+.25f*vn({p.x*9,p.y*22,p.z*22})):c1,.45f,0,.02f);return m;}
-#define ENV5 {"f_bone",bone,{-.48f,-.03f,-.24f},{.48f,.28f,.24f},.008f,1.3f,0}
+// a small bird that rides on the rhino (an oxpecker): brown, red bill, yellow ring round the eye. The wing is a piece of its own, stretched out to +x
+static M oxbird(V p){M m;V q{fabsf(p.x),p.y,p.z};V br=hex(0x8a6448),br2=hex(0x5e4330),bf=hex(0xf0c98c),rd=hex(0xe8392c),yl=hex(0xffcf33),bk=hex(0x14100f);V o=rx(p-V{0,.185f,-.01f},-.45f);
+ float b=ell(o,{0,0,0},{.092f,.096f,.150f});b=smin(b,ell(p,{0,.315f,.085f},{.078f,.076f,.080f}),.05f);V c=mix(br,bf,ss(.02f,-.03f,o.y+.15f*o.z));c=mix(c,br2,.5f*vn(p*30)*ss(-.01f,.03f,o.y));V e=q-V{.058f,.335f,.118f};c=mix(c,yl,ss(.034f,.028f,len(e)));m.add(b,c,.8f,0,.02f);m.add(sph(e,{.006f,0,.004f},.019f),bk,.15f,0,.002f);
+ m.add(cap(p,{0,.310f,.150f},{0,.292f,.225f},.027f,.008f),rd,.35f,0,.004f);m.add(smax(cap(o,{0,.01f,-.12f},{0,.0f,-.30f},.050f,.034f),fabsf(o.y-.005f)-.012f,.01f),br2,.8f,0,.02f);m.add(cap(q,{.035f,.10f,.02f},{.038f,.012f,.03f},.011f,.010f),bk,.5f,0,.008f);m.add(cap(q,{.038f,.010f,.00f},{.040f,.010f,.065f},.010f,.007f),bk,.5f,0,.006f);
+ return m;}
+static M oxwing(V p){M m;V br=hex(0x8a6448),br2=hex(0x5e4330);float t=cl(p.x/.30f);float w=.085f*(1-.55f*t*t);float d=smax(smax(fabsf(p.z+.03f*t)-w,fabsf(p.x-.15f)-.16f,.03f),fabsf(p.y-.02f*sinf(t*3.f))-.010f,.010f);m.add(d,mix(br,br2,ss(.02f,-.06f,p.z)),.8f,0,.02f);return m;}
+#define ENV5 {"oxbird",oxbird,{-.16f,-.02f,-.36f},{.16f,.44f,.28f},.006f,1.2f,0},{"oxwing",oxwing,{-.05f,-.06f,-.16f},{.36f,.08f,.14f},.006f,1.2f,0},{"f_bone",bone,{-.48f,-.03f,-.24f},{.48f,.28f,.24f},.008f,1.3f,0}

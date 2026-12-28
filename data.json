@@ -38,7 +38,7 @@
   "sloth": 501115,
   "fox": 449753,
   "farm": 1817454,
-  "savanna": 930093,
+  "savanna": 949767,
   "sea": 845706,
   "ice": 939344,
   "jungle": 1479689,
@@ -92,11 +92,15 @@
   "dog": 414453,
   "duckling": 195245,
   "pig": 356116,
-  "duck": 358869
+  "duck": 358869,
+  "cheetah": 457961,
+  "ccub": 237701,
+  "rhino": 344598,
+  "rcalf": 174050
  },
  "total": {
   "farm": 8571474,
-  "savanna": 6398747,
+  "savanna": 7440524,
   "sea": 6576372,
   "ice": 6062204,
   "jungle": 6385470,
@@ -290,6 +294,14 @@
     {
      "id": "hippo",
      "name": "Hippo"
+    },
+    {
+     "id": "rhino",
+     "name": "Rhino"
+    },
+    {
+     "id": "cheetah",
+     "name": "Cheetah"
     }
    ]
   },
