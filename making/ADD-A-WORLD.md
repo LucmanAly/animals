@@ -29,6 +29,7 @@ There is no need to open `models/ sound/ pic/ lib/ sw.js making/old/` (megabytes
 - Realistic, bright, friendly 3D. Soft shapes with colour variation. No outlines, no cartoon eyebrows. Nothing scary, no hunting shown.
 - Lines: one or two short sentences, simple words, true facts. Say "one of the" unless a record is certain.
 - Sounds: real recordings with a free licence (CC0, CC BY, public domain), put in `making/recordings/`. Open each sound's own page first: one "polar bear" was a man talking and a "tiger roar" was AI. If no real one exists, say so in the credits.
+- **How a word is said**: first `python3 src/voice.py learn` for new lines, then read what it prints. `src/voice.py` explains the signs and how to mend a word. Do not write sounds without a vowel (Mmm, Zzz) or letters in a row; `Shh`, `Shhh`, `Brrr` and `Hisssss` are known.
 - To save weight in `worlds/W.json`: `"voice": "40k"` makes the voice lines smaller; `"again": [2, 0.5]` in a clip plays a very short call twice, with a pause.
 - Weight: under 1.1 million triangles in `aw.py shot`, under 7 MB to load. `node src/lighten.mjs scenery WORLD` and `node src/lighten.mjs pack NAME...` (animals) make the files about a fifth smaller and change nothing. Use `many()` for copies and `like` for lighter far copies.
 - Leave the finished worlds alone. Shared files (`core.js`, `land.js`, `swim.js`, `main.js`) get small additions only.

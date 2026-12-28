@@ -36,6 +36,7 @@ The record of the work, one entry for each finished step. Branches: `next` holds
 | D3 | Dinosaur sounds, food, activities | done |
 | D4 | Walking, night, full check of the whole world | done, check point 6 |
 | F | Loose ends: way in from the main menu, town waits, heads, mouths in the sea | done, check point 7 |
+| V | The voice: every line said again with the right sounds | done, check point 8 |
 
 Limits for a place: under 1.1 million triangles, about 100 to 115 MB of picture memory, under 7 MB to load, one place in memory at a time.
 
@@ -903,7 +904,21 @@ Not checked: a real iPhone.
 - The helmets of the two firefighters in front, seen from behind inside the fire truck, still go over the edge sideways: they sit right beside the camera.
 - With the mouth wide open (more than when eating) the octopus shows a tiny gap beside its tongue.
 
-## Open in the whole project (28 December 2026, after step F)
+## Step V, the voice (28 December 2026). Check point 8
+**What was wrong**: Kokoro's own reader (espeak) turned the text into sounds. It spelled Brrr, Mmm and Shhh as letters, said "live" and "lives" like in "nine lives" (15 lines), "octopuses" and "T. rex" wrong, and used other signs than those the voice was trained with.
+
+**Done**
+- `src/voice.py` is the one voice for all lines (before: five copies). `said.json` holds the sounds of each line, made by misaki, the reader the voice was trained with. A wrong word is mended in `SAY` or in `said.json`, then `voice.py again`.
+- All 638 lines said again in the same voice, same speed and loudness. Recordings, music and file names are untouched.
+- "Shhh" and the end of "Hisssss" are made from the voice's own hiss, because the voice cannot hold a sound without a vowel. "Mmm" could not be made well: the two lines say "Yum" now. "Look, a home!" sounded like "Look at home": now "Look, here is a home!"
+
+**Measured**
+- All lines turned back into text by a listening program (Parakeet), the doubtful ones by a second one (Whisper): 600 of 638 word for word; the rest are other spellings (meercat, nay), "Shh" that is no word, or small slips of the listener. Five unclear ones were mended.
+- The voice files are 0.2 MB smaller together.
+
+**Not checked**: no person has listened. Whether it sounds natural to a child is a guess.
+
+## Open in the whole project (28 December 2026, after step V)
 - Never tried on a real iPhone: speed, memory, sound, and how easy it is for a small child.
 - Not listened to: all voice lines and recordings since step 4. They were chosen by their pages and by numbers.
 - No free recording found: deep call of the ostrich, pelican, crab, hermit crab. The game says so or uses another sound.

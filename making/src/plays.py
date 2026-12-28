@@ -1,6 +1,7 @@
 # The spoken lines of the games in the town (island/plays.js): cd making && python3 src/plays.py [road|shop|school|home|hospital|fire|siren|cardoor]          -> ../sound/play-NAME.json
 # They are loaded only when the first game of that pack begins, so the town itself does not get heavier. A new pack: a line in G.
-import json,base64,subprocess,hashlib,os,sys,numpy as np,soundfile as sf
+import json,base64,subprocess,os,sys,numpy as np,soundfile as sf
+from voice import say
 G={'road':{
  'c_hi':"Let's cross the road together!",
  'c_red':"Stop! The light is red. Red means stop.",
@@ -16,7 +17,7 @@ G={'road':{
  'r_in':"The bus stops, and the doors open. In we go!",
  'r_sit':"We sit down. Off we go!",
  'r_red':"The light is red. The bus stops, too.",
- 'r_home2':"Look, a home!",'r_hospital':"Look, the hospital!",'r_fire':"Look, the fire station!",'r_school':"Look, the school!",'r_home1':"Look, another home!",'r_shop':"Look, the shop!",
+ 'r_home2':"Look, here is a home!",'r_hospital':"Look, the hospital!",'r_fire':"Look, the fire station!",'r_school':"Look, the school!",'r_home1':"Look, another home!",'r_shop':"Look, the shop!",
  'r_bell':"Press the bell! Then the bus stops for us.",
  'r_out':"The bus stops. Out we go!",
  'r_bye':"Thank you, driver! Bye-bye!",
@@ -41,7 +42,7 @@ G={'road':{
  'k_bus':"The doors open. Say bye-bye, and hop in!",
  'k_bye':"Bye-bye! I will be here when you come back.",
  'k_sit':"Off we go to school!",
- 'k_home2':"Look, a home!",'k_hospital':"Look, the hospital!",'k_fire':"Look, the fire station!",'k_shop':"Look, the shop!",
+ 'k_home2':"Look, here is a home!",'k_hospital':"Look, the hospital!",'k_fire':"Look, the fire station!",'k_shop':"Look, the shop!",
  'k_red':"The light is red. The school bus waits.",
  'k_there':"We are at school!",
  'k_in':"This is our classroom!",
@@ -71,7 +72,7 @@ G={'road':{
  'h_rub':"Rub, rub, rub! The soap makes bubbles.",
  'h_clean':"Now our hands are clean!",
  'h_eat':"We all sit down together. Now we eat!",
- 'h_soup':"Mmm, warm soup!",
+ 'h_soup':"Yum, warm soup!",
  'h_full':"That was yummy! Now our tummies are full.",
  'h_teeth':"After dinner, we brush our teeth. Take your toothbrush!",
  'h_brush':"Brush, brush, brush! Up and down, and round and round.",
@@ -133,14 +134,9 @@ FX={'siren':('town-siren.mp3',3.72,7.7,300,2600,32),'cardoor':('home-cardoor.mp3
 def clip(f,a,d,lo,hi,kb=56):
     R=16000 if hi<3000 else 32000;x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-ss',str(a),'-t',str(d),'-i','recordings/'+f,'-ac','1','-ar',str(R),'-af',f'highpass=f={lo},lowpass=f={hi}','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
     x-=x.mean();x=np.tanh(x*min(.17/(np.sqrt((x**2).mean())+1e-9),2.4/(abs(x).max()+1e-9))/.8)*.8;m=int(.25*R);x[:R//100]*=np.linspace(0,1,R//100);x[-m:]*=np.linspace(1,0,m);sf.write('out/c.wav',x,R);subprocess.run(['ffmpeg','-y','-loglevel','error','-i','out/c.wav','-b:a',f'{kb}k','out/c.mp3'],check=True);return base64.b64encode(open('out/c.mp3','rb').read()).decode()
-K=None;os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..');os.makedirs('tts/out',exist_ok=True);os.makedirs('out',exist_ok=True)
-def say(t):
-    global K;p='tts/out/'+hashlib.md5((t+'0.9232k').encode()).hexdigest()[:12]+'.mp3'
-    if not os.path.exists(p):
-        if K is None:from kokoro_onnx import Kokoro;K=Kokoro('tts/kokoro-v1.0.onnx','tts/voices-v1.0.bin')
-        x,r=K.create(t,voice='af_heart',speed=.92,lang='en-us');i=np.flatnonzero(abs(x)>.01);x=x[max(0,i[0]-int(.04*r)):i[-1]+int(.12*r)];sf.write('out/play.wav',x/abs(x).max()*.86,r);subprocess.run(['ffmpeg','-y','-loglevel','error','-i','out/play.wav','-ac','1','-ar','24000','-b:a','32k',p],check=True)
-    return base64.b64encode(open(p,'rb').read()).decode()
-for n,q in FX.items():
-    if n in sys.argv or len(sys.argv)<2:json.dump({n:clip(*q)},open(f'../sound/fx-{n}.json','w'));print('fx',n,os.path.getsize(f'../sound/fx-{n}.json')>>10,'KB')
-for n in [q for q in sys.argv[1:] if q in G] or ([] if sys.argv[1:] else G):
-    f=f'../sound/play-{n}.json';P={k:say(t) for k,t in G[n].items()};P.update({k:clip(*q) for k,q in REC.get(n,{}).items()});json.dump(P,open(f,'w'),separators=(',\n',':'));print(n,len(P),'sounds',os.path.getsize(f)>>10,'KB')
+if __name__=='__main__':
+    os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..');os.makedirs('out',exist_ok=True)
+    for n,q in FX.items():
+        if n in sys.argv or len(sys.argv)<2:json.dump({n:clip(*q)},open(f'../sound/fx-{n}.json','w'));print('fx',n,os.path.getsize(f'../sound/fx-{n}.json')>>10,'KB')
+    for n in [q for q in sys.argv[1:] if q in G] or ([] if sys.argv[1:] else G):
+        f=f'../sound/play-{n}.json';P={k:say(t,.92,'32k') for k,t in G[n].items()};P.update({k:clip(*q) for k,q in REC.get(n,{}).items()});json.dump(P,open(f,'w'),separators=(',\n',':'));print(n,len(P),'sounds',os.path.getsize(f)>>10,'KB')
