@@ -27,7 +27,7 @@ export async function town({ w, tall, see, pause, both, darker, each, yawn: gape
   if (there) { guide.face = .28; kid.face = .12; see({ x: 1.42, y: tall() ? 1.02 : 1.12, z: 14.3, d: tall() ? 4.3 : 4.5, yaw: .35, p: .05 }); } else see('above');
   darker(.10, 6); const first = both('b_people', 7.4); await pause(2.6); if (there) { yawn(guide); await pause(1.3); yawn(kid); } day.folk.forEach((p, i) => { if (p !== guide && p !== kid && p.root.visible) pause((i * 1.37) % 4).then(() => yawn(p)); }); light.shop = 1; await first;
   // ---- the cat and its kittens, right beside them
-  const cat = w.animals.cat; if (cat) { const b = cat.beast; cat.asleep = true; see({ x: b.x, y: .46, z: b.z, d: tall() ? 4.0 : 3.6, yaw: cat.yaw ?? 0, p: .20 }); darker(.12, 5); await pause(2.4); const said = both('b_cat', 5); gape(b); await pause(1.3); cat.kids.forEach((k, i) => pause(i * .5).then(() => gape(k))); await pause(2.6); doze(b); await pause(1.0); cat.kids.forEach((k, i) => pause(i * .4).then(() => doze(k))); await said; await pause(1.2); }
+  const cat = w.animals.cat; if (cat) { const b = cat.beast; cat.asleep = true; see({ x: b.x + .1, y: .40, z: b.z, d: tall() ? 3.9 : 3.2, yaw: cat.yaw ?? 0, p: .20 }); darker(.12, 5); await pause(2.4); const said = both('b_cat', 5); gape(b); await pause(1.3); cat.kids.forEach((k, i) => pause(i * .5).then(() => gape(k))); await pause(2.6); doze(b); await pause(1.0); cat.kids.forEach((k, i) => pause(i * .4).then(() => doze(k))); await said; await pause(2.6); }
   // ---- the shop closes
   front('shop', 3.0, 13, 17); darker(.13, 6); await pause(2.8); const shut = both('b_shop', 4.6); await pause(1.7); light.shop = 0; day.tone('button', { root: w.houses.shop }, .3); await shut;
   // ---- two houses never sleep

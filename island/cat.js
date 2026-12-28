@@ -9,14 +9,14 @@ export const HOME = [-5.0, 14.05], YARD = [-7.7, 14.1, -2.7, 14.1, .72]; // YARD
 const BED = [-6.5, 14.2], WOOL = .15;
 
 export async function cat(ctx, w, H) {
-  const { scene } = w, mk = stand(ctx, w, H), a = await mk('cat', { x: HOME[0], z: HOME[1], yaw: .5, size: .60, home: .55, baby: 'kitten', bs: .36, bh: 1.12, babies: 2 }), b = a.beast;
-  const free = (x, z) => x > YARD[0] + .3 && x < YARD[2] - .2 && z > YARD[1] - .62 && z < YARD[1] + .55 && hypot(x - BED[0], z - BED[1]) > .62; for (const q of [b, ...a.kids]) q.free = free; a.kids.forEach((k, i) => k.place(HOME[0] + (i ? .95 : -.80), HOME[1] + (i ? .18 : .34), i ? -.4 : .5, .35));
+  const { scene } = w, at = { x: HOME[0] + 1.62, z: HOME[1] + .38 } /* where the ball of wool lies */, mk = stand(ctx, w, H), a = await mk('cat', { x: HOME[0], z: HOME[1], yaw: .5, size: .60, home: .55, baby: 'kitten', bs: .36, bh: 1.12, babies: 2 }), b = a.beast;
+  const free = (x, z) => x > YARD[0] + .3 && x < YARD[2] - .2 && z > YARD[1] - .42 && z < YARD[1] + .55 && hypot(x - BED[0], z - BED[1]) > .62 && hypot(x - at.x, z - at.z) > .42; for (const q of [b, ...a.kids]) q.free = free; a.kids.forEach((k, i) => k.place(HOME[0] + (i ? .85 : -.80), HOME[1] + (i ? .10 : .34), i ? -.4 : .5, .35));
   a.wide = 1.5; a.food = fetcher(ctx, w)('f_fish', .42); a.crumbs = ['#bfe4ff', '#7fb0de'];
 
   // ---- the cushion, and the ball of wool: strands wound round it in every direction
   { const g = new T.Group(), red = plain('#d9534f', { roughness: .95 }), rim = plain('#f6d9b0', { roughness: .95 }), pad = new T.Mesh(new T.SphereGeometry(.5, 28, 14), red), edge = new T.Mesh(new T.TorusGeometry(.47, .085, 10, 32), rim); pad.scale.set(1, .22, 1); pad.position.y = .10; edge.rotation.x = PI / 2; edge.position.y = .09; pad.castShadow = pad.receiveShadow = edge.castShadow = edge.receiveShadow = true; g.add(pad, edge); g.position.set(BED[0], H(...BED), BED[1]); scene.add(g); }
   const wool = new T.Group(), roll = new T.Group(), blue = plain('#3f8fd6', { roughness: .95 }), pale = plain('#7fbcf0', { roughness: .95 }); { const core = new T.Mesh(new T.SphereGeometry(WOOL * .95, 18, 12), blue), ring = new T.TorusGeometry(WOOL * .93, WOOL * .12, 6, 26); core.castShadow = true; roll.add(core); for (let i = 0; i < 9; i++) { const m = new T.Mesh(ring, i % 3 ? blue : pale), k = i / 9 * PI; m.rotation.set(k * 2.1, k * 1.3 + i, i * .7); m.scale.setScalar(1 + (i % 3) * .02); roll.add(m); } wool.add(roll); scene.add(wool); }
-  const at = { x: HOME[0] + 1.15, z: HOME[1] + .35 }, ball = { ...at, to: null }, axis = V(0, 0, 0), kick = (x, z, sp = 1.6) => { ball.to = { x, z, sp }; };
+  const ball = { ...at, to: null }, axis = V(0, 0, 0), kick = (x, z, sp = 1.6) => { ball.to = { x, z, sp }; };
   const tick = w.tick; w.tick = (dt, t) => {
     tick(dt, t); w.pickets.visible = !(ctx.focus() === a && !ctx.walking()) && !a.asleep; // the fence stands between the camera and the cat: it is gone while one looks at the cat from there
     const q = ball.to; if (q) { const dx = q.x - ball.x, dz = q.z - ball.z, d = hypot(dx, dz), v = Math.min(d, (q.sp * clamp(d * 1.6, .12, 1)) * dt); if (d < .02) ball.to = null; else { ball.x += dx / d * v; ball.z += dz / d * v; roll.rotateOnWorldAxis(axis.set(dz / d, 0, -dx / d), v / WOOL); } }
