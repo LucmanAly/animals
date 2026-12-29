@@ -995,3 +995,9 @@ Wish of the owner after trying J2: finding the way is too hard for a child of th
 - **Mended on the way**: on top of the mountain (air), on foot, a tap on the ground did nothing since step D4 (`w.top` in `walk.js`).
 - **Checked**: `simple` upright and sideways, by day and at night, also with 170 to 190 more taps on the way: always exactly ten taps, every friend whole in the picture, 2 to 12 seconds of walking for each tap; `grown` both ways up; a finger resting on the edge, a finger that slides, home from half-way, home pressed twice, with real touches; walking freely: `tour`, `map`, `walk`, `wander`, `leave`, `meet`; feeding of all seven families; bedtime both ways up; all ten other places above and on foot. Most triangles 824,209, pictures 87 MB, as before.
 - **Not known**: a real iPhone, and whether a child of three understands it.
+
+## Repair: the town games start again (29 December 2026)
+- **Fault**: since step J1 (f26b7f2, live since 84b8b57) none of the seven round buttons of the town started its game. In `enter()` of `island/main.js` a helper for the animals of the big jungle was called `join`, the same name as the function that starts a game, and hid it. Now it is only `w.joined`.
+- **Why nobody saw it**: after J1, J2 and K1 every place was opened, but no town game was started. After any change in `island/main.js` run `playtest.py cross` too (one minute): it taps the real button.
+- **Checked**: all seven games from start to end upright and sideways (fire and shop sideways at night), each begun from its button above and on foot; all ten places above and on foot; the big jungle.
+- **Left as it is**: a tap on the school or hospital itself rings a bell or opens the door for a moment and says a line. Only the round button leads inside.
