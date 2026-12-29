@@ -14,7 +14,7 @@ const CACHE = 'animal-worlds', FILES = {
  "icons/animal-worlds-512.png": "f598c09ca7",
  "index.html": "9a4a5a50b2",
  "jungle.js": "92137ff248",
- "land.js": "40505be1b6",
+ "land.js": "d972538818",
  "lib/font/baloo-2.woff2": "26fb4610d4",
  "lib/three/addons/environments/RoomEnvironment.js": "55f466192c",
  "lib/three/addons/libs/meshopt_decoder.module.js": "d428e73a00",

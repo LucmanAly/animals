@@ -1,4 +1,5 @@
 # Feeds every parent and every baby, by tapping and by dragging, with real taps and drags on the page. Run from making/:
+# The big jungle: python3 feedtest.py wild foot
 #   python3 feedtest.py WORLD [above|foot|game] [WIDTHxHEIGHT] [ANIMAL,ANIMAL]      above, foot: on the island. game: the main game
 # Prints one line for each animal, and at the end what went wrong. "hidden" means that scenery stands before somebody.
 import sys,http.server,functools,threading,os
@@ -21,13 +22,15 @@ with sync_playwright() as p:
             if ms:g.wait_for_timeout(ms)
         return False
     g.goto(U+('island/' if how!='game' else '')+'index.html?test=1');g.wait_for_function("document.title=='ready'")
-    if how!='game':g.click('#start');until("()=>app.state=='map'",2000,4,30);go(20);g.evaluate(f"()=>{{app.travel('{w}')}}");until("()=>app.state=='world'&&!app.world.map",4000,10,15)
+    if how!='game':g.click('#start');until("()=>app.state=='map'",2000,4,30);go(20);g.evaluate(f"()=>{{app.travel('{w}')}}");until("()=>(app.state=='world'||app.state=='walk')&&!app.world.map",4000,10,15)
     else:g.evaluate(f"()=>app.open('{w}')");g.wait_for_function("app.state=='world'",timeout=90000)
-    for i in only or g.evaluate("()=>Object.keys(app.world.animals).filter(i=>!app.world.animals[i].lost)"):
+    for i in only or (w=='wild' and g.evaluate("()=>app.world.homes.map(h=>h.id)")) or g.evaluate("()=>Object.keys(app.world.animals).filter(i=>!app.world.animals[i].lost)"):
         said=[]
         for way in ('tap','drag'):
             if how=='foot':
                 if state()=='world':g.click('#walk');go(20)
+                if w=='wild': # they come when the child is near
+                    g.evaluate("id=>{const w=app.world,h=w.homes.find(q=>q.id==id),c=w.clearings.reduce((a,b)=>Math.hypot(a.x-h.at.x,a.z-h.at.z)<Math.hypot(b.x-h.at.x,b.z-h.at.z)?a:b),[x,z]=w.along(c.u-.03);Object.assign(app.walk.me,{x,z,yaw:Math.atan2(c.x-x,c.z-z)})}",i);until(f"()=>!!app.world.animals['{i}']",400,5,20)
                 g.evaluate(f"()=>app.walk.toAnimal(app.world.animals['{i}'])")
                 if not until("()=>app.state=='focus'",200,10):err.append(f'{i}: not reached on foot');break
             else:g.evaluate(f"()=>app.meet('{i}')")

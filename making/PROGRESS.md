@@ -948,3 +948,31 @@ The owner wishes more animals in every place, better graphics, one look and move
 - Pictures: a palm leaf before the ostrich at bedtime, sideways; a wall of sand for a moment when the submarine dives at the beach and in the desert; ragged shirt edges from very near; a faint line on the lip of the baby T. rex; the guest of "Who is lost?" partly behind the buttons, sideways.
 - Each visit to a place leaves one or two small shapes in memory, no pictures.
 - Ideas, not decided: a lost guest at the beach, a lullaby, a place where a grown-up sets the time of bedtime, rain and umbrellas, a dog on a lead, a postman.
+
+## Step J1, the big jungle: path, forest, animals (28 December 2026)
+A new place of its own, an experiment: `island/wild.js`, `island/wildlife.js`, `models/wild.json`. How it works: "The big jungle" in `ISLAND.md`. Not published and no button leads there: `app.travel('wild')` with `?test=1`.
+
+**Done**: a round path of about 255 steps with nine clearings, forest, river, bridge, pond, waterfall, giant mushrooms; the seven animals of the jungle, each with baby, food, sound and trick, coming and going while the child walks; day and night; things to tap.
+
+**Measured** (computer browser of phone size)
+- Most triangles: 826,233 sideways while an animal is open, about 804,000 while walking (36 spots, 8 ways to look); upright 686,213. At most 257 draw calls.
+- Pictures of animals in memory: 82 MB with 6 families. Back on the map the same number of pictures after every visit.
+- To load, zipped: about 3.6 MB at the start and 5.1 MB for the whole round, without program and island (about 1.7 MB more).
+- Room to walk: 1,546 squares, today's jungle 794. Once round without stopping: 72 to 77 seconds.
+- When a family comes, the longest single stop was 80 ms here, 141 ms with the processor slowed four times. The time on the graphics chip is not in it.
+- Round the whole path only by tapping ahead, both ways up and at night; five random walks; all activities; feeding by tap and drag, both ways up; bedtime from the big jungle; the ten other places above and on foot and the six worlds of the main menu: no errors.
+
+**Not finished or not checked**
+- A real iPhone: speed, heat, and whether one feels a stop when animals come.
+- Clearings 4 (river) and 9 (hollow) have no animals yet.
+- After an animal is closed the child still looks at it and has to turn back to the path.
+- No good night of its own (J6). No line of its own: "Let's go for a walk!" is spoken at the start.
+
+**For step J2**
+- Free for the tree house: the big tree at `C.treehouse.at(8.8)`, trunk 1.7 as thick as the others, crown at about 20 steps. Keep `C.treehouse.at(-5.2, 1.5)` free: the toucans' branch.
+- Guide bird: `w.along(u)` for the way, `w.clearings[i].u` for the next clearing; `app.walk.to(x, z)` walks there. After `leave()` the bird should call the child back to the path.
+- Picture map: `w.homes` has every family with its spot, also those not loaded. Walk to the spot; the family is there before the child. `#row` and `#go` are hidden here (`ui()` in `main.js`), so their room is free.
+- Home button: `walk.to` the tree house. From half-way round that is 128 steps, about 40 seconds: decide whether it walks or goes at once behind the veil.
+- To let the owner try it, it needs a way in: an address such as `/island/?wild=1`, or a button.
+- New files must stay out of the main game's offline list (`skip` in `make-offline.mjs`).
+
