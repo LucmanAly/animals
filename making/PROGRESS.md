@@ -986,3 +986,12 @@ Commit: see the merge "Step J2" on `next`. It ends in check A. Address: `/island
 - **Not known**: a real iPhone (speed, warmth, hitches while families come); whether a small child understands the bird; the 20 new lines and the canary were not listened to.
 - **Unfinished**: no bedtime of its own. After eleven minutes it goes to the ordinary jungle and loads the island for that (about 1 MB more).
 - **For J3 and later**: 825,721 of 1.1 million triangles are used at the fullest spot, and 6.6 of 7 MB: new animals need others to be let go, or the sounds of the jungle (1.9 MB) loaded in parts. For J7: `travel('wild')` works from the map, only a button is missing.
+
+## Step K1: one tap, one animal in the big jungle (28 December 2026, New York)
+Wish of the owner after trying J2: finding the way is too hard for a child of three. Only the big jungle is changed (`island/guide.js`); it opens like this for everybody at `/island/?wild=1`.
+- **One tap anywhere** leads all the way to the next animal. The child stops right before it; a tap on the animal meets it. Ten taps are once round: toucan, gorilla, tiger, frog, sloth, monkey, snake, parrot, mushrooms, tree house.
+- **In view**: only the house, and a small button for grown-ups that has to be held for two seconds. Behind it: map, night, sound, and "Walk freely", which brings back everything of step J2. The choice is remembered on that phone. While an animal is met, its arrow back and its four pictures are there as before.
+- No new lines, animals or pictures. No button on the island.
+- **Mended on the way**: on top of the mountain (air), on foot, a tap on the ground did nothing since step D4 (`w.top` in `walk.js`).
+- **Checked**: `simple` upright and sideways, by day and at night, also with 170 to 190 more taps on the way: always exactly ten taps, every friend whole in the picture, 2 to 12 seconds of walking for each tap; `grown` both ways up; a finger resting on the edge, a finger that slides, home from half-way, home pressed twice, with real touches; walking freely: `tour`, `map`, `walk`, `wander`, `leave`, `meet`; feeding of all seven families; bedtime both ways up; all ten other places above and on foot. Most triangles 824,209, pictures 87 MB, as before.
+- **Not known**: a real iPhone, and whether a child of three understands it.
