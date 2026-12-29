@@ -6,6 +6,9 @@
 #   python3 wildtest.py leave                             goes in and out again and again, also while animals are still coming: nothing stays in memory
 #   python3 wildtest.py tour [WIDTHxHEIGHT] [night]       opens .../?wild=1 and only ever taps the guide bird: every clearing, every friend, and home again. The bird must always be in the picture
 #   python3 wildtest.py map [WIDTHxHEIGHT] [half0|half1]  every face on the picture map, and home from every clearing
+#   python3 wildtest.py simple [WIDTHxHEIGHT] [night] [mash] [seed]   as it opens for a small child: one tap anywhere leads to the next friend, a tap on it meets it, and it ends at the tree house. mash: it taps all the time on the way
+#   python3 wildtest.py grown [WIDTHxHEIGHT]              the button for grown-ups: a short tap does nothing, held it opens; map, night, sound, walking freely, and what is in view
+# All other checks walk freely (jungle-free in localStorage).
 #   python3 wildtest.py pics [WIDTHxHEIGHT] [night]       a picture of every clearing in out/
 import sys,http.server,functools,threading,os,time,random,math
 from playwright.sync_api import sync_playwright
@@ -22,6 +25,7 @@ MEM="()=>{const s=new Set();let n=0;app.world.scene.traverse(o=>{for(const m of 
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     g=b.new_page(viewport={'width':W,'height':Hh});g.on('pageerror',lambda e:err.append(str(e)[:300]));g.on('console',lambda m:err.append(m.text[:300]) if m.type=='error' else 0)
+    if how not in('simple','grown'):g.add_init_script("localStorage.setItem('jungle-free','1')")
     go=lambda n:g.evaluate(GO,n);state=lambda:g.evaluate("()=>app.state")
     def until(js,n,k=5,ms=10):
         for _ in range(n):
@@ -30,11 +34,11 @@ with sync_playwright() as p:
         err.append('waited in vain for '+js);return False
     def into():g.evaluate("()=>{app.travel('wild')}");until("()=>app.state=='walk'",4000);go(4)
     settle=lambda:until("()=>{const w=app.world,L=[...w.homes].sort((a,b)=>Math.hypot(a.at.x-app.walk.me.x,a.at.z-app.walk.me.z)-Math.hypot(b.at.x-app.walk.me.x,b.at.z-app.walk.me.z));return L.slice(0,4).every(h=>h.a)}",400)
-    if how in('tour','map'): # by its own address, without the island
-        g.goto(U+'island/index.html?wild=1&test=1');g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='walk'&&!document.getElementById('gMap')?.hidden",4000,2,20);g.evaluate("()=>!app.isl") or err.append('the island was loaded')
+    if how in('tour','map','simple','grown'): # by its own address, without the island
+        g.goto(U+'island/index.html?wild=1&test=1');g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='walk'&&document.getElementById('gHome')&&!document.getElementById('gHome').hidden",4000,2,20);g.evaluate("()=>!app.isl") or err.append('the island was loaded')
     else:g.goto(U+'island/index.html?test=1');g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='map'",2000,4,30);go(20);tex=g.evaluate("()=>app.gl.info.memory.textures");into()
     homes=g.evaluate("()=>app.world.homes.map(h=>h.id)")
-    if night:g.click('#moon');go(80)
+    if night:g.evaluate("()=>document.getElementById('moon').click()");go(80)
     # where the bird is on the screen, and whether it is well seen there
     BIRD="()=>{const n=app.nav;if(app.state!='walk'||n.busy||n.bird.show<.9)return null;const p=n.at.clone().project(app.cam),x=(p.x*.5+.5)*innerWidth,y=(.5-p.y*.5)*innerHeight;return [x,y,p.z<1&&x>15&&x<innerWidth-15&&y>70&&y<innerHeight-95&&app.walk.clear(app.walk.me.x,app.walk.me.z,n.at.x,n.at.z),app.walk.me.x,app.walk.me.z]}"
     WHERE="()=>{const m=app.walk.me,c=app.world.clearings.find(c=>Math.hypot(c.x-m.x,c.z-m.z)<c.r+.5);return c?c.id:''}"
@@ -49,6 +53,55 @@ with sync_playwright() as p:
                 g.mouse.click(q[0],q[1]);clicks+=1
             go(5);t+=5;f=g.evaluate(BAD);f and err.append(f)
         seen=g.evaluate("()=>[...app.nav.met]");print('taps on the bird',clicks,'seconds of the game',t/20,'clearings',len(where),'met',met,'seen',len(seen),'round',g.evaluate("()=>app.nav.way.toFixed(2)"),'bird not well seen',lost,'of',n,L[:6]);len(where)==9 and len(seen)==9 or err.append('the tour is not whole')
+    SEEN="()=>[...document.querySelectorAll('button,#stick,#info')].filter(b=>b.checkVisibility({visibilityProperty:true})&&b.getBoundingClientRect().width).map(b=>b.id||b.dataset.a||b.dataset.g||b.dataset.to)"
+    CALM="()=>app.state=='walk'&&!app.walk.goal&&!app.nav.gaze&&!app.nav.lead&&!app.nav.busy"
+    # where a friend stands in the picture, how large it is there (part of the height) and how far it is
+    FRIEND="()=>{const n=app.nav.friend,w=app.world;if(!n)return null;const a=w.animals[n],b=a?.beast,v=new app.T.Vector3(),m=app.walk.me;let R=.8;if(b){v.copy(b.pos);v.y+=a.look[0]*b.scale;R=a.look[1]*b.scale}else if(n=='frog')v.copy(w.frog);else{const t=w.things.filter(t=>t.id==n).sort((a,b)=>b.r-a.r)[0];v.copy(t.at);R=t.r}const d=v.distanceTo(app.cam.position),p=v.clone().project(app.cam);return [n,(p.x*.5+.5)*innerWidth,(.5-p.y*.5)*innerHeight,p.z<1,+(R/d/Math.tan(app.cam.fov*Math.PI/360)).toFixed(2),+d.toFixed(1),b?app.walk.clear(m.x,m.z,b.x,b.z)||b.pos.y>m.y+1:true]}"
+    if how=='simple':
+        random.seed(next((int(q) for q in z[1:] if q.isdigit()),1));mash='mash' in z;want=['toucan','gorilla','tiger','frog','sloth','monkey','snake','parrot','shrooms',None];log=[];extra=0;sec=[];go(10)
+        def app_free(x,y):q=g.evaluate(FRIEND);return not q or math.hypot(q[1]-x,q[2]-y)>q[4]*Hh/2*.95+30 # not beside the friend either: whether that is a tap on it depends on its shape
+        v=g.evaluate(SEEN);v==['gBig','gHome'] or v==['gHome','gBig'] or err.append(f'in view: {v}')
+        for i,name in enumerate(want):
+            go(45);t0=g.evaluate("()=>app.nav.next[0]")
+            # anywhere, but not on an animal (that one is met) and not on a button
+            FREE="([x,y])=>{const v=new app.T.Vector3();if(document.elementFromPoint(x,y).id!='view')return false;for(const b of app.all){v.copy(b.pos);v.y+=b.scale*.9;const d=v.distanceTo(app.cam.position);v.project(app.cam);if(v.z<1&&Math.hypot((v.x*.5+.5)*innerWidth-x,(.5-v.y*.5)*innerHeight-y)<60+innerHeight*1.3*b.scale/d)return false}for(const t of app.world.things.filter(t=>t.id=='frog'||t.id=='shrooms')){v.copy(t.at);const d=v.distanceTo(app.cam.position);if(d>10)continue;v.project(app.cam);if(v.z<1&&Math.hypot((v.x*.5+.5)*innerWidth-x,(.5-v.y*.5)*innerHeight-y)<50+innerHeight*t.r/d)return false}return true}"
+            for _ in range(300):
+                x,y=random.randint(5,W-5),random.randint(5,Hh-5)
+                if g.evaluate(FREE,[x,y]) and app_free(x,y):break
+            else:err.append('no free spot before '+str(name))
+            g.mouse.click(x,y);n=0;go(2)
+            if g.evaluate(CALM):err.append(f'a tap at {x},{y} did nothing before {name}')
+            while not g.evaluate(CALM) and n<900:
+                if mash and n%8==0:
+                    x,y=random.randint(5,W-5),random.randint(5,Hh-5)
+                    if g.evaluate(FREE,[x,y]):g.mouse.click(x,y);extra+=1
+                go(4);n+=4;f=g.evaluate(BAD);f and err.append(f);n%40==0 and g.wait_for_timeout(5)
+            sec.append(n/20);q=g.evaluate(FRIEND);log.append(q and [q[0],q[4],q[5]])
+            if state()!='walk' or (q and q[0])!=name:err.append(f'wanted {name}, got {state()} {q}');
+            g.evaluate("()=>app.draw()");g.screenshot(path=f'out/simple-{i}-{tag}.png')
+            if name is None:c=g.evaluate(WHERE);c=='treehouse' or err.append('it does not end at the tree house but at '+c);break
+            if q and not(q[3] and 20<q[1]<W-20 and 60<q[2]<Hh-60 and q[6]):err.append(f'{name} is not well in the picture {q}')
+            if i%2==(0 if mash else 1) or 'all' in z: # it meets this one, and comes back with the arrow
+                go(5);q=g.evaluate(FRIEND)
+                if not q:err.append("no friend at "+str(name));break
+                g.mouse.click(q[1],q[2])
+                if name in('frog','shrooms'):go(4);until(CALM,200);g.evaluate("()=>app.nav.friend")and err.append(name+' did not answer')
+                elif until("()=>app.state=='focus'",200):
+                    v=g.evaluate(SEEN);set(v)=={'back','s','f','b','x'} or err.append(f'in view with {name}: {v}');g.evaluate("()=>app.who.id")==name or err.append('met another one than '+name);go(30);g.click('#back');go(24)
+        print('friends [who, size in the picture, steps away]',log,'seconds for each tap',sec,'round',g.evaluate("()=>app.nav.way.toFixed(2)"),'taps on the way',extra)
+        go(60);g.mouse.click(W//2,Hh//2) # and it can go round again
+        go(4);g.evaluate(CALM) and err.append('it does not begin again')
+    if how=='grown':
+        go(20);b_=g.locator('#gBig').bounding_box();cx,cy=b_['x']+b_['width']/2,b_['y']+b_['height']/2;pic=lambda n:(go(6),g.evaluate("()=>app.draw()"),g.screenshot(path=f'out/grown-{n}-{tag}.png'))
+        def hold(ms):g.mouse.move(cx,cy);g.mouse.down();g.wait_for_timeout(ms);g.mouse.up();g.wait_for_timeout(60)
+        there="()=>!!document.getElementById('gFor')"
+        for _ in range(6):hold(150)
+        hold(1200);pic('short');g.evaluate(there) and err.append('a short tap opened it');hold(2100);g.evaluate(there) or err.append('held, but it did not open');pic('open')
+        g.click('[data-g=loud]');pic('sound');g.click('[data-g=loud]');g.click('[data-g=night]');g.evaluate("()=>app.world.night") or err.append('no night');g.click('[data-g=night]');g.click('[data-g=map]');g.wait_for_timeout(300);pic('map');g.evaluate("()=>!!document.getElementById('gPic')") or err.append('no map')
+        g.click('#gMap');go(4);g.evaluate("()=>!!document.getElementById('gPic')") and err.append('the map does not close');v=g.evaluate(SEEN);set(v)=={'gBig','gHome'} or err.append(f'in view: {v}')
+        hold(2100);g.click('[data-g=free]');pic('free');g.click('[data-g=shut]');pic('freely');v=g.evaluate(SEEN);set(v)=={'moon','loud','gBig','gHome','gMap','joy'} or err.append(f'in view, walking freely: {v}')
+        g.click('#joy');go(5);g.evaluate("()=>{app.walk.stick.y=-1}");go(20);g.evaluate("()=>app.walk.me.v>1") or err.append('the joystick does nothing');g.evaluate("()=>{app.walk.stick.y=0}");go(20);pic('stick')
+        g.reload();g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='walk'&&document.getElementById('gHome')&&!document.getElementById('gHome').hidden",4000,2,20);g.evaluate("()=>app.nav.plain") and err.append('walking freely is forgotten');hold(2100);g.click('[data-g=free]');g.mouse.click(4,4);go(4);v=g.evaluate(SEEN);set(v)=={'gBig','gHome'} or err.append(f'in view again: {v}')
     if how=='map':
         A=['tiger','home','snake','frog','sloth','toucan','monkey','shrooms','gorilla','parrot'];B=list(range(9));half=next((int(q[4:]) for q in z if q.startswith('half')),None)
         if half is not None:A=A[half::2];B=B[half::2]
