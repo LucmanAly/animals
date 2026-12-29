@@ -27,9 +27,9 @@ with sync_playwright() as p:
         global tri
         tri=max(tri,g.evaluate("()=>{app.draw();return app.gl.info.render.triangles}"))
         if pics:f=g.screenshot(type='jpeg',quality=88);im=Image.open(io.BytesIO(f)).convert('RGB');im.save(f'out/bed-{w}-{how}-{W}-{len(shots):02d}-{name}.jpg');shots.append(im)
-    g.goto(U+'island/index.html?test=1');g.wait_for_function("document.title=='ready'");g.click('#start')
-    for _ in range(200):
-        if g.evaluate("()=>GO(4,()=>app.state==='map')"):break
+    g.goto(U+'island/index.html?'+('wild=1&' if w=='wild' else '')+'test=1');g.wait_for_function("document.title=='ready'");g.click('#start')
+    for _ in range(600):
+        if g.evaluate("w=>GO(4,()=>app.state===(w==='wild'?'walk':'map'))",w):break
         g.wait_for_timeout(50)
     go(1.5);tex=g.evaluate("()=>app.gl.info.memory.textures")
     def ride(n):
@@ -39,7 +39,8 @@ with sync_playwright() as p:
             g.wait_for_timeout(10)
         err.append('no arrival in '+n)
     if src:ride(src);go(2)
-    ride(w);go(3)
+    if w!='wild':ride(w) # that one was opened by its own address, and the bedtime takes the child to the jungle
+    go(3)
     if night:g.click('#moon');go(4)
     if how=='foot' and w=='town':g.click('#walk');go(2);g.evaluate('()=>app.walk.to(0,2)');go(9) # in the middle of the road, by the hand
     elif how=='foot':g.click('#walk');go(2);a=g.evaluate("()=>Object.keys(app.world.animals)[1]");g.evaluate("a=>app.walk.toAnimal(app.world.animals[a])",a);go(3)

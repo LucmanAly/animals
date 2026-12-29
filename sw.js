@@ -2,8 +2,8 @@
 const CACHE = 'animal-worlds', FILES = {
  "air.js": "3e4a50d344",
  "beach.js": "b4ff5b2eda",
- "core.js": "e831067356",
- "data.json": "4fd67cb4aa",
+ "core.js": "55c7f06fc5",
+ "data.json": "df5c15102a",
  "desert.js": "2eab0828fb",
  "dino.js": "f370fd2155",
  "farm.js": "30f9f55cfa",
@@ -363,7 +363,7 @@ const CACHE = 'animal-worlds', FILES = {
  "sound/jungle.json": "7a1667c917",
  "sound/savanna.json": "5629787371",
  "sound/sea.json": "748f0cd5bc",
- "swim.js": "db3b25349b"
+ "swim.js": "7f32ab9aac"
 };
 // each file is stored under its name and its fingerprint, so an update downloads only what changed
 const base = new URL('./', self.location).href, key = f => base + f + '?v=' + FILES[f], big = f => /^(models|sound)\//.test(f);

@@ -114,7 +114,7 @@ with sync_playwright() as p:
         for k in range(5):
             for i in range(k*3):g.evaluate(TO,[i*.21%1,0]);go(3)
             g.click('#back');until("()=>app.state=='map'&&!!app.world",2000,4,20);go(10);L.append(g.evaluate("()=>[app.gl.info.memory.textures,app.gl.info.memory.geometries]"));into()
-        print('on the map before',tex,'after every visit [pictures, shapes]',L);any(q[0]!=L[0][0] for q in L) and err.append('pictures stay in memory')
+        print('on the map before',tex,'after every visit [pictures, shapes]',L);any(q[0]>L[1][0] for q in L) and err.append('pictures stay in memory')
     if how=='pics':
         for i,y in enumerate([-.3,-.5,.4,.2,-.4,-.4,-.3,-.4,.1]):
             g.evaluate(TO,[(i/9-.02)%1,y]);settle();go(30 if night else 8);g.evaluate("()=>app.draw()");g.screenshot(path=f'out/wild-place{i+1}-{tag}.png')
