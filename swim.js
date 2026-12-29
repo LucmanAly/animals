@@ -23,7 +23,7 @@ function wriggle(b, t, s, o) {
   o.y += .03 * sin(t * 4);
 }
 export const MID = {
-  eagle: 1, eaglet: 1, owl: 1, bat: 1, butterfly: 1, bee: 1, caterpillar: 1, larva: 1, humming: 1, humkid: 1, ladybug: 1, bugkid: 1,
+  eagle: 1, eaglet: 1, owl: 1, bat: 1, butterfly: 1, bee: 1, caterpillar: 1, larva: 1, humming: 1, humkid: 1, songbird: 1, ladybug: 1, bugkid: 1,
   shark: 1.02, whale: 1.05, seahorse: .95, turtle: .95, jelly: 1.0, dolphin: 1.0, reef: 1.0, clown: 1.0, manta: 1.0 };
 export const SWIM = {
   owl: downy, eaglet: downy, caterpillar: wriggle, larva: wriggle, humkid: downy, bugkid: wriggle,
@@ -53,6 +53,12 @@ export const SWIM = {
     b.head.rotation.set(.05 * sin(t * 2.1), .20 * sin(t * 1.3), .06 * sin(t * 1.7));
     b.tail.rotation.set(.12 * sin(t * 2.4), 0, .10 * sin(t * 1.9));
     o.y += .03 * sin(t * 3.1);
+  },
+  songbird(b, t, s, o, w) { // the guide bird of the big jungle. w: 0 it stands in the air, upright and with quick wings, 1 it flies on
+    const f = t * (21 - 4 * w), a = sin(f), up = .42 * (1 - w);
+    for (const [n, g] of LR) { b['f1' + n].rotation.set(0, g * (.10 - .30 * (1 - w) * cos(f)), g * (.16 + .66 * a)); b['f2' + n].rotation.set(0, 0, g * .42 * sin(f - 1.0)); }
+    b.body.rotation.x = -up; b.head.rotation.set(up * .85 + .05 * sin(t * 2.1), .16 * sin(t * 1.3), .10 * sin(t * 1.7)); b.tail.rotation.set(-up * .5 + .10 * sin(f - 1.6), 0, .08 * sin(t * 1.9)); if (b.jaw) b.jaw.rotation.x = -.05;
+    o.y += .035 * sin(t * 3.1) - .045 * a;
   },
   ladybug(b, t, s, o) { // body.userData.shut: 1 when the red shells are closed over the soft wings
     const k = 1 - (b.body.userData.shut || 0);

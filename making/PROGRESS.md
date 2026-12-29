@@ -976,3 +976,13 @@ A new place of its own, an experiment: `island/wild.js`, `island/wildlife.js`, `
 - To let the owner try it, it needs a way in: an address such as `/island/?wild=1`, or a button.
 - New files must stay out of the main game's offline list (`skip` in `make-offline.mjs`).
 
+## Step J2: finding the way in the big jungle (2026-12-28)
+Commit: see the merge "Step J2" on `next`. It ends in check A. Address: `/island/?wild=1`. No button on the island leads there (that is J7).
+- **Guide bird**: yellow and blue, made up, with the song of a real canary (CC0). It flies ahead and waits; a tap, and the child walks along to the next friend. After 6 seconds without a touch a hand points at it, and at most three times a voice says so. It shines a little at night.
+- **Picture map**: a big button bottom right. The round path with ten pictures; who was met has a gold ring and a star. **Home button**: always bottom left. Near ones are walked to, far ones are reached behind leaves, and the last nine steps are always walked.
+- **Tree house**: start and home. A knock opens the door; its windows shine at night. Once all the way round on foot: stars and a line.
+- **Measured** (software renderer, 844x390, 36 spots, eight ways to look): 825,721 triangles at most, 87 MB of animal pictures, 264 draw calls. Bedtime from here: 892,099. To load (packed, as GitHub sends it): 5.4 MB until one can play, 6.6 MB with all families and the map.
+- **Checked**: `tour` (18 taps on the bird, nothing else: nine clearings, seven animals, frog, mushrooms and home, 105 seconds) upright by day and sideways at night; `map` (every picture, home from every clearing) both ways up; walk, wander, meet, leave, feeding, bedtime; all ten places of the island still open; the clock running by itself, with touch.
+- **Not known**: a real iPhone (speed, warmth, hitches while families come); whether a small child understands the bird; the 20 new lines and the canary were not listened to.
+- **Unfinished**: no bedtime of its own. After eleven minutes it goes to the ordinary jungle and loads the island for that (about 1 MB more).
+- **For J3 and later**: 825,721 of 1.1 million triangles are used at the fullest spot, and 6.6 of 7 MB: new animals need others to be let go, or the sounds of the jungle (1.9 MB) loaded in parts. For J7: `travel('wild')` works from the map, only a button is missing.

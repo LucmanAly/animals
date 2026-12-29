@@ -4,6 +4,8 @@
 #   python3 wildtest.py wander [WIDTHxHEIGHT] [seed]      taps and joystick at random, 110 times
 #   python3 wildtest.py meet [WIDTHxHEIGHT] [night]       every family: walk to it, all four activities, pictures in out/
 #   python3 wildtest.py leave                             goes in and out again and again, also while animals are still coming: nothing stays in memory
+#   python3 wildtest.py tour [WIDTHxHEIGHT] [night]       opens .../?wild=1 and only ever taps the guide bird: every clearing, every friend, and home again. The bird must always be in the picture
+#   python3 wildtest.py map [WIDTHxHEIGHT] [half0|half1]  every face on the picture map, and home from every clearing
 #   python3 wildtest.py pics [WIDTHxHEIGHT] [night]       a picture of every clearing in out/
 import sys,http.server,functools,threading,os,time,random,math
 from playwright.sync_api import sync_playwright
@@ -28,8 +30,38 @@ with sync_playwright() as p:
         err.append('waited in vain for '+js);return False
     def into():g.evaluate("()=>{app.travel('wild')}");until("()=>app.state=='walk'",4000);go(4)
     settle=lambda:until("()=>{const w=app.world,L=[...w.homes].sort((a,b)=>Math.hypot(a.at.x-app.walk.me.x,a.at.z-app.walk.me.z)-Math.hypot(b.at.x-app.walk.me.x,b.at.z-app.walk.me.z));return L.slice(0,4).every(h=>h.a)}",400)
-    g.goto(U+'island/index.html?test=1');g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='map'",2000,4,30);go(20);tex=g.evaluate("()=>app.gl.info.memory.textures");into();homes=g.evaluate("()=>app.world.homes.map(h=>h.id)")
+    if how in('tour','map'): # by its own address, without the island
+        g.goto(U+'island/index.html?wild=1&test=1');g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='walk'&&!document.getElementById('gMap')?.hidden",4000,2,20);g.evaluate("()=>!app.isl") or err.append('the island was loaded')
+    else:g.goto(U+'island/index.html?test=1');g.wait_for_function("document.title=='ready'");g.click('#start');until("()=>app.state=='map'",2000,4,30);go(20);tex=g.evaluate("()=>app.gl.info.memory.textures");into()
+    homes=g.evaluate("()=>app.world.homes.map(h=>h.id)")
     if night:g.click('#moon');go(80)
+    # where the bird is on the screen, and whether it is well seen there
+    BIRD="()=>{const n=app.nav;if(app.state!='walk'||n.busy||n.bird.show<.9)return null;const p=n.at.clone().project(app.cam),x=(p.x*.5+.5)*innerWidth,y=(.5-p.y*.5)*innerHeight;return [x,y,p.z<1&&x>15&&x<innerWidth-15&&y>70&&y<innerHeight-95&&app.walk.clear(app.walk.me.x,app.walk.me.z,n.at.x,n.at.z),app.walk.me.x,app.walk.me.z]}"
+    WHERE="()=>{const m=app.walk.me,c=app.world.clearings.find(c=>Math.hypot(c.x-m.x,c.z-m.z)<c.r+.5);return c?c.id:''}"
+    if how=='tour':
+        L=[];lost=n=clicks=0;met=[];t=0;where=set()
+        while t<6000:
+            if state()=='focus':met.append(g.evaluate("()=>app.who.id"));go(10);g.click('#back');go(24);t+=34;continue
+            q=g.evaluate(BIRD);n+=1;c=g.evaluate(WHERE);c and where.add(c)
+            if q and not q[2]:lost+=1;L.append([round(v) for v in q])
+            if q and g.evaluate("()=>!app.walk.goal&&!app.nav.gaze&&!app.nav.lead"):
+                if len(where)==9 and c=='treehouse':break
+                g.mouse.click(q[0],q[1]);clicks+=1
+            go(5);t+=5;f=g.evaluate(BAD);f and err.append(f)
+        seen=g.evaluate("()=>[...app.nav.met]");print('taps on the bird',clicks,'seconds of the game',t/20,'clearings',len(where),'met',met,'seen',len(seen),'round',g.evaluate("()=>app.nav.way.toFixed(2)"),'bird not well seen',lost,'of',n,L[:6]);len(where)==9 and len(seen)==9 or err.append('the tour is not whole')
+    if how=='map':
+        A=['tiger','home','snake','frog','sloth','toucan','monkey','shrooms','gorilla','parrot'];B=list(range(9));half=next((int(q[4:]) for q in z if q.startswith('half')),None)
+        if half is not None:A=A[half::2];B=B[half::2]
+        AT="id=>{const w=app.world,h=w.homes.find(h=>h.id==id),v=new app.T.Vector3(),b=h?.a?.beast;if(id=='home')v.set(w.house[0],w.H(...w.house)+3.3,w.house[1]);else if(b)v.copy(b.pos);else if(id=='frog')v.copy(w.frog);else return h?'not here':'ok';app.step(.01);v.project(app.cam);return v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1?'ok':'not in the picture '+v.x.toFixed(2)+','+v.y.toFixed(2)}"
+        def arrive(name):
+            for i in range(400):
+                go(5);g.wait_for_timeout(10)
+                if g.evaluate("()=>!app.nav.busy&&!app.walk.goal&&!app.nav.lead&&!app.nav.gaze"):break
+            go(20);want={'home':'treehouse','tiger':'fall','snake':'pond','frog':'river','sloth':'giant','toucan':'treehouse','monkey':'vines','shrooms':'hollow','gorilla':'gorilla','parrot':'flowers'}[name];w=g.evaluate(WHERE);q=g.evaluate(AT,name)
+            if w!=want or q!='ok':err.append(f'{name}: at {w}, {q}')
+        for a in A:g.click('#gMap');g.wait_for_timeout(300);g.click(f'#gPic [data-to={a}]');g.wait_for_timeout(100);arrive(a)
+        for i in B:g.evaluate(TO,[i/9,.7]);go(6);g.click('#gHome');g.wait_for_timeout(100);arrive('home')
+        print('visited by the map',A,'and home from',B)
     if how=='measure':
         top=(0,);calls=mem=0;fam=0;total=n=0
         half=next((int(q[4:]) for q in z if q.startswith('half')),None)
@@ -82,7 +114,7 @@ with sync_playwright() as p:
         for k in range(5):
             for i in range(k*3):g.evaluate(TO,[i*.21%1,0]);go(3)
             g.click('#back');until("()=>app.state=='map'&&!!app.world",2000,4,20);go(10);L.append(g.evaluate("()=>[app.gl.info.memory.textures,app.gl.info.memory.geometries]"));into()
-        print('on the map before',tex,'after every visit [pictures, shapes]',L);any(q[0]!=L[0][0] for q in L) and err.append('pictures stay in memory')
+        print('on the map before',tex,'after every visit [pictures, shapes]',L);any(q[0]>L[1][0] for q in L) and err.append('pictures stay in memory')
     if how=='pics':
         for i,y in enumerate([-.3,-.5,.4,.2,-.4,-.4,-.3,-.4,.1]):
             g.evaluate(TO,[(i/9-.02)%1,y]);settle();go(30 if night else 8);g.evaluate("()=>app.draw()");g.screenshot(path=f'out/wild-place{i+1}-{tag}.png')

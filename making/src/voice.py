@@ -13,7 +13,7 @@ G2P=os.path.join(ROOT,'tts/g2p/bin/python') # python3.12 -m venv tts/g2p && tts/
 said=json.load(open(SAID)) if os.path.exists(SAID) else {}
 K=None
 def lines(): # pack -> (smaller voice, speed, loudest, {name: text})
-    sys.path[:0]=[HERE,ROOT+'/old'];from lines import W,C;import bed,plays,lost,island_sound
+    sys.path[:0]=[HERE,ROOT+'/old'];from lines import W,C;import bed,plays,lost,island_sound,guide
     L={}
     for w,d in W.items():
         if w!='sea':L[w]=('56k',.92,.86,{w+'_hi':d['hi'],**{a['id']+'_'+k:a[k] for a in d['animals'] for k in 'nsfbx'},**{f't_{w}_{k}':t for k,t in d['things'].items()}})
@@ -23,7 +23,7 @@ def lines(): # pack -> (smaller voice, speed, loudest, {name: text})
         if w!='sea' and os.path.exists(f):s=json.load(open(f));L[w][3].update({a['id']+'_'+k:a[k] for a in s.get('animals',[]) for k in 'nsfbx'});L[w][3].update({f't_{w}_{k}':t[1] for k,t in s.get('things',{}).items()})
     for w in('air','sea','desert','beach','dino','town'):
         s=json.load(open(f'{ROOT}/worlds/{w}.json'));L[w]=(s.get('voice','56k'),.92,.86,{w+'_hi':s['hi'],**{a['id']+'_'+k:a[k] for a in s['animals'] for k in 'nsfbx'},**{f't_{w}_{k}':t[1] for k,t in s['things'].items()},**s.get('extra',{})})
-    L.update({p:('40k',.86,.70,t) for p,t in bed.LINES.items()});L.update({'play-'+p:('32k',.92,.86,t) for p,t in plays.G.items()});L.update({p:('40k',.92,.86,t) for p,t in lost.LINES.items()});L['island']=('56k',.92,.86,island_sound.LINES);return L
+    L.update({p:('40k',.86,.70,t) for p,t in bed.LINES.items()});L.update({'play-'+p:('32k',.92,.86,t) for p,t in plays.G.items()});L.update({p:('40k',.92,.86,t) for p,t in lost.LINES.items()});L['island']=('56k',.92,.86,island_sound.LINES);L['wild']=('32k',.92,.86,guide.LINES);return L
 def hiss(like,sec,rate): # noise with the colour of a hiss that the voice has made
     import numpy as np
     n=len(like);S=np.abs(np.fft.rfft(like*np.hanning(n)));S=np.convolve(S,np.ones(9)/9,'same');m=int(sec*rate);z=np.fft.rfft(np.random.default_rng(3).standard_normal(m));z*=np.interp(np.fft.rfftfreq(m,1/rate),np.fft.rfftfreq(n,1/rate),S);x=np.fft.irfft(z,m);return x*np.sqrt((like**2).mean())/np.sqrt((x**2).mean())
