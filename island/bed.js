@@ -76,7 +76,7 @@ export function bed(api, minutes = PLAY) {
     if (!phase && played > minutes * 60) { phase = 'dusk'; u = api.night(); getJSON('sound/bed.json').then(keep).catch(() => {}); api.ui(); }
     if (phase === 'dusk') { u = min(1, u + real / FALL); api.night(u); if (u > .08 && !hinted && u < .8 && idle > 3 && calm(s)) { hinted = true; say('b_soon'); } if (u >= 1) { phase = 'due'; since = 0; } }
     if (phase) { sound(w, s); if (w?.day) w.day.sleeps = true; } // its clock stands still, so that no morning comes
-    if (phase === 'due') { since += real; if (free(s)) s === 'map' ? api.go(last === 'air' || last === 'sea' ? 'farm' : last) : empty(w) ? api.go('farm') : start(); }
+    if (phase === 'due') { since += real; if (free(s)) s === 'map' ? api.go(last === 'air' || last === 'sea' ? 'farm' : last) : w.wild ? api.go('jungle') /* there is no good night in the big jungle yet */ : empty(w) ? api.go('farm') : start(); }
     if (phase !== 'bed') return;
     for (let i = waits.length - 1; i >= 0; i--) if (T_ >= waits[i][0]) waits.splice(i, 1)[0][1]();
     for (const f of each) f(dt); tired = min(1, tired + dt / 5); for (const b of api.all) lids(b, dt, AWAKE.includes(b.id) ? 0 : tired);

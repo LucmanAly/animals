@@ -127,7 +127,7 @@ function flatWagon(geo, mat, W) {
 
 // ---------- a wooden bridge, for a place that a river cuts in two. from, to: the two ends (x, z); half: half as wide as the deck; rise: how much it bends up
 const BRIDGES = { jungle: [{ from: [1.65, 2.2], to: [7.05, 2.2], half: .95, rise: .34 }] };
-function bridge(w, o) {
+export function bridge(w, o) {
   const [ax, az] = o.from, [bx, bz] = o.to, len = hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, y0 = w.H(ax, az) + .05, y1 = w.H(bx, bz) + .05, g = new T.Group(), top = t => lerp(y0, y1, t) + o.rise * sin(PI * t), H = o.half, m4 = new T.Matrix4(), rnd = i => h1(i, 7);
   const b = { ...o, o: g, len, at(x, z) { const dx = x - ax, dz = z - az; return [dx * ux + dz * uz, dx * -uz + dz * ux]; }, y: d => top(clamp(d / len)) }; // at: how far along it, and how far from its middle line
   g.position.set(ax, 0, az); g.rotation.y = atan2(-uz, ux); const wood = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .85 }), dark = new T.MeshStandardMaterial({ color: '#7a5234', roughness: .9 }), rope = new T.MeshStandardMaterial({ color: '#e2c48c', roughness: .95 }), put = (geo, m, x, y, z) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; g.add(q); return q; };

@@ -29,6 +29,7 @@ export const WALKS = {
   air: { start: [7.4, 5.2, -PI / 2 - .35], soft: [], holes: [[10.4, 6, 1.2]] }, // the balloon stands there
   sea: { start: [1.6, 1.2, PI + .5], soft: ['kelp', 'seastar', 'shell'], swim: .55, speed: 1.9, reach: { whale: 5.4 } },
   dino: { start: [-.4, 12.6, PI + .08], soft: [], side: { stego: -.25, brachio: .3 } },
+  wild: { start: [0, 0, 0], soft: [] }, // the big jungle: it brings its own map (w.grid) and its own start (w.start)
   town: { start: [-.9, 13.6, PI + .1], soft: [], reach: { cat: 2.3 } } // it brings its own map (w.grid) and somebody who helps over the road (w.foot): see foot.js
 };
 
@@ -73,7 +74,7 @@ export function walker(api) {
       for (const [hx, hz, hr] of K.holes || []) if (hypot(x - hx, z - hz) < hr) taken[i] = 1;
       for (const b of w.bridges || []) { const [d, a] = b.at(x, z); if (d < -.05 || d > b.len + .05) continue; if (abs(a) < b.half) taken[i] = solid[i] = 0; else if (abs(a) < b.half + .2) taken[i] = 1; } }
     for (const b of w.bridges || []) meshes.push(b.o);
-    D = distances(taken); ok = new Uint8Array(NX * NZ); (w.grid?.seeds || [K.start]).forEach(([x, z], n) => { const q = [cell(x, z)]; ok[q[0]] = n + 1; while (q.length) { const i = q.pop(); for (const j of [i - 1, i + 1, i - NX, i + NX]) if (!ok[j] && D[j] > BODY + .03) { ok[j] = n + 1; q.push(j); } } }); // ok: every square a child can get to. In the town 1 on this side of the road, 2 on the other
+    D = distances(taken); ok = new Uint8Array(NX * NZ); (w.grid?.seeds || [w.start || K.start]).forEach(([x, z], n) => { const q = [cell(x, z)]; ok[q[0]] = n + 1; while (q.length) { const i = q.pop(); for (const j of [i - 1, i + 1, i - NX, i + NX]) if (!ok[j] && D[j] > BODY + .03) { ok[j] = n + 1; q.push(j); } } }); // ok: every square a child can get to. In the town 1 on this side of the road, 2 on the other
     for (const b of api.beasts()) { b.mesh.computeBoundingBox(); const B = b.mesh.boundingBox; b.shape = { r: (B.max.x - B.min.x) * .46, z0: B.min.z, z1: B.max.z }; }
     ring = new T.Group(); const m = new T.Mesh(new T.TorusGeometry(.40, .055, 10, 44).rotateX(PI / 2), new T.MeshBasicMaterial({ color: '#ffd23f' })), dot = new T.Mesh(new T.SphereGeometry(.11, 16, 10), m.material); dot.scale.y = .5; ring.add(m, dot); ring.visible = false; w.scene.add(ring);
   }
@@ -104,7 +105,7 @@ export function walker(api) {
   // ---- where to go. kind: 'spot', 'animal', 'thing', 'train'
   function release() { const b = goal?.beast; if (b && goal.kind === 'animal' && !goal.a.trick && api.state() === 'walk') { b.held = false; b.face = null; b.timer = 1.5; } }
   // the spot to walk to: the thing itself, or for an animal in a tree a spot in front of it
-  const front = a => WALKS[name].front?.[a.id], stand = g => g.kind === 'thing' ? g.thing.stand || WALKS[name].stand?.[g.thing.id] : null, aim = g => { if (g.over) return w.foot.kerb(g.over); if (stand(g)) return stand(g); const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
+  const front = a => a.front ?? WALKS[name].front?.[a.id], stand = g => g.kind === 'thing' ? g.thing.stand || WALKS[name].stand?.[g.thing.id] : null, aim = g => { if (g.over) return w.foot.kerb(g.over); if (stand(g)) return stand(g); const f = g.kind === 'animal' ? front(g.a) : null; if (f == null) return [g.x, g.z]; const q = reach(g.a) * .85; return [g.x + sin(f) * q, g.z + cos(f) * q]; };
   function head(g) { release(); goal = g; g.t = 0; g.stuck = 0; g.last = [me.x, me.z]; if (w.foot) { const mine = ok[closest(me.x, me.z)]; g.over = 0; g.over = ok[closest(...aim(g))] === mine ? 0 : mine; } path = plan(...aim(g), g.beast); if (!path) { release(); goal = null; ring.visible = false; return; } path.i = 0; hand = 0; ring.visible = g.kind !== 'animal'; if (ring.visible) { const e = g.kind === 'spot' && path ? g.over ? (i => [cx(i), cz(i)])(closest(g.x, g.z, 3 - g.over)) : path[path.length - 1] : [g.x, g.z]; if (g.kind === 'spot') { g.x = e[0]; g.z = e[1]; } ring.position.set(e[0], W.floor(e[0], e[1]) + .1 - (WALKS[name].swim || 0), e[1]); if (g.kind === 'thing') ring.visible = false; } }
   W.stop = () => { release(); goal = path = null; if (ring) ring.visible = false; };
   W.to = (x, z) => { const here = w.foot && ok[closest(me.x, me.z)]; if (here && w.foot.onCrossing(x, z)) [x, z] = w.foot.other(here); else if (here && w.road?.(x, z)) { w.foot.road(); const i = closest(x, z, here); x = cx(i); z = cz(i); } head({ kind: 'spot', x, z }); }; // in the town: a tap on the crossing means over it, a tap on the road goes only up to it
@@ -115,8 +116,8 @@ export function walker(api) {
   W.toTrain = p => head({ kind: 'train', x: p.x, z: p.z });
 
   // ---- in and out
-  W.ready = (world, n, geo, isl) => { if (w === world) return; name = n; study(world, geo, isl); const s = WALKS[n].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
-  const home = () => { const s = WALKS[name].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
+  W.ready = (world, n, geo, isl) => { if (w === world) return; name = n; study(world, geo, isl); const s = w.start || WALKS[n].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
+  const home = () => { const s = w.start || WALKS[name].start; Object.assign(me, { x: s[0], z: s[1], yaw: s[2] }); };
   W.put = (x, z, yaw) => { const c = closest(x, z); Object.assign(me, { x: cx(c), z: cz(c), yaw }); };
   W.start = (world, n, geo, isl, C, anew) => { /* anew: from the first spot */ W.ready(world, n, geo, isl); W.on = true; if (w.foot) { if (anew || w.foot.onCrossing(me.x, me.z) || w.road?.(me.x, me.z) /* it stopped half-way over: never begin on the road */ || ok[closest(me.x, me.z)] !== 1) home(); w.foot.start(W); } goal = path = null; rest.clear(); me.pitch = -.05; me.v = 0; me.y = W.floor(me.x, me.z); blend(C); };
   W.end = () => { if (W.on) w?.foot?.end(); W.stop(); W.on = false; stick.x = stick.y = 0; if (gate) gate.want = 0; };
