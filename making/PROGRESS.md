@@ -949,7 +949,7 @@ The owner wishes more animals in every place, better graphics, one look and move
 - Each visit to a place leaves one or two small shapes in memory, no pictures.
 - Ideas, not decided: a lost guest at the beach, a lullaby, a place where a grown-up sets the time of bedtime, rain and umbrellas, a dog on a lead, a postman.
 
-## Step J1, the big jungle: path, forest, animals (28 December 2026)
+## Step J1, the big jungle: path, forest, animals (28 December 2026, game commit 0d12a37)
 A new place of its own, an experiment: `island/wild.js`, `island/wildlife.js`, `models/wild.json`. How it works: "The big jungle" in `ISLAND.md`. Not published and no button leads there: `app.travel('wild')` with `?test=1`.
 
 **Done**: a round path of about 255 steps with nine clearings, forest, river, bridge, pond, waterfall, giant mushrooms; the seven animals of the jungle, each with baby, food, sound and trick, coming and going while the child walks; day and night; things to tap.
