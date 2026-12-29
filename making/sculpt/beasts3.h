@@ -19,7 +19,8 @@ static M swift(V p){BSYM V bl=hex(0x3f7fd0),dk=hex(0x23406e),wh=hex(0xfff6e4),or
 #include "beasts10.h" // the air
 #include "beasts11.h" // the sea
 #include "beasts12.h" // the cat
-static void NEW(std::vector<Creature>&L){DESERT(L);BEACH(L);DINOS(L);MOREFARM(L);MORESAV(L);MOREJUN(L);MOREICE(L);MOREDES(L);MOREBEA(L);MOREDIN(L);MOREAIR(L);MORESEA(L);MORECAT(L);
+#include "beasts13.h" // the guide bird of the big jungle
+static void NEW(std::vector<Creature>&L){DESERT(L);BEACH(L);DINOS(L);MOREFARM(L);MORESAV(L);MOREJUN(L);MOREICE(L);MOREDES(L);MOREBEA(L);MOREDIN(L);MOREAIR(L);WILD(L);MORESEA(L);MORECAT(L);
  // name, function, box low corner, box high corner (keep it tight: it sets the build time), BN(body,neck,head,f1,f2,b1,b2,tail,tip,jaw,ear)
  L.push_back({"swift",swift,{-1.54f,.64f,-1.08f},{1.54f,1.42f,.90f},BN({0,1.0f,0},{0,1.06f,.30f},{0,1.12f,.42f},{.14f,1.08f,0},{.72f,1.17f,-.06f},{.08f,.82f,.02f},{.08f,.74f,-.06f},{0,1.02f,-.46f},{0,1.04f,-.8f},{0,1.09f,.64f},{.12f,1.2f,.44f})});
 }

@@ -1,0 +1,32 @@
+// The tree house of the big jungle (island/wild.js). The trunk of the great tree goes up through the middle: x = z = 0. The child looks at it from +z. Y: how high the floor is
+static const float THY=2.35f;static const V THD{.45f,THY+.09f,2.56f}; // THD: the middle of the door
+static float tharch(float x,float y,float w,float h){return y>h?hypotf(x,y-h)-w:fabsf(x)-w;} // an opening with a round top
+static M thouse(V p){M m;const float Y=THY;V w1=hex(0xb87a48),w2=hex(0x8a5630),w3=hex(0xd9a468),rope=hex(0xe8cf98),st1=hex(0xb98634),st2=hex(0xf0cd72),wh=hex(0xfff3d6),rd=hex(0xe0452f),bl=hex(0x3f9bd8),warm=hex(0xffcf7a);float g;
+ auto wood=[&](V c,V s){return FULL?mix(c*.80f,c*1.12f,vn({p.x*s.x,p.y*s.y,p.z*s.z})):c;};
+ // the floor: boards on a ring of beams, held by slanting posts
+ {float r=hypotf(p.x,p.z-.55f);V c=board(w3,p.x,.34f,p.z,g);m.add(smax(r-3.25f,fabsf(p.y-Y)-.085f,.03f)+.028f*g,c,.85f,0,.01f);m.add(smax(fabsf(r-2.92f)-.11f,fabsf(p.y-Y+.20f)-.13f,.04f),wood(w2,{3,14,3}),.9f,0,.02f);
+  for(int i=0;i<7;i++){float a=i*.8976f+.45f;m.add(cap(p,{sinf(a)*.9f,Y-1.75f,cosf(a)*.9f},{sinf(a)*2.86f,Y-.16f,.55f+cosf(a)*2.80f},.115f,.095f),wood(w2,{9,2,9}),.9f,0,.05f);}}
+ // the ladder, and the railing with a gap where the ladder comes up
+ const float A0=.86f;V D{sinf(A0),0,cosf(A0)},S{cosf(A0),0,-sinf(A0)};V o=p-V{0,0,.55f};{V l{fabsf(dot(o,S)),p.y,dot(o,D)};m.add(cap(l,{.33f,-.15f,4.30f},{.33f,Y+.85f,3.00f},.060f,.055f),wood(w2,{9,2,9}),.85f,0,.01f);float k=fr((p.y-.12f)/.36f)-.5f,yy=k*.36f,zz=4.30f-(p.y+.15f)/(Y+1.f)*1.30f;m.add(std::max(hypotf(yy,l.z-zz)-.046f,std::max(l.x-.34f,fabsf(p.y-1.15f)-1.15f))*.85f,wood(w3,{4,14,14}),.85f,0,.01f);}
+ {float an=atan2f(o.x,o.z),da=an-A0;da-=6.28319f*floorf(da/6.28319f+.5f);float r=hypotf(o.x,o.z),out=(.155f-fabsf(da))*3.f,sg=6.28319f/17,k=(fr((da-.185f)/sg+.0f)-.5f)*sg,wave=.09f*cosf(k/sg*6.28319f);
+  m.add(std::max(hypotf(r-3.08f,p.y-Y-.86f+wave*.6f)-.040f,out),rope,.9f,0,.01f);m.add(std::max(hypotf(r-3.08f,p.y-Y-.48f+wave*.6f)-.034f,out),rope,.9f,0,.01f);
+  float kp=(da-.185f)/sg;float q=(kp-floorf(kp+.5f))*sg*3.08f;m.add(std::max(std::max(hypotf(q,r-3.08f)-.068f,p.y-Y-.98f),std::max(Y-.05f-p.y,out))*.9f,wood(w2,{9,2,9}),.85f,0,.01f);m.add(std::max(len(V{q,p.y-Y-1.02f,r-3.08f})-.098f,out)*.9f,wh,.7f,0,.01f);}
+ // the little house: boards, a door with a round top, a round window
+ {V h=p-V{-.35f,Y+.09f,1.55f};bool sd=fabsf(h.x)>1.22f&&fabsf(h.z)<.93f;V c=board(hex(0xe0a35c),sd?h.z:h.x,.27f,h.y,g);m.add(smax(smax(fabsf(h.x)-1.30f,fabsf(h.z)-.98f,.10f),fabsf(h.y-.92f)-.94f,.03f)+.024f*g,c,.85f,0,.01f);
+  if(h.z>0){float dx=h.x-.62f,dr=tharch(dx,h.y,.40f,.86f);m.cutc(std::max(dr,.78f-h.z),warm,.9f,.01f);m.add(std::max(std::max(fabsf(dr-.055f)-.065f,fabsf(h.z-1.0f)-.075f),-h.y),wh,.7f,0,.01f);
+   float wr=hypotf(h.x+.52f,h.y-1.02f);m.cutc(std::max(wr-.36f,.84f-h.z),warm,.9f,.01f);m.add(std::max(fabsf(wr-.40f)-.065f,fabsf(h.z-1.0f)-.075f),wh,.7f,0,.01f);m.add(std::max(std::max(std::min(fabsf(h.x+.52f),fabsf(h.y-1.02f))-.030f,wr-.38f),fabsf(h.z-.965f)-.030f),wh,.7f,0,.01f);
+   m.add(box(h,{-.52f,.50f,1.10f},{.46f,.09f,.12f},.03f),wood(w2,{6,20,6}),.85f,0,.02f);for(int i=0;i<4;i++){V f=h-V{-.85f+.22f*i,.68f+.03f*(i&1),1.12f};m.add(ell(f,{0,-.05f,0},{.14f,.09f,.10f}),FULL?mix(hex(0x3f9a3a),hex(0x9fdc5a),vn(p*14)):hex(0x3f9a3a),.8f,0,.02f);m.add(sph(f,{0,.06f,.05f},.075f),i%2?hex(0xff5a7c):hex(0xffd23f),.6f,0,.01f);}}
+  // a roof of straw in layers, a round knob and a red flag on top
+  float n=powf(powf(fabsf(h.x)/1.86f,2.6f)+powf(fabsf(h.z)/1.58f,2.6f),1/2.6f),ey=1.62f,pk=3.05f,rr=(pk-h.y)/.36f,la=fr(rr);float a=atan2f(h.x,h.z);float sc=.5f+.5f*sinf(a*13+floorf(rr)*3.1f);float d=(n-(pk-h.y)/(pk-ey))*.88f;d=smax(d,ey-h.y,.04f)-.085f*la*(.62f+.38f*sc)+.02f;V sc2=FULL?mix(st1,st2,cl(.25f+.65f*la*(.6f+.4f*vn({a*30,h.y*2,1}))+.15f*(vn(p*3)-.5f))):st1;m.add(d*.8f,sc2,.95f,0,.02f);
+  m.add(ell(h,{0,3.04f,0},{.20f,.17f,.20f}),FULL?mix(st1,st2,.4f):st1,.9f,0,.05f);m.add(cap(h,{0,3.1f,0},{0,4.02f,0},.034f,.030f),wh,.6f,0,.01f);{float u=cl((h.x-.02f)/.86f);m.add(std::max(std::max(fabsf(h.y-3.74f)-.27f*(1-u),fabsf(h.z-.07f*sinf(h.x*6.f))-.030f),std::max(-h.x,h.x-.88f))*.75f,rd,.8f,0,.01f);}
+  // a lamp under the edge of the roof
+  {V l=h-V{1.52f,1.22f,1.12f};m.add(cap(l,{0,.16f,0},{0,.52f,0},.018f,.018f),w2,.7f,0,.005f);m.add(ell(l,{0,0,0},{.135f,.165f,.135f}),warm,.2f,0,.004f);m.add(cyl(l,{0,.165f,0},.12f,.035f,.02f),w2,.5f,0,.005f);m.add(cyl(l,{0,-.165f,0},.10f,.030f,.02f),w2,.5f,0,.005f);}}
+ // the home of the guide bird on a post: blue, a red roof, a round hole
+ {V b=p-V{2.42f,Y,2.05f};m.add(cap(b,{0,-.05f,0},{0,1.45f,0},.065f,.055f),wood(w2,{9,2,9}),.85f,0,.02f);V c=board(bl,b.x,.16f,b.y,g);V e=b-V{0,1.76f,0};float gb=std::max(fabsf(e.x)*.72f+(e.y-.28f)*.70f-.20f,fabsf(e.z)-.27f);m.add(std::max(smax(fabsf(e.x)-.33f,fabsf(e.z)-.28f,.03f),std::max(-.32f-e.y,e.y-.30f))+.015f*g,c,.8f,0,.01f);m.add(std::max(gb,.24f-e.y),c,.8f,0,.005f);
+  float sl=fabsf(e.x)*.74f+(e.y-.42f)*.67f-.13f;m.add(std::max(std::max(fabsf(sl)-.045f,fabsf(e.z)-.40f),fabsf(e.x)-.52f),rd,.7f,0,.01f);if(e.z>0){float hr=hypotf(e.x,e.y-.04f);m.cutc(std::max(hr-.135f,.05f-e.z),hex(0x3a2418),.95f,.005f);m.add(tor(rx(e-V{0,.04f,.285f},1.5708f),{0,0,0},.150f,.150f,.026f),hex(0xffd23f),.6f,0,.005f);m.add(cap(e,{0,-.18f,.26f},{0,-.18f,.50f},.028f,.028f),w3,.8f,0,.01f);}}
+ // little flags on a string between the house and the bird's home
+ {V a{1.16f,Y+1.78f,2.62f},b{2.42f,Y+1.60f,2.40f};float u=cl((p.x-a.x)/(b.x-a.x));V c=mix(a,b,u);c.y-=.26f*4*u*(1-u);m.add(std::max(hypotf(p.y-c.y,p.z-c.z)-.022f,std::max(a.x-p.x,p.x-b.x))*.8f,rope,.9f,0,.005f);float f=u*5,k=fabsf(fr(f)-.5f)*2*.125f,dn=c.y-p.y;static const unsigned K[5]={0xff5a7c,0xffd23f,0x58c06a,0x4aa6f2,0xff8a24};m.add(std::max(std::max(k*2.0f+(dn-.26f)*.85f-.0f,-dn),std::max(fabsf(p.z-c.z)-.026f,std::max(a.x+.03f-p.x,p.x-b.x+.03f)))*.7f,hex(K[std::min(4,(int)f)]),.8f,0,.004f);}
+ return m;}
+// its door: the hinge is x = 0
+static M thdoor(V p){M m;float g,dr=tharch(p.x-.385f,p.y,.385f,.86f);V c=board(hex(0x3aa36a),p.x+.02f,.20f,p.y,g);m.add(std::max(dr,fabsf(p.z)-.040f)+.016f*g,c,.7f,0,.01f);for(float y:{.28f,.88f})m.add(box(p,{.36f,y,.045f},{.30f,.045f,.022f},.015f),hex(0xfff3d6),.7f,0,.005f);m.add(sph(p,{.66f,.56f,.075f},.055f),hex(0xffd23f),.3f,0,.01f);return m;}
+#define ENV6 ,{"thouse",thouse,{-3.55f,-.25f,-2.95f},{4.2f,6.75f,4.75f},.026f,4,0},{"thdoor",thdoor,{-.08f,-.06f,-.12f},{.84f,1.34f,.16f},.010f,1.5f,0}

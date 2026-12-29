@@ -1,0 +1,18 @@
+{
+ "title": "Tree house",
+ "note": "The tree house of the big jungle (island/wild.js), sculpt/env6.h. python3 aw.py scenery treehouse -> ../models/treehouse.json",
+ "scenery": {
+  "thouse": 15000,
+  "thdoor": 420
+ },
+ "bake": {
+  "songbird": {
+   "size": 640,
+   "tris": 9500,
+   "head": 1.1,
+   "cell": 0.0085,
+   "fine": 76,
+   "colour": 80
+  }
+ }
+}
