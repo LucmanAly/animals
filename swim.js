@@ -57,7 +57,7 @@ export const SWIM = {
   songbird(b, t, s, o, w) { // the guide bird of the big jungle. w: 0 it stands in the air, upright and with quick wings, 1 it flies on
     const f = t * (21 - 4 * w), a = sin(f), up = .42 * (1 - w);
     for (const [n, g] of LR) { b['f1' + n].rotation.set(0, g * (.10 - .30 * (1 - w) * cos(f)), g * (.16 + .66 * a)); b['f2' + n].rotation.set(0, 0, g * .42 * sin(f - 1.0)); }
-    b.body.rotation.x = -up; b.head.rotation.set(up * .85 + .05 * sin(t * 2.1), .16 * sin(t * 1.3), .10 * sin(t * 1.7)); b.tail.rotation.set(-up * .5 + .10 * sin(f - 1.6), 0, .08 * sin(t * 1.9));
+    b.body.rotation.x = -up; b.head.rotation.set(up * .85 + .05 * sin(t * 2.1), .16 * sin(t * 1.3), .10 * sin(t * 1.7)); b.tail.rotation.set(-up * .5 + .10 * sin(f - 1.6), 0, .08 * sin(t * 1.9)); if (b.jaw) b.jaw.rotation.x = -.05;
     o.y += .035 * sin(t * 3.1) - .045 * a;
   },
   ladybug(b, t, s, o) { // body.userData.shut: 1 when the red shells are closed over the soft wings
